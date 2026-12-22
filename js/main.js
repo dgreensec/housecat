@@ -53,7 +53,7 @@ for (const [id, run] of [['meow', () => game.meow()], ['innocent', () => game.in
 $('list').addEventListener('click', () => showList());
 function toggleSound() {
   audio.muted = !audio.muted;
-  for (const b of [$('sound'), $('story-sound')]) { b.textContent = audio.muted ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', audio.muted); }
+  $('sound').textContent = audio.muted ? 'Sound off' : 'Sound on'; $('sound').setAttribute('aria-pressed', audio.muted);
 }
 $('sound').addEventListener('click', toggleSound);
 

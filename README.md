@@ -10,13 +10,13 @@ Open `index.html` in a browser, or run `npm start` and go to http://localhost:80
 
 Four so far: The Warm Spot, Breakfast at Five, The Chicken and Fetching the Sunset. Every puzzle has to be solved to move on, and nothing gives a hint unless you ask. All the answers are in [docs/puzzles.md](docs/puzzles.md).
 
-- Tap or click anything in the room, then pick what to do. The cat walks there by itself.
+- Pick a move (**Sniff**, **Meow**, **Paw**, **Shove** or **Pounce**), then tap or click something in the room. The line above the moves says what is about to happen, and the cat walks there by itself. Afterwards it goes back to Sniff.
 - Drag to look around. On a phone the room is wider than the screen.
-- Tap something you are carrying, then tap where to use it (another thing you carry counts), or press **Look closer**.
-- **Sniff around** outlines everything you can touch.
-- **Think** gives a nudge, then a bigger one, only when you press it.
+- Tap something in the bag, then tap where to use it (another thing in the bag counts), or press **Look closer**.
+- **Find** outlines everything you can touch.
+- **Hint** gives a nudge, then a bigger one, only when you press it.
 - To aim a jump, pull back like a slingshot and let go.
-- With a keyboard, Tab moves through the buttons and Escape closes a close-up.
+- With a keyboard, 1 to 5 pick a move, the left and right arrows step through the things in the room, and Enter does it. Tab moves through the buttons and Escape closes a close-up.
 
 ### Free play
 
@@ -47,6 +47,7 @@ The big moments get a close-up: being caught, being forgiven, a perfect crime, a
 | `js/data.js` | The room and the crimes as plain tables: positions, timings, costs, words |
 | `js/game.js` | The rules: cat, human, meters, day and night |
 | `js/story.js` | The puzzle engine: things to tap, things to carry, goals, hints, walking there, scenes |
+| `js/verbs.js` | The five moves, which chapter actions each one covers, and what the cat thinks when one does nothing |
 | `js/chapter1.js` to `chapter4.js` | One chapter each: its puzzles, words and hints |
 | `js/paint.js` | The brushes: a slow one for the room, a soft one for cats and people, a quick one for whatever moves |
 | `js/scenery.js` | The room and everything in it, painted once and kept |
@@ -56,14 +57,14 @@ The big moments get a close-up: being caught, being forgiven, a perfect crime, a
 | `js/draw.js` | Puts each frame together: poses, faces, props and light |
 | `js/draw-story.js`, `draw-chapter2.js` to `draw-chapter4.js` | What the chapters add to the room, plus outlines and speech bubbles |
 | `js/closeups.js`, `closeups2.js` to `closeups4.js` | The puzzles that open up in a window of their own |
-| `js/story-ui.js` | The panel: goals, actions, bag, hints |
+| `js/story-ui.js` | The controls: moves, bag, goals, hints and menu |
 | `js/story-view.js` | Taps, dragging, aiming, camera and the chapter list |
 | `js/audio.js` | Synthesised sounds |
 | `js/main.js` | Keyboard, touch, camera and the pop-up screens |
 
 ## Moving to another engine
 
-`data.js`, `game.js`, `story.js` and the chapter files never touch the browser. Each step, `game.update(dt, input)` reads the input, changes plain state and queues events such as `crash` or `sneeze`. It also names the animation to play (`cat.anim`, `owner.react`) and how far through it is. Close-ups work the same way: `game.shot` says whose face, for how long and with what words. A display that can show them sets `game.closeups = true`. A Godot version would load the tables, port `game.js` to GDScript and play its own animations by those names. The files that draw, play sound or read input would be replaced.
+`data.js`, `game.js`, `story.js`, `verbs.js` and the chapter files never touch the browser. Each step, `game.update(dt, input)` reads the input, changes plain state and queues events such as `crash` or `sneeze`. It also names the animation to play (`cat.anim`, `owner.react`) and how far through it is. Close-ups work the same way: `game.shot` says whose face, for how long and with what words. A display that can show them sets `game.closeups = true`. A Godot version would load the tables, port `game.js` to GDScript and play its own animations by those names. The files that draw, play sound or read input would be replaced.
 
 ## Tests
 

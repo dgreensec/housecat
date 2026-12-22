@@ -2,7 +2,7 @@
 
 **This gives away every answer.** Play first.
 
-Four chapters, all in the living room. Each has a few problems that can be solved in any order, so being stuck on one leaves others to try. They meet at one last step. Hints come in three sizes (a nudge, a bigger nudge, the answer) and only when the player presses Think.
+Four chapters, all in the living room. Each has a few problems that can be solved in any order, so being stuck on one leaves others to try. They meet at one last step. Hints come in three sizes (a nudge, a bigger nudge, the answer) and only when the player presses Hint.
 
 One puzzle runs through the first three: the locked cupboard under the TV. Its lock has three picture dials, and the human lets slip one picture per chapter.
 

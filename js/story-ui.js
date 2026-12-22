@@ -1,9 +1,10 @@
-// The panel under the room in the point-and-click chapters: choices, the bag, hints and close-ups.
+// The controls in the point-and-click chapters: five verbs, the bag, the note of goals, hints and close-ups.
 {
 const NK = globalThis.NK ||= {};
-const { CLOSEUPS, audio } = NK;
+const { CLOSEUPS, VERBS, tryVerb, the, phrase, audio } = NK;
 const { make, button, svg, ink } = NK.kit;
 const $ = id => document.getElementById(id);
+const SLOTS = 10;
 
 // What the bag shows. Chapters add their own.
 const ICONS = Object.assign(NK.ICONS ||= {}, {
@@ -14,10 +15,24 @@ const ICONS = Object.assign(NK.ICONS ||= {}, {
   thread: `<circle cx="30" cy="30" r="20" fill="#e5a892" ${ink}/><path d="M14 24Q30 14 46 26M12 34Q30 24 48 36M20 44Q32 36 44 42M44 44Q60 48 56 58" fill="none" ${ink}/>`,
   phone: `<rect x="17" y="5" width="30" height="54" rx="6" fill="#4f4465" ${ink}/><rect x="21" y="12" width="22" height="36" rx="2" fill="#8fc9d2"/>`,
 });
+const line = `fill="none" ${ink}`;
+// The verbs, and the three buttons over the room.
+const PICTURES = {
+  sniff: `<ellipse cx="22" cy="42" rx="15" ry="13" fill="#fff" ${ink}/><ellipse cx="42" cy="42" rx="15" ry="13" fill="#fff" ${ink}/><path d="M21 22q11-6 22 0 1 10-11 16-12-6-11-16z" fill="#e98b80" ${ink}/><path d="M32 38v8M3 34l9 3M2 46l10-1M61 34l-9 3M62 46l-10-1M18 14q-5-5 0-10M46 14q5-5 0-10" ${line}/>`,
+  meow: `<path d="M6 10h52v36H34L20 58V46H6z" fill="#fff" ${ink}/><path d="M18 21q14-7 28 0-1 18-14 18T18 21z" fill="#b33c42" ${ink}/><path d="M23 21l3 6 3-7M35 20l3 7 3-6" fill="#fff" stroke="#2a1c3d" stroke-width="2" stroke-linejoin="round"/>`,
+  paw: `<path d="M18 62V34Q12 14 32 12 52 14 46 34v28" fill="#b08d6b" ${ink}/><path d="M19 50h14M19 58h10" stroke="#6b4c39" stroke-width="5"/><path d="M26 14v12M38 14v12" ${line}/><path d="M20 12 17 3M32 9V1M44 12l3-9" ${line}/>`,
+  shove: `<path d="M2 58h34v-6H2z" fill="#a86a42" ${ink}/><g transform="rotate(28 44 34)"><path d="M32 20h22v26H32z" fill="#fff" ${ink}/><path d="M54 26q9 0 9 7t-9 7" ${line}/><path d="M34 30h18v6H34z" fill="#2f7a74"/></g><path d="M2 26h16M2 38h12M8 14h12" ${line}/>`,
+  pounce: `<path d="M6 40Q12 10 38 22" ${line} stroke-dasharray="1 9"/><path d="M4 48h56v10H4z" fill="#3f7fa6" ${ink}/><path d="M30 20l2-13 9 6h8l9-6 1 14q3 21-14 21T30 20z" fill="#b08d6b" ${ink}/><path d="M38 25v3M51 25v3M42 34l3 2 3-2" ${line}/>`,
+  find: `<path d="M4 32Q32 4 60 32 32 60 4 32z" fill="#e9d36c" ${ink}/><ellipse cx="32" cy="32" rx="5" ry="13" fill="#2a1c3d"/>`,
+  hint: `<path d="M16 42Q2 38 8 26 10 10 26 14 40 2 50 16 64 22 56 36 48 48 34 42 26 50 16 42z" fill="#fff" ${ink}/><circle cx="18" cy="54" r="4" fill="#fff" ${ink}/><path d="M28 22q8-6 8 2-1 4-5 6" ${line}/><circle cx="31" cy="36" r="2" fill="#2a1c3d"/>`,
+  menu: `<path d="M12 18h40M12 32h40M12 46h40" fill="none" stroke="#2a1c3d" stroke-width="7" stroke-linecap="round"/>`,
+};
+const picture = body => svg('0 0 64 64', body);
 
-// story: a function that returns the chapter being played. heard: which cupboard clues are known.
-NK.storyUI = ({ story, heard, sound, menu, sniff }) => {
-  let picked = null, holding = null, drawn = '', onClose = null, fresh = null;
+// NK.storyUI is given: story, a function that returns the chapter being played. heard: which cupboard
+// clues are known. sound and sniff: what those buttons do. leave: back to the title screen.
+NK.storyUI = ({ story, heard, sound, sniff, leave }) => {
+  let verb = VERBS[0], holding = null, target = null, doing = '', acted = false, misses = 0, drawn = '', onClose = null, fresh = null;
   const box = $('closeup'), body = $('closeup-body');
   function open(title, node) {
     const s = story(), words = document.createTreeWalker(node, NodeFilter.SHOW_TEXT); title = s.named(title);
@@ -32,40 +47,57 @@ NK.storyUI = ({ story, heard, sound, menu, sniff }) => {
   const kit = { story, heard, open, close, whenClosed: f => { onClose = f; } };
   const show = what => CLOSEUPS[what](kit);
 
-  function pick(id) { picked = id; drawn = ''; }
+  // ---------- doing things ----------
+  const nameOf = id => the(story().spots().find(p => p.id === id).name);
+  const itemName = id => the(story().tables.ITEMS[id].name);
+  function pickVerb(v) { audio.wake(); verb = v; holding = null; if (!story().walk.length) doing = ''; }
   function tapSpot(spot) {
     const s = story(); if (s.busy()) return;
-    if (holding) { const item = holding; holding = null; pick(null); s.use(item, spot.id); return; }
-    pick(spot.id); // walk over while the player reads the choices
-    if (spot.at && !(spot.id === 'box' && s.cat.settled === 'box')) s.goTo(spot.at);
+    target = spot.id; acted = true;
+    if (holding) { const item = holding; holding = null; doing = phrase(`Use ${itemName(item)} on`, nameOf(spot.id)); s.use(item, spot.id); return; }
+    const v = verb; verb = VERBS[0]; // back to sniffing, so nothing gets shoved by surprise
+    doing = phrase(v.say, nameOf(spot.id));
+    if (!tryVerb(s, spot.id, v, misses)) misses++;
+  }
+  function tapItem(id) {
+    const s = story(); if (s.busy()) return;
+    audio.wake(); doing = ''; target = null;
+    if (holding && holding !== id) { s.mix(holding, id); holding = null; } else holding = holding ? null : id;
+  }
+  function lookCloser() {
+    const { look, opens } = story().tables.ITEMS[holding]; holding = null;
+    if (opens) show(opens); else story().think(typeof look === 'function' ? look(story()) : look);
   }
 
+  // ---------- what is on screen ----------
+  $('verbs').append(...VERBS.map(v => { const b = make('button', { type: 'button', innerHTML: `<i>${picture(PICTURES[v.id])}</i><span>${v.name}</span>`, onclick: () => pickVerb(v) }); b.dataset.verb = v.id; return b; }));
+
+  // The line that says what is about to happen, and any buttons that go with it.
+  function sentence(s, busy, aiming) {
+    const on = target ? nameOf(target) : '...';
+    if (aiming) return ['Pull back like a slingshot, then let go', button('Never mind', () => s.cancelAim())];
+    if (doing || busy) return [doing];
+    if (holding) return [phrase(`Use ${itemName(holding)} on`, on), button('Look closer', lookCloser), button('Put it back', () => { holding = null; })];
+    if (target || verb !== VERBS[0]) return [phrase(verb.say, on)];
+    return [s.idleLine?.() || (acted || s.played > 60 ? `${verb.say} ...` : 'Pick a move, then tap something')];
+  }
   function refresh() {
-    const s = story(), items = s.tables.ITEMS, aiming = s.leap && !s.leap.flying, busy = s.busy() && !aiming;
-    if (picked && !s.spots().some(p => p.id === picked)) picked = null;
+    const s = story(), items = s.tables.ITEMS, aiming = !!s.leap && !s.leap.flying, busy = s.busy() && !aiming;
+    if (target && !s.spots().some(p => p.id === target)) target = null;
     if (holding && !s.has(holding)) holding = null;
-    const key = JSON.stringify([picked, holding, busy, aiming, s.cat.on, s.bag, s.flags, s.goals().map(g => g.done)]);
+    if (doing && !s.walk.length && !s.arrived && !s.pending && !busy) { doing = ''; target = null; }
+    const key = JSON.stringify([verb.id, holding, target, doing, busy, aiming, acted, fresh, s.idleLine?.(), s.bag, s.goals().map(g => g.done)]);
     if (key === drawn) return;
     drawn = key;
-    const buttons = [], say = t => { $('what').textContent = t; };
-    const add = (label, run, cls = '') => buttons.push(button(label, () => { audio.wake(); run(); }, cls));
-    if (aiming) { say('Pull back like a slingshot, then let go.'); add('Never mind', () => s.cancelAim()); }
-    else if (busy) say('...');
-    else if (holding) {
-      say(`${items[holding].name}: tap what to use it on.`);
-      add('Look closer', () => { const { look, opens } = items[holding]; holding = null; drawn = ''; if (opens) show(opens); else s.think(typeof look === 'function' ? look(s) : look); }, 'main');
-      add('Put it away', () => { holding = null; });
-    } else if (picked) {
-      const id = picked; say(s.spots().find(p => p.id === id).name);
-      for (const v of s.verbs(id)) add(v.label, () => s.act(id, v.id), v.id === 'look' ? '' : 'main');
-    } else say(s.idleLine?.() || 'Tap anything. Drag to look around.');
-    $('verbs').replaceChildren(...buttons);
+    const [say, ...extra] = sentence(s, busy, aiming);
+    $('what').textContent = say; $('extra').replaceChildren(...extra);
+    $('story').classList.toggle('waiting', busy || aiming);
+    for (const b of $('verbs').children) b.setAttribute('aria-pressed', !holding && b.dataset.verb === verb.id);
     $('bag').replaceChildren(...s.bag.map(id => {
-      const b = make('button', { type: 'button', className: `item${holding === id ? ' on' : ''}${fresh === id ? ' new' : ''}`, innerHTML: svg('0 0 64 64', ICONS[id]) + `<span>${items[id].name}</span>`,
-        onclick: () => { if (s.busy()) return; audio.wake(); picked = null; if (holding && holding !== id) { s.mix(holding, id); holding = null; } else holding = holding ? null : id; } });
+      const b = make('button', { type: 'button', className: `item${holding === id ? ' on' : ''}${fresh === id ? ' new' : ''}`, innerHTML: `${picture(ICONS[id])}<span>${items[id].name}</span>`, onclick: () => tapItem(id) });
       b.setAttribute('aria-pressed', holding === id); return b;
-    }), ...(s.bag.length ? [] : [make('p', { className: 'empty', textContent: 'Your paws are empty.' })]));
-    $('goals').className = s.tables.STRIKE ? 'strike' : '';
+    }), ...Array.from({ length: Math.max(0, SLOTS - s.bag.length) }, () => make('div', { className: 'slot' })));
+    $('goals').className = s.tables.STRIKE ? 'strike' : ''; $('note-title').textContent = s.tables.STRIKE ? 'Has to go:' : 'Still to do:';
     $('goals').replaceChildren(...s.goals().map(g => { const li = make('li', { className: g.done ? 'done' : '', textContent: g.name }); li.setAttribute('aria-label', `${g.name}: ${g.done ? 'done' : 'not yet'}`); return li; }));
   }
 
@@ -84,16 +116,23 @@ NK.storyUI = ({ story, heard, sound, menu, sniff }) => {
     open('Think about it', root);
   }
 
-  $('sniff').addEventListener('click', () => { audio.wake(); sniff(); });
-  $('think').addEventListener('click', () => { audio.wake(); if (!story().busy()) showHints(); });
-  $('story-sound').addEventListener('click', sound);
-  $('story-menu').addEventListener('click', menu);
+  function showMenu() {
+    const label = () => (audio.muted ? 'Turn sound on' : 'Turn sound off'), b = button(label(), () => { sound(); b.textContent = label(); });
+    open('Menu', make('div', { className: 'menu' }, button('Keep playing', close, 'main'), b, button('Back to the title screen', leave)));
+  }
+  const tool = (id, name, run) => make('button', { type: 'button', id: `tool-${id}`, innerHTML: `${picture(PICTURES[id])}<span>${name}</span>`, onclick: () => { audio.wake(); run(); } });
+  $('tools').append(tool('find', 'Find', sniff), tool('hint', 'Hint', () => { if (!story().busy()) showHints(); }), tool('menu', 'Menu', showMenu));
 
   return {
     refresh, tapSpot, show, close,
-    gained(id) { fresh = id; drawn = ''; setTimeout(() => { fresh = null; }, 1200); },
-    get open() { return box.open; }, get picked() { return picked; }, get holding() { return holding; },
-    clear() { picked = holding = null; drawn = ''; },
+    // The mouse is over something, or the arrow keys have reached it.
+    aimAt(id) { if (!doing) target = id; },
+    go() { const spot = story().spots().find(p => p.id === target); if (spot) tapSpot(spot); },
+    pickVerb(n) { if (VERBS[n] && !story().busy()) pickVerb(VERBS[n]); },
+    gained(id) { fresh = id; setTimeout(() => { fresh = null; }, 1200); },
+    get open() { return box.open; }, get picked() { return target; }, get holding() { return holding; },
+    clear() { holding = target = null; verb = VERBS[0]; doing = drawn = ''; acted = false; },
+    drop() { holding = target = null; doing = ''; },
   };
 };
 }

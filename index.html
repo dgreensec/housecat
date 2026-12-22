@@ -23,6 +23,8 @@
   </header>
   <div id="stage"><canvas id="view" role="img" aria-label="A living room with a cat and the couple it lives with"></canvas>
     <p id="hint" aria-live="polite"></p>
+    <div id="note"><b id="note-title"></b><ul id="goals"></ul></div>
+    <div id="tools"></div>
   </div>
   <div id="controls">
     <div class="pad" id="move">
@@ -38,14 +40,9 @@
     </div>
   </div>
   <section id="story" aria-label="Chapter controls">
-    <ul id="goals" aria-label="What has to happen"></ul>
-    <p id="what" aria-live="polite"></p>
-    <div id="verbs"></div>
+    <div id="line"><p id="what" aria-live="polite"></p><div id="extra"></div></div>
+    <div id="verbs" role="group" aria-label="What to do"></div>
     <div id="bag" role="group" aria-label="Things you are carrying"></div>
-    <div id="tools">
-      <button type="button" id="sniff">Sniff around</button><button type="button" id="think">Think</button>
-      <button type="button" id="story-sound" aria-pressed="false">Sound on</button><button type="button" id="story-menu">Menu</button>
-    </div>
     <p id="said" class="unseen" aria-live="polite"></p>
   </section>
   <dialog id="closeup"><div id="closeup-body"></div></dialog>
@@ -62,6 +59,7 @@
 <script src="js/data.js"></script>
 <script src="js/game.js"></script>
 <script src="js/story.js"></script>
+<script src="js/verbs.js"></script>
 <script src="js/chapter1.js"></script>
 <script src="js/chapter2.js"></script>
 <script src="js/chapter3.js"></script>

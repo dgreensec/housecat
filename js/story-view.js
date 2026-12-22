@@ -86,7 +86,7 @@ NK.storyView = stage => {
     if (e.type === 'chapterend') chapterEnd();
   }
 
-  const ui = NK.storyUI({ story: () => tale, heard: () => book.heard, sound: stage.toggleSound, sniff: () => { sniff = 2.6; }, menu: leave });
+  const ui = NK.storyUI({ story: () => tale, heard: () => book.heard, sound: stage.toggleSound, sniff: () => { sniff = 2.6; }, leave });
 
   // ---------- taps ----------
   const toRoom = e => { const r = canvas.getBoundingClientRect(); return { x: lens.x + (e.clientX - r.left) * stage.dpr / lens.s, y: lens.y + (e.clientY - r.top) * stage.dpr / lens.s }; };
@@ -98,7 +98,7 @@ NK.storyView = stage => {
   });
   canvas.addEventListener('pointermove', e => {
     if (!tale) { canvas.style.cursor = ''; return; }
-    if (!drag) { if (e.pointerType === 'mouse') { const p = toRoom(e); canvas.style.cursor = !tale.busy() && tale.spotAt(p.x, p.y) ? 'pointer' : 'default'; } return; }
+    if (!drag) { if (e.pointerType === 'mouse') { const p = toRoom(e), on = !tale.busy() && live() && tale.spotAt(p.x, p.y); canvas.style.cursor = on ? 'pointer' : 'default'; ui.aimAt(on ? on.id : null); } return; }
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (Math.hypot(dx, dy) > 9) drag.far = true;
     if (tale.leap) tale.setAim(-dx * 5.2, -dy * 5.2); // pull back to aim, like a slingshot
@@ -112,7 +112,7 @@ NK.storyView = stage => {
     const p = toRoom(e), spot = tale.spotAt(p.x, p.y, 16 / d.s);
     pan = 0;
     if (spot) { ui.tapSpot(spot); return; }
-    ui.clear();
+    ui.drop();
     if (tale.busy()) return;
     // Nothing there to use, so stroll over.
     const near = PLATFORMS.filter(q => q.y >= p.y - 45 && p.x >= q.x1 && p.x <= q.x2 && q.id !== 'shelfB').sort((a, b) => a.y - b.y)[0] || PLATFORMS[0];
@@ -121,7 +121,7 @@ NK.storyView = stage => {
   canvas.addEventListener('pointerup', e => release(e, true));
   canvas.addEventListener('pointercancel', e => release(e, false));
 
-  // Arrows step through the things in the room, and the buttons do the rest.
+  // Arrows step through the things in the room, 1 to 5 pick a verb and Enter does it.
   function key(e) {
     if (!live()) return;
     if (tale.leap && !tale.leap.flying) {
@@ -131,11 +131,15 @@ NK.storyView = stage => {
       if (e.key === 'Escape') tale.cancelAim();
       return;
     }
+    if (e.key >= '1' && e.key <= '9') ui.pickVerb(e.key - 1);
+    if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') ui.go();
     const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!by || tale.busy()) return;
     e.preventDefault();
     const all = [...tale.spots()].sort((a, b) => a.hit[0] - b.hit[0]), i = all.findIndex(s => s.id === ui.picked);
-    ui.tapSpot(all[i < 0 ? 0 : (i + by + all.length) % all.length]);
+    const spot = all[i < 0 ? (by > 0 ? 0 : all.length - 1) : (i + by + all.length) % all.length], [x, , w] = spot.hit;
+    document.activeElement?.blur(); // so that Enter is for the room
+    ui.aimAt(spot.id); pan += x + w / 2 - (camera + canvas.width / stage.scale / 2);
   }
 
   // ---------- camera ----------
@@ -151,6 +155,14 @@ NK.storyView = stage => {
     if (leap) return frame(1100, 385, Math.min(cw / 800, ch / 600)); // the whole jump has to fit
     if (shot) { const f = focus(tale, shot.who), s = Math.max(scale, Math.min(cw, ch) / f.size); return frame(f.x, f.y + ch / s * .05, s); }
     return { x: between(camera, 0, W - vw), y: Math.max(0, H - ch / scale), s: scale };
+  }
+
+  // The goals and buttons sit over the wall. They make way for a close-up, and the goals for anyone talking there.
+  function tidy(shot, seen) {
+    const { cat, owner, mate, voice } = tale, note = $('note'), right = seen.x + (note.offsetLeft + note.offsetWidth + 40) / seen.px, low = seen.y + (note.offsetTop + note.offsetHeight + 110) / seen.px;
+    const talking = [[cat.thoughtT, cat.x, cat.y - 182], [owner.sayT, owner.x, 285], [mate?.sayT, mate?.x, 235], [voice ? 1 : 0, 150, 210]];
+    note.classList.toggle('away', talking.some(([t, x, y]) => t > 0 && x - 150 < right && y < low));
+    $('stage').classList.toggle('shot', shot);
   }
 
   function frame(dt) {
@@ -173,7 +185,8 @@ NK.storyView = stage => {
     c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
     c.drawImage(stage.room, 0, 0, W, H);
     const seen = { x, y, w: cw / s, h: ch / s, px: s / stage.dpr };
-    drawScene(c, tale, seen, clock, { calm, particles: shot ? [] : particles, playing: false, shot: !!shot, layers: NK.storyLayers(c, tale, seen, clock, { calm, picked: ui.picked, sniff, shot: !!shot }) });
+    tidy(!!shot, seen);
+    drawScene(c, tale, seen, clock, { calm, particles: shot ? [] : particles, playing: false, shot: !!shot, layers: NK.storyLayers(c, tale, { ...seen, y: y + 66 / seen.px }, clock, { calm, picked: ui.picked, sniff, shot: !!shot }) });
     c.restore();
     if (shot && !leap) {
       const { owner, cat } = tale, said = shot.who === 'owner' ? owner.sayT > 0 && owner.say : shot.who === 'cat' && cat.thoughtT > 0 && cat.thought;
