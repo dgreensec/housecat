@@ -6,7 +6,7 @@ const { begin, P, egg, clip, line, fill, form, mix, fade, rnd, SHADE } = NK.soft
 const { layer } = NK.slow, { limb, box } = NK.brush;
 
 // At home, so house clothes: her hood is up, he is in a T-shirt and sweatpants.
-const HER = { name: 'Her', skin: '#bd6f3c', top: '#34323f', topD: '#17141d', seam: '#77738c', pants: '#454c78', motif: '#e8cf93', sock: '#efe5d2', string: '#e9dcc4', lips: '#a04a42', eyes: '#6b4527', glint: '#b98a4e', brow: '#33211f', line: '#4a2630' };
+const HER = { name: 'Her', skin: '#cd8755', top: '#34323f', topD: '#17141d', seam: '#77738c', pants: '#454c78', motif: '#e8cf93', sock: '#efe5d2', string: '#e9dcc4', lips: '#a04a42', eyes: '#6b4527', glint: '#b98a4e', brow: '#33211f', line: '#4a2630' };
 const HIM = { name: 'Him', skin: '#d8956c', hair: '#1f1819', top: '#33313b', topD: '#17151d', seam: '#77738c', pants: '#8f93a3', sock: '#f3ecde', eyes: '#3c2318', glint: '#8a5a36', brow: '#1f1819', line: '#5a3140' };
 const INK = '#1c121d'; // round every part of them, so they stand out from the furniture
 const COUPLE = { her: HER, him: HIM };
