@@ -82,8 +82,8 @@ Object.assign(NK.CLOSEUPS, {
         if (busy) return;
         const { time, result } = story().pressClock(i);
         audio.play('bump'); msg.textContent = ''; draw(time);
-        if (result === 'set') { busy = true; msg.textContent = 'Seven o’clock.'; audio.play('done'); setTimeout(close, 1000); }
-        if (result === 'reset') { busy = true; dots.textContent = '●'.repeat(CLOCK.presses); setTimeout(() => { busy = false; audio.play('wrong'); draw(); msg.textContent = 'Blink, blink. Back to 4:00. Six presses is all it puts up with.'; }, 900); }
+        if (result === 'set') { busy = true; msg.textContent = 'Half past four. That’s right.'; audio.play('done'); setTimeout(close, 1000); }
+        if (result === 'reset') { busy = true; dots.textContent = '●'.repeat(CLOCK.presses); setTimeout(() => { busy = false; audio.play('wrong'); draw(); msg.textContent = 'Blink, blink. Back to 1:30. Six presses is all it puts up with.'; }, 900); }
       } });
       b.setAttribute('aria-label', `Press ${label(CLOCK.buttons[i])} and ${label(CLOCK.buttons[i + 1])} together`); return b;
     });

@@ -83,6 +83,7 @@ NK.storyLayers = (c, s, view, t, { calm, picked, sniff, shot }) => {
   const T = calm ? 0 : t, { cat } = s, own = LAYERS[s.id]?.(c, s, t, calm) || {};
   return {
     ...own,
+    props() { own.props?.(); NK.drawRugs?.(c, s, t, calm); },
     front() {
       own.over?.();
       if (shot) return;
@@ -101,9 +102,11 @@ NK.storyLayers = (c, s, view, t, { calm, picked, sniff, shot }) => {
       if (s.leap && !s.leap.flying) return;
       const size = Math.max(21, Math.min(27, 17 / view.px)), top = s.owner.sitting ? 318 : 262;
       if (s.owner.sayT > 0 && s.owner.x > -100) bubble(c, s.owner.say, s.sayAt?.x ?? s.owner.x, s.sayAt?.y ?? top - 40, view, { size });
+      if (s.mate?.sayT > 0) bubble(c, s.mate.say, s.mate.x, (s.mate.sitting ? 318 : 262) - 40, view, { size });
+      if (s.voice) bubble(c, s.voice, 150, 210, view, { size }); // from behind the door
       if (cat.thoughtT > 0) { // over the cat's head, or off to the side of a human who is talking
         const side = Math.sign(cat.x - s.owner.x) || 1, crowded = s.owner.sayT > 0 && Math.abs(cat.x - s.owner.x) < 170 && cat.y < 600;
-        bubble(c, cat.thought, cat.x + (crowded ? side * 130 : cat.dir * 20), cat.y - (cat.settled === 'sun' ? 90 : cat.settled === 'box' ? 130 : 140), view, { thought: true, size });
+        bubble(c, cat.thought, cat.x + (crowded ? side * 130 : cat.dir * 20), cat.y - (['sun', 'rug'].includes(cat.settled) ? 90 : cat.settled === 'box' ? 130 : 140), view, { thought: true, size });
       }
     },
   };

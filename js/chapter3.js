@@ -19,6 +19,7 @@ const SPOTS = [
   { id: 'portrait', name: 'Portrait of me', hit: [385, 165, 140, 170], at: { on: 'floor', x: 440, dir: 1 } },
   { id: 'plant', name: 'The big plant', hit: [430, 350, 140, 290], at: { on: 'floor', x: 590, dir: -1 } },
   { id: 'window', name: 'The window', hit: [610, 110, 270, 310], at: { on: 'sill', x: 710, dir: 1 } },
+  { id: 'rug', name: 'The rolled-up rug', hit: [575, 594, 110, 56], at: { on: 'floor', x: 735, dir: -1 } },
   { id: 'stash', name: 'Under the sofa', hit: [925, 604, 220, 52], at: { on: 'floor', x: 1010, dir: 1 } },
   { id: 'human', name: 'The human', hit: [1160, 330, 125, 200], at: { on: 'seat', x: 1125, dir: 1 } },
   { id: 'bottle', name: 'The spray bottle', hit: [1035, 455, 70, 95], at: { on: 'seat', x: 985, dir: 1 } },
@@ -112,7 +113,7 @@ const HINTS = {
 class Chapter3 extends Story {
   get id() { return 3; }
   constructor(saved, random) {
-    super({ GOALS, STRIKE: true, SPOTS, PATHS, ITEMS, HINTS, AGAIN: 'It’s still there. I can smell it through the lid.',
+    super({ GOALS, STRIKE: true, WHO: 'him', SPOTS, PATHS, ITEMS, HINTS, AGAIN: 'It’s still there. I can smell it through the lid.',
       OPENING: 'Chicken. A whole one. Between us: a lid, a spray bottle, and this stupid bell they put on me.' }, saved, random);
   }
 
@@ -138,7 +139,7 @@ class Chapter3 extends Story {
     const f = this.flags, look = ['look', 'Sniff it'];
     const list = {
       door: [look, ['meow', 'Yell at it']], bowl: [look, ['eat', 'Eat it']], box: [look, ['enter', 'Get in']], portrait: [look], plant: [look],
-      window: [look], stash: [look, ...(f.mouseOut ? [] : [['open', 'Reach under']])],
+      window: [look], rug: [look, ['lie', 'Lie on it']], stash: [look, ...(f.mouseOut ? [] : [['open', 'Reach under']])],
       human: [look, ['meow', 'Ask for chicken'], ...(f.charmed ? [] : [['lap', 'Take the lap']])],
       bottle: [look, ['turn', 'Turn the nozzle']], shelf: [look],
       chicken: [look, ...(f.lidTied && !f.floating ? [['weigh', 'Balance the lid']] : []), ['grab', this.allDone() ? 'Steal it' : 'Grab it']],
@@ -159,6 +160,7 @@ class Chapter3 extends Story {
       case 'door meow': this.emit('meow'); this.nope('If it opened, somebody might go and check on something. It didn’t.', f.fed ? '' : 'Not now, Kitty. I’m guarding.'); break;
       case 'bowl eat': this.nope('Kibble. With a chicken in the room. I have never been so insulted.'); break;
       case 'box enter': Object.assign(this.cat, { settled: 'box', settledT: 0, hidden: true, x: 330, vx: 0 }); this.think('The box. A good place to eat something in private.'); break;
+      case 'rug lie': this.nope('It’s rolled up. It’s only any good when it’s rolled out, and only when somebody needs it.', 'Later, Kitty. After dinner.'); break;
       case 'stash open': f.stashSeen = true; this.emit('open', { what: 'stash' }); break;
       case 'human meow': this.emit('meow'); this.nope('They know. They know that I know. I know that they know.', 'No, Kitty. It’s MY chicken. I’ve got a lid, a bell and a bottle this time.'); break;
       case 'human lap': this.takeLap(); break;
@@ -181,7 +183,7 @@ class Chapter3 extends Story {
     return {
       door: 'Closed. Nobody’s coming to help either of us.', bowl: 'Kibble. Brown. Dry. An insult with a bowl around it.', box: 'My office.',
       portrait: 'That is the face of somebody who deserves a chicken.', plant: 'Not a chicken.',
-      window: 'The sun’s going down. It’s dinner time for everyone but me.',
+      window: 'The sun’s going down. It’s dinner time for everyone but me.', rug: 'The good rug. Rolled up. I don’t know why I’m even looking at it. I have a chicken to think about.',
       stash: f.mouseOut ? 'Fluff. Some more fluff. I’ll leave it for the archaeologists.' : 'Everything I’ve ever batted under there. It’s a bit of a jam. I can see my toy mouse, and something small and orange behind it.',
       human: f.fed ? '' : f.gifted ? (f.charmed ? 'Soft as butter. The hand has let go of the bottle.' : 'They’re holding my mouse and making a noise like a kettle. The lap is open. But there’s a way to do these things.') : 'On guard. One finger on the trigger. That lap is closed to me until I do something nice.',
       bottle: 'The bottle. My nemesis. On a sofa, all alone. The front end twists.', shelf: 'There’s a strong bracket under that shelf, right above the chicken. You could hang something off it.',

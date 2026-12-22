@@ -1,14 +1,15 @@
-// Chapter 2, "Breakfast at Five". It is 4 AM. The human gets up when it is light, the clock says
-// seven, the bowl is empty and the birds are singing. So the cat arranges a morning.
+// Chapter 2, "Breakfast at Five". The humans get up before dawn to pray Fajr, and breakfast comes
+// straight after. The cat has sat on the alarm clock and broken it, so now it has to wake them itself.
+// The joke is always the cat. It never tricks anyone out of their prayer, and it never interrupts one.
 // First the tables, then the rules. Nothing here calls the browser.
 {
 const NK = globalThis.NK ||= {};
-const { Story } = NK;
+const { Story, AWAY, FLOOR } = NK;
 
 const GOALS = [
   { id: 'ears', name: 'Open ears', flag: 'earsOpen' },
-  { id: 'light', name: 'Daylight', flag: 'lit' },
-  { id: 'clock', name: 'Seven o’clock', flag: 'clockSet' },
+  { id: 'light', name: 'A bit of light', flag: 'lit' },
+  { id: 'clock', name: 'The right time', flag: 'clockSet' },
   { id: 'bowl', name: 'An empty bowl', flag: 'hid' },
 ];
 
@@ -21,7 +22,8 @@ const SPOTS = [
   { id: 'portrait', name: 'Portrait of me', hit: [385, 165, 140, 170], at: { on: 'floor', x: 440, dir: 1 } },
   { id: 'plant', name: 'The big plant', hit: [430, 350, 140, 290], at: { on: 'floor', x: 590, dir: -1 } },
   { id: 'window', name: 'The window', hit: [610, 110, 270, 310], at: { on: 'sill', x: 665, dir: 1 } },
-  { id: 'beam', name: 'The moonbeam', hit: [690, 600, 250, 60], at: { on: 'floor', x: 700, dir: 1 } },
+  { id: 'rug', name: 'A rolled-up rug', hit: [575, 594, 110, 56], at: { on: 'floor', x: 735, dir: -1 } },
+  { id: 'beam', name: 'The moonbeam', hit: [700, 600, 240, 60], at: { on: 'floor', x: 705, dir: 1 } },
   { id: 'clock', name: 'The alarm clock', hit: [1068, 236, 104, 76], at: { on: 'shelfA', x: 1040, dir: 1 } },
   { id: 'human', name: 'The sleeping human', hit: [935, 418, 125, 105], at: { on: 'back', x: 1090, dir: -1 } },
   { id: 'lump', name: 'The lump under the blanket', hit: [1070, 470, 180, 80], at: { on: 'back', x: 1150, dir: 1 } },
@@ -52,13 +54,14 @@ const ITEMS = {
 // What the human does every morning. The one thing they never do is the place to hide a breakfast.
 const CHART = {
   title: 'My Perfect Morning', days: 7,
-  rows: [['7:00', 'Feed Kitty', 7], ['7:02', 'Slippers on', 7], ['7:10', 'Water the plant', 7], ['7:15', 'Look in that box', 6], ['7:30', 'GYM!!!', 0]],
-  note: 'I get up when it’s light, it’s 7:00 and the birds sing. Not before. Kitty, this means you.',
+  rows: [['4:34', 'Up for Fajr', 7], ['5:00', 'Feed Kitty', 7], ['5:02', 'Slippers on', 7], ['5:10', 'Water the plant', 7], ['5:15', 'Look in that box', 6], ['5:30', 'GYM!!!', 0]],
+  note: 'Breakfast is AFTER the prayer. Not before. Kitty, this means you.',
 };
 const PLACES = { gym: { at: 1390 }, slippers: { at: 1130, line: 'Why is my slipper... crunchy?' }, plant: { at: 610, line: 'Who planted... cat food?' }, box: { at: 450, line: 'Why is there breakfast in the box?' } };
 
-// The clock. A paw is wide enough to press two buttons at once, never one.
-const CLOCK = { start: 4 * 60, goal: 7 * 60, buttons: [60, -10, 45, -70], presses: 6 };
+// The clock stopped when the cat sat on it. The box by the TV still knows the right time. A paw is
+// wide enough to press two buttons at once, never one.
+const CLOCK = { start: 60 + 30, goal: 4 * 60 + 30, buttons: [60, -10, 45, -70], presses: 6 };
 
 // Moonlight comes down into column 4 and has to leave through the right side of the bottom row.
 // Letter: which mirrors turn together. Slash: which way each starts. ##: furniture. f is the spoon.
@@ -79,16 +82,16 @@ const HINTS = {
   foot: ['Humans have two ears. The other one is squashed into the pillow, so they need to roll over. What makes a sleeper roll over?', 'A cold foot would do it. But the feet are tucked in, and only come out when it’s too hot under there. I am an excellent heater.', 'Lie on the lump under the blanket until a foot comes out.'],
   sock: ['One foot, out in the open, in a sock.', 'It would be a shame if that foot got cold.', 'Steal the sock.'],
   plug2: ['They rolled over. There’s a whole new ear.', 'Same trick, other side.', 'Pull the second earplug.'],
-  curtains: ['It can’t look like morning with the curtains shut.', 'They hang down to where a cat could swing on them.', 'Go to the window and swing on the curtains.'],
+  curtains: ['It’s far too dark in here to wake anybody. The curtains are shut.', 'They hang down to where a cat could swing on them.', 'Go to the window and swing on the curtains.'],
   jar: ['The moonbeam bounces off shiny things, but there’s a gap where one is missing. I need something else that shines.', 'The human went to sleep hugging a jar with a spoon in it. If they rolled over, they’d drop it.', 'Steal the sock off their foot, so they roll over and drop the jar. Then pick the jar up.'],
   melt: ['The spoon is stuck in cold peanut butter. Cold things go soft when they’re warm.', 'One thing in this room is always warm and always humming. It’s on the floor by the TV.', 'Use the jar on the humming box.'],
   spoon: ['That should be soft by now.', 'The spoon will slide right out.', 'Pull the spoon out of the jar on the humming box.'],
   place: ['I have something shiny. The moonbeam wants something shiny.', 'There is a gap on the moonbeam’s path.', 'Use the spoon on the moonbeam.'],
   mirrors: ['Mirrors with the same mark turn together, so fixing one may break another. Work backwards from the human’s face.', 'The light arrives along the bottom row, off the red one on it. The spoon and the blue pair both have to turn from where they started.', 'From how they started, turn four sets once each: red, blue, green and the spoon. Leave yellow and purple alone.'],
-  clock: ['My paw always lands on two buttons at once. So forget the buttons. What does each PAIR do?', 'The pairs do +50, +35 and −25 minutes. From 4:00 to 7:00 is 180 minutes, in exactly six presses.', 'Left pair twice, middle pair three times, right pair once.'],
-  carry: ['The bowl is 90% full, and nobody serves breakfast to a full bowl. I can’t eat it. I’m stuffed. It has to go somewhere, in something.', 'Something like a small bag. Something that comes off a foot.', 'Lie on the lump until a foot comes out, take the sock, then use the sock on the food bowl.'],
+  clock: ['It says 1:30. That’s when I sat on it, not what time it is. Something else in this room is never wrong. And my paw always lands on two buttons, so what does each PAIR do?', 'The humming box by the TV says 4:30. The pairs do +50, +35 and −25 minutes. From 1:30 that’s 180 minutes, in exactly six presses.', 'Left pair twice, middle pair three times, right pair once.'],
+  carry: ['The bowl is 90% full, and nobody fills a full bowl. I can’t eat it. I’m stuffed. It has to go somewhere, in something.', 'Something like a small bag. Something that comes off a foot.', 'Lie on the lump until a foot comes out, take the sock, then use the sock on the food bowl.'],
   scoop: ['This sock is roughly the size of one breakfast.', 'The breakfast is in the bowl.', 'Use the sock on the food bowl.'],
-  hide: ['It has to go where the human will not look this morning. They have a routine. It’s written down.', 'Read the chart on the wall. One of those things has never, ever been ticked.', 'Use the sock of breakfast on the gym bag.'],
+  hide: ['It has to go where the human will not look in the morning. They have a routine. It’s written down.', 'Read the chart on the wall. One of those things has never, ever been ticked.', 'Use the sock of breakfast on the gym bag.'],
   levels: ['The birds on the wires are asleep in the shape of a tune. The glasses can play it. High wire, high note.', 'Five wires, five notes. But two of the glasses sound the same. A thirsty cat could fix that. And shoes don’t sing.', 'Drink from one of the two matching glasses, once. Then play: middle note, lowest, second highest, second lowest, highest, second highest, lowest.'],
 };
 
@@ -113,8 +116,8 @@ function trace(turned, spoon) {
 class Chapter2 extends Story {
   get id() { return 2; }
   constructor(saved, random) {
-    super({ GOALS, SPOTS, PATHS, ITEMS, HINTS, AGAIN: 'Still 4 AM. Still starving.',
-      OPENING: 'It is 4 AM and I am starving. The human gets up when it’s light, it’s seven, the bowl is empty and the birds sing. ...Fine. I’ll do it myself.' }, saved, random);
+    super({ GOALS, SPOTS, PATHS, ITEMS, HINTS, WHO: 'him', AGAIN: 'Still dark. Still starving. Still my fault.',
+      OPENING: 'Every day they get up in the dark to pray, and then they fill my bowl. But I sat on the alarm clock, and now it’s broken. ...Fine. I’ll wake them up myself.' }, saved, random);
   }
 
   begin() {
@@ -127,7 +130,8 @@ class Chapter2 extends Story {
     this.wakeTo = 0; // how far through the waking-up poses the human may go
     this.curtain = f.curtainsOpen ? 1 : 0;
     this.filled = false; // breakfast has been served
-    this.tvOn = false;
+    this.tvOn = this.doorOpen = this.dream = false;
+    this.watch = null; // where the camera looks during the last scene
     this.dress();
     Object.assign(this.owner, { x: 1000, dir: -1, sitting: true, task: 'asleep' });
     this.headDir = null;
@@ -140,13 +144,14 @@ class Chapter2 extends Story {
   }
   restDir() { return null; }
   // Asleep, the words come from the pillow.
-  get sayAt() { return this.night.awake ? null : { x: 1010, y: 405 }; }
-  goals() { return GOALS.map(g => ({ ...g, done: !!this.flags[g.flag] })); }
+  get sayAt() { return !this.night || this.night.awake ? null : { x: 1010, y: 405 }; }
+  // Breakfast only counts as gone while the cat has not thought better of where it is.
+  goals() { const f = this.flags; return GOALS.map(g => ({ ...g, done: !!f[g.flag] && !(g.id === 'bowl' && f.hid === f.doubted) })); }
 
   verbs(id) {
     const f = this.flags, look = ['look', 'Sniff it'], back = f.hid === id ? [['back', 'Scoop it back up']] : [];
     const list = {
-      door: [look, ['meow', 'Yell at it']], chart: [look, ['open', 'Read it']], bowl: [look, ...(f.scooped ? [] : [['eat', 'Eat it all']])],
+      door: [look, ['meow', 'Yell at it']], rug: [look, ['lie', 'Lie on it']], chart: [look, ['open', 'Read it']], bowl: [look, ...(f.scooped ? [] : [['eat', 'Eat it all']])],
       box: [look, ...back], plant: [look, ...back], slippers: [look, ...back], gym: [look, ...back], portrait: [look],
       window: f.curtainsOpen ? [look, ['open', 'Study the birds']] : [look, ['swing', 'Swing on the curtains']],
       beam: [look, ['open', 'Follow the light']], clock: f.clockSet ? [look] : [look, ['open', 'Paw at it']],
@@ -166,9 +171,10 @@ class Chapter2 extends Story {
   perform(id, verb) {
     const f = this.flags;
     switch (`${id} ${verb}`) {
-      case 'door meow': this.emit('meow'); this.think('It’s 4 AM. The door and I are both unavailable.'); break;
+      case 'door meow': this.emit('meow'); this.think('The other one’s asleep in there. So they’re BOTH going to miss it. ...This is a lot of pressure for a cat.'); break;
+      case 'rug lie': this.think('On THAT? It isn’t even rolled out. I have standards, and it’s a tube.'); break;
       case 'chart open': this.emit('open', { what: 'chart' }); break;
-      case 'bowl eat': this.emit('munch'); this.think('One piece. ...I’m full. But the human must never find out.'); break;
+      case 'bowl eat': this.emit('munch'); this.think('One piece. ...I’m full. But nobody must ever find out.'); break;
       case 'window swing':
         f.curtainsOpen = true;
         this.scene([[0.1, () => { this.emit('scratch'); this.think('Wheee—', 1); this.sliding = true; }], [1, () => { this.sliding = false; this.curtain = 1; this.emit('thud'); this.think('The moon! Free light. And there are birds on the wires, fast asleep.'); }]]); break;
@@ -179,7 +185,7 @@ class Chapter2 extends Story {
       case 'cabinet open': this.emit('open', { what: 'cabinet' }); break;
       case 'human meow':
         this.emit('meow'); this.animate('caught', 0.6);
-        if (f.earsOpen) { this.reply('mmf... no, Kitty... too early...', 0.6); this.think('They know my voice. They’ll never get up for MY voice.'); } else this.think('MROOOOW. ...Nothing. Not a twitch. There’s something orange in that ear.'); break;
+        if (f.earsOpen) { this.reply('mmf... no, Kitty... not time yet...', 0.6); this.think('I’ve screamed at every hour of every night. Nobody gets up for MY voice.'); } else this.think('MROOOOW. ...Nothing. Not a twitch. There’s something orange in that ear.'); break;
       case 'human plug': this.pullPlug(); break;
       case 'lump lie': this.warmUp(); break;
       case 'foot take': this.stealSock(); break;
@@ -188,7 +194,7 @@ class Chapter2 extends Story {
       case 'warmbox take': f.spoonTaken = true; this.gain('spoon'); this.emit('munch'); this.think('Schlup. One very shiny spoon. ...And one lick. For quality.'); this.emit('save'); break;
       case 'post scratch': this.animate('scratch', 1.2); this.emit('scratch'); this.think('Scritch. In the dark, it doesn’t count as obeying.'); break;
       default:
-        if (verb === 'back') { delete f.hid; this.lose('sock'); this.gain('kibble'); this.think('Breakfast is on the move again.'); this.emit('save'); }
+        if (verb === 'back') { delete f.hid; delete f.doubted; this.lose('sock'); this.gain('kibble'); this.think('Breakfast is on the move again.'); this.emit('save'); }
     }
   }
 
@@ -196,19 +202,20 @@ class Chapter2 extends Story {
     const f = this.flags;
     const full = f.hid === id ? ' It has my breakfast in it.' : '';
     return {
-      door: 'Nobody comes in at 4 AM. Nobody goes out. It’s just us.', chart: '“My Perfect Morning.” The human wrote down everything they do. Everything they SAY they do.',
-      bowl: f.scooped ? 'Empty. Tragic. Perfect.' : '90% full. Nobody gets up to fill a full bowl.', box: `My box. The human checks it for me every morning.${full}`,
+      door: 'Everyone’s asleep. By now somebody is usually up, and there’s water running, and the light’s on under the door.', chart: '“My Perfect Morning.” It starts before the sun does. Everything they do is on there. Everything they SAY they do.',
+      rug: 'Rolled up by the window. They get it out for the quiet part of the morning, then they put it away again. I’ve never seen the appeal.',
+      bowl: f.scooped ? 'Empty. Tragic. Perfect.' : '90% full. They’ll look at that and say “you’ve still got some”.', box: `My box. The human checks it for me every morning.${full}`,
       portrait: 'Me, in the dark. Still handsome.', plant: `Leaves. Dirt. It gets a drink every single morning. I wait for hours.${full}`,
       window: f.curtainsOpen ? 'Moon. Wires. Birds, all asleep in a row, like notes in a song.' : 'Curtains. Shut. No light gets in. They reach down just far enough for a cat to swing on.',
       beam: f.lit ? 'It bounces around the whole room and lands right on that sleepy face.' : 'Moonlight, on the floor, where it’s no use to anybody. It bounces off shiny things.',
-      clock: f.clockSet ? '7:00. If the clock says so, it’s true.' : 'Big red numbers. It says 4:00. It can only do two things: be right, and buzz. The buzzer broke when I sat on it. Now they wake up to the birds.',
-      human: f.earsOpen ? 'Both ears open. Snoring in B flat.' : this.night.plug ? 'Fast asleep. There’s an orange earplug in that ear.' : 'One ear is open. The other one is down in the pillow.',
+      clock: f.clockSet ? '4:30. For once in its life, it’s right. The buzzer’s still broken, though.' : 'Big red numbers. 1:30. That’s when I sat on it. It hasn’t moved since, and it hasn’t buzzed since either. They’re counting on that buzzer.',
+      human: f.earsOpen ? 'Both ears open. Snoring in B flat.' : this.night.plug ? 'Fast asleep, with an orange earplug in. Somebody was singing at midnight. It was me.' : 'One ear is open. The other one is down in the pillow.',
       lump: f.footOut ? 'Warm. Very warm. One foot had to be let out.' : 'Legs, probably. Feet are in there somewhere. They only come out when it gets too hot.',
-      foot: f.sockTaken ? 'Five little toes. All cold.' : 'One foot, out for some air. In a very nice sock.', slippers: `The slippers. On their feet by two minutes past seven, every day.${full}`,
+      foot: f.sockTaken ? 'Five little toes. All cold.' : 'One foot, out for some air. In a very nice sock.', slippers: `The slippers. On their feet by two minutes past five, every day.${full}`,
       jar: 'It rolled out of their arms. They sleep with peanut butter. And they call ME strange.',
       glasses: 'Five glasses. The human keeps bringing new ones and never takes the old ones back. Lots of water goes “bong”. A little goes “ting”.',
-      gym: `It says “NEW YEAR, NEW ME”. The price tag is still on it.${full}`, tv: 'The mouse is asleep in there.',
-      cabinet: 'The cat cupboard. It’s even more locked at night.', warmbox: f.jarWarm && !f.spoonTaken ? 'The peanut butter has gone soft. The spoon is leaning.' : 'It feeds the TV. Always on, always humming, always warm. I approve of it.',
+      gym: `It says “NEW YEAR, NEW ME”. The price tag is still on it.${full}`, tv: 'The mouse is asleep in there. Even the mouse will be up for breakfast.',
+      cabinet: 'The cat cupboard. It’s even more locked at night.', warmbox: f.jarWarm && !f.spoonTaken ? 'The peanut butter has gone soft. The spoon is leaning.' : 'It feeds the TV. Always on, always humming, always warm. It’s got tiny numbers on the front that nobody ever has to set: 4:30. I approve of it.',
       post: 'The post. We don’t talk about the post.',
     }[id];
   }
@@ -221,7 +228,7 @@ class Chapter2 extends Story {
         f.scooped = true; this.lose('sock'); this.gain('kibble'); this.emit('munch'); this.think('The whole breakfast fits in the sock. Now it has to disappear.'); this.emit('save'); return;
       case 'kibble bowl': f.scooped = false; this.lose('kibble'); this.gain('sock'); this.emit('munch'); this.think('Back in the bowl. For now.'); this.emit('save'); return;
       case 'kibble gym': case 'kibble slippers': case 'kibble plant': case 'kibble box':
-        f.hid = id; this.lose('kibble'); this.gain('sock'); this.emit('munch'); this.emit('goal'); this.think('Hidden. Unless the human looks in there this morning. Would they?'); this.emit('save'); return;
+        f.hid = id; this.lose('kibble'); this.gain('sock'); this.emit('munch'); this.emit('goal'); this.think('Hidden. Unless somebody looks in there this morning. Would they?'); this.emit('save'); return;
       case 'kibble human': this.think('Breakfast in bed? No. That’s backwards.'); return;
       case 'kibble window': case 'kibble beam': this.think('Feed the birds? They haven’t even sung yet.'); return;
       case 'sock foot': this.think('Give it back? I’ve only just stolen it.'); return;
@@ -239,7 +246,7 @@ class Chapter2 extends Story {
       case 'spoon human': this.think('I looked. They’re asleep upside down, too.'); return;
     }
     this.misses++;
-    this.think([`${ITEMS[item].name}, meet ${SPOTS.find(s => s.id === id).name.toLowerCase()}. No? No.`, 'Nothing. At 4 AM, that’s fair.', 'I’m tired too, you know.'][this.misses % 3]);
+    this.think([`${ITEMS[item].name}, meet ${SPOTS.find(s => s.id === id).name.toLowerCase()}. No? No.`, 'Nothing. At this hour, that’s fair.', 'I’m tired too, you know.'][this.misses % 3]);
   }
 
   // ---------- ears and feet ----------
@@ -308,7 +315,7 @@ class Chapter2 extends Story {
     this.presses++;
     if (time === goal) {
       f.clockSet = true;
-      this.scene([[0.6, () => { this.emit('goal'); this.think('Seven o’clock. Three hours in ten seconds. Time is a toy.'); }]]);
+      this.scene([[0.6, () => { this.emit('goal'); this.think('Half past four. I’ve mended time. I also broke it, but let’s not dwell on that.'); }]]);
       return { time, result: 'set' };
     }
     if (this.presses < presses) return { time, result: 'on' };
@@ -326,16 +333,17 @@ class Chapter2 extends Story {
     this.serenadeAll(); return true;
   }
 
-  // The tune is right. Whatever is not ready yet is what sends the human back to sleep.
+  // The tune is right. Whatever is not ready yet is what sends the human back to sleep. The bowl is
+  // the cat's own condition, so that one it checks before it makes a sound.
   serenadeAll() {
     const f = this.flags, face = { x: 1000, y: 465, size: 330 };
     if (!f.earsOpen) { this.think(f.plugOne ? 'Beautiful. One eyebrow moved. The other ear is still plugged.' : 'Beautiful. And not a twitch. Is there something in those ears?'); return; }
     const birds = [0.4, () => { this.zoom({ who: face, length: 6 }); this.speak('mm... birds...'); }];
     const again = text => [2.6, () => { this.night.stage = 0; this.think(text); }];
-    if (!f.lit) { this.scene([birds, [2.4, () => { this.night.stage = 1; this.speak('...pitch dark. Stupid birds. Too early...'); }], again('It’s the light. They peeked, and it was dark.')]); return; }
-    if (!f.clockSet) { this.scene([birds, [2.4, () => { this.night.stage = 1; this.speak('...clock says no. Not seven. Zzz...'); }], again('It’s the clock. They trust it more than me.')]); return; }
-    if (!f.hid) { this.scene([birds, [2.4, () => { this.speak('...bowl’s still full. Did I feed you already? ...I must have. Zzz...'); }], again('Foiled by a full bowl. The breakfast has to vanish.')]); return; }
-    if (f.hid !== 'gym') { this.found(f.hid); return; }
+    if (!f.lit) { this.scene([birds, [2.4, () => { this.night.stage = 1; this.speak('...pitch dark. Must be dreaming...'); }], again('It’s the light. They peeked, and it was as dark as the inside of a cat.')]); return; }
+    if (!f.clockSet) { this.scene([birds, [2.4, () => { this.night.stage = 1; this.speak('...half past one? Hours yet. Zzz...'); }], again('It’s the clock. It’s wrong, and they believe it. They’d be so sorry later. It has to be RIGHT.')]); return; }
+    if (!f.hid) { this.think('Stop. STOP. If they get up now, they’ll see a full bowl and say “you’ve still got some”. That breakfast has to vanish first.'); return; }
+    if (f.hid !== 'gym') { this.imagine(f.hid); return; }
     this.finale();
   }
 
@@ -345,43 +353,57 @@ class Chapter2 extends Story {
   }
   sleep() { Object.assign(this.night, { awake: false, t: 0, stage: 0 }); Object.assign(this.owner, { x: 1000, dir: -1, sitting: true, task: 'asleep' }); this.dress(); }
 
-  found(where) {
-    const f = this.flags;
-    delete f.hid; f.scooped = false;
+  // Only the cat's idea of how it would go. Nobody is woken up for nothing.
+  imagine(where) {
+    this.flags.doubted = where;
     this.scene([
-      [0.4, () => { this.zoom({ who: { x: 1000, y: 465, size: 330 }, length: 2.2 }); this.speak('mm... birds... morning already...'); }],
-      [2.4, () => { this.emit('fade'); this.wake(PLACES[where].at, false); this.emit('munch'); }],
+      [0.3, () => this.think('Wait. Before I play it out loud, let me picture how this goes.')],
+      [2.8, () => { this.emit('fade'); this.dream = true; this.wake(PLACES[where].at, false); this.emit('munch'); }],
       [1.1, () => { this.zoom({ who: 'owner', length: 3 }); this.speak(PLACES[where].line); }],
-      [3, () => { this.speak('Nice try, Kitty. It’s all going back in your bowl.'); }],
-      [2.8, () => { this.emit('fade'); this.sleep(); }],
-      [1, () => this.think('They went straight to it. They do that every morning. I need somewhere they never, ever go.')],
+      [3, () => { this.speak('Oh, it’s your breakfast, Kitty! Lucky you. Back in the bowl.'); }],
+      [3.2, () => { this.emit('fade'); this.dream = false; this.sleep(); }],
+      [1, () => this.think('No. They go straight to it, every single morning. I need somewhere they never, ever look.')],
     ]);
   }
 
   // ---------- the end ----------
   finale() {
-    const { cat, owner, night } = this;
+    const { cat, owner, night } = this, sill = { x: 745, y: 290, size: 380 };
+    const both = (x, y) => { this.watch = 700; Object.assign(owner, { x: y, dir: -1, sitting: false, task: 'idle', react: null }); this.join(x); };
     this.scene([
       [0.4, () => { this.zoom({ who: { x: 1000, y: 465, size: 330 }, length: 6.6 }); this.speak('mm... birds...'); }],
-      [2.2, () => { this.speak('...light...'); }], [1.8, () => { this.speak('...seven o’clock...'); }],
-      [2.4, () => {
+      [2.2, () => { this.speak('...light...'); }], [1.8, () => { this.speak('...half past four...'); }],
+      [2.6, () => {
         Object.assign(night, { awake: true, t: 0 }); this.wakeTo = 1.9; Object.assign(owner, { x: 1010, sitting: true, dir: 1, task: 'exhausted' });
-        this.emit('woken'); this.speak('I’M UP. I’m up.', 1.8); this.zoom({ who: 'owner', mood: 'shock', length: 2 });
+        this.emit('woken'); this.speak('FAJR! We nearly slept through Fajr!', 2.2); this.zoom({ who: 'owner', mood: 'shock', length: 2.2 });
       }],
-      [2.2, () => { cat.settled = null; this.walk = this.route('floor', 330); this.speak('Morning, Kitty. Why is it so... cold.'); owner.sitting = false; this.sendOwner(290, { hold: true }); }],
-      [3.6, () => { cat.dir = -1; owner.dir = -1; owner.task = 'fill'; this.speak('Empty?! Oh, you poor thing. Here.'); this.emit('munch'); }],
-      [2.2, () => { this.filled = true; owner.task = 'exhausted'; this.walk = this.route('floor', 215); this.emit('munch'); }],
-      [1.2, () => { cat.dir = -1; this.emit('munch'); this.think('One piece. Mmm. ...I’m full.'); this.zoom({ who: 'cat', length: 1.8 }); }],
-      [2.2, () => { owner.dir = 1; this.speak('...is that the MOON?'); this.zoom({ who: 'owner', mood: 'shock', length: 1.8 }); }],
-      [2, () => { this.wakeTo = 4.4; this.speak('It’s four... twenty... six.'); this.zoom({ who: 'owner', length: 3 }); }],
-      [3, () => { this.wakeTo = 7.2; this.speak('Did you move the moon?'); this.zoom({ who: 'owner', length: 2.4 }, { who: 'cat', length: 1.6, caption: 'Prove it.' }); }],
-      [4.2, () => {
-        this.emit('fade'); Object.assign(owner, { x: 1215, dir: -1, sitting: true }); this.night.t = 5; this.wakeTo = 7.2;
-        Object.assign(cat, { settled: 'sun', settledT: 0, x: 1030, y: 545, on: 'seat', dir: 1, vx: 0 }); this.flop(2); this.walk = [];
-      }],
-      [2.6, () => { this.speak('I have a meeting at nine.'); this.zoom({ who: { x: 1120, y: 430, size: 430 }, length: 4.6 }); }],
-      [2.4, () => { this.wakeTo = 9; }], [0.6, () => this.emit('thud')],
-      [2, () => { this.flags.won = true; this.phase = 'chapterend'; this.emit('chapterend'); }],
+      [2.6, () => { cat.settled = null; this.speak('The alarm never went off. How did the alarm not go off?'); this.zoom({ who: 'owner', length: 2.6 }, { who: 'cat', length: 1.8, caption: 'A mystery.' }); }],
+      [4.6, () => { owner.task = 'idle'; this.speak('Habibti! Wake up! It’s nearly dawn!'); this.sendOwner(240, { speed: 330, hold: true }); }],
+      [3.4, () => { this.doorOpen = true; }],
+      [1, () => { this.emit('fade'); this.doorOpen = false; both(540, 880); Object.assign(cat, { on: 'floor', x: 700, y: FLOOR, dir: -1, vx: 0 }); this.walk = []; }],
+      [1.2, () => { this.answer('You woke up by yourself?'); }],
+      [2.6, () => { this.speak('No. I think Kitty woke me.'); }],
+      [2.8, () => { this.answer('Kitty? On PURPOSE?'); }],
+      [1.6, () => { this.zoom({ who: 'cat', length: 2, caption: 'I have no idea what they mean.' }); }],
+      [2.6, () => { this.rug = 2; this.emit('flump'); this.speak('Come on. Before the sun beats us to it.'); }],
+      // Nobody is drawn praying. The cat waits on the windowsill, and it gets light.
+      [3, () => { this.emit('fade'); owner.x = AWAY; this.mate = null; Object.assign(cat, { on: 'sill', x: 745, y: 398, dir: -1 }); this.watch = 745; }],
+      [0.4, () => { this.zoom({ who: sill, length: 4, mood: 'plain', caption: 'And now it’s the quiet part.' }, { who: sill, length: 4.6, mood: 'plain', caption: 'I don’t sing in the quiet part. Even I have rules.' }); }],
+      [4.4, () => { this.emit('fade'); this.night = null; this.clock = 6 * 60; }],
+      [4.8, () => { this.emit('fade'); both(530, 930); this.zoom({ who: { x: 695, y: 600, size: 330 }, length: 2.2, mood: 'plain', caption: 'Hang on. What is THAT?' }); }],
+      [2.6, () => { this.walk = this.route('floor', 700); this.think('It’s been a tube by the window my whole life. Now it’s flat. And it’s soft. And somebody wants to put it away.'); }],
+      [5.6, () => { this.claimRug(); }],
+      [2.2, () => { this.emit('purr'); this.sendMate(490); this.answer('I was just about to fold that.'); }],
+      [2.8, () => { this.zoom({ who: 'cat', length: 2, caption: 'No.' }); }],
+      [2.4, () => { this.speak('Asleep in four seconds. Leave it. We’ll fold the other one.'); }],
+      [3.8, () => { this.emit('fade'); this.rug = 1; this.watch = 450; Object.assign(this.mate, { x: 420, dir: -1 }); this.mateWalk = null; Object.assign(owner, { x: 290, dir: -1, task: 'fill' }); this.speak('And the bowl’s empty! You poor thing. No wonder.'); this.emit('munch'); }],
+      [3.2, () => { this.filled = true; owner.task = 'idle'; owner.dir = 1; this.emit('munch'); this.speak('Kitty? Breakfast! That’s what you wanted, isn’t it?'); }],
+      [3.4, () => { this.zoom({ who: 'cat', length: 2.4, caption: 'mmf... five more minutes...' }); }],
+      [2.8, () => { this.react('baffled', 2.2); this.answer('Now who won’t get up?'); this.emit('purr'); }],
+      [3, () => { this.speak('Can you smell cat food?'); }],
+      [2.4, () => { this.answer('It’s coming from your gym bag.'); }],
+      [2.8, () => { this.speak('Oh. Then we’ll never know.'); this.zoom({ who: 'owner', length: 2.6 }); }],
+      [3.2, () => { this.flags.won = true; this.phase = 'chapterend'; this.emit('chapterend'); }],
     ]);
   }
 
@@ -391,20 +413,20 @@ class Chapter2 extends Story {
     if (goal === 'ears') return !f.plugOne && !f.sockTaken ? 'plug1' : !f.footOut ? 'foot' : !f.sockTaken ? 'sock' : 'plug2';
     if (goal === 'light') return !f.curtainsOpen ? 'curtains' : f.spoonPlaced ? 'mirrors' : f.spoonTaken ? 'place' : f.jarWarm ? 'spoon' : f.jarTaken ? 'melt' : 'jar';
     if (goal === 'clock') return 'clock';
-    return this.has('kibble') ? 'hide' : this.has('sock') ? 'scoop' : 'carry';
+    return this.has('kibble') || f.hid ? 'hide' : this.has('sock') ? 'scoop' : 'carry';
   }
 
-  get follow() { return this.ownerWalk || this.night.awake && this.owner.x > 0 ? this.owner.x : null; }
-  idleLine() { return this.allDone() ? 'It looks like morning. Now, the birds.' : null; }
+  get follow() { return this.watch ?? (this.ownerWalk || this.night.awake && this.owner.x > 0 ? this.owner.x : null); }
+  idleLine() { return this.allDone() ? 'Everything’s ready. Now, the birds.' : null; }
   smallTalk() { return ['zzz... no, Kitty...', 'zzz... not on the table...', 'zzz... forty cans...', 'zzz... he’s near the cheese...']; }
 
   tick(dt) {
     if (this.sliding) { this.curtain = Math.min(1, this.curtain + dt); this.cat.x = 665 + 60 * Math.sin(this.curtain * 9); }
-    if (this.night.awake) this.night.t = Math.min(this.wakeTo, this.night.t + dt);
+    if (this.night?.awake) this.night.t = Math.min(this.wakeTo, this.night.t + dt);
   }
 }
 
-NK.CHAPTERS.push({ id: 2, name: 'Breakfast at Five', about: 'It’s 4 AM. The human won’t get up until morning, so you’ll have to make one.', Chapter: Chapter2,
-  diary: 'Today I moved the moon, the time and one breakfast. The human got up at 4:26 and served me. I had one piece. Magnificent.',
+NK.CHAPTERS.push({ id: 2, name: 'Breakfast at Five', about: 'They want to be up before dawn, and breakfast comes straight after. But someone sat on the alarm clock.', Chapter: Chapter2,
+  diary: 'Today I moved the moon, mended the time and got everybody up before dawn. They were so grateful, they rolled out a rug for me. I haven’t eaten yet. I’m busy.',
   ITEMS, puzzle: { CHART, CLOCK, MIRRORS, GROUPS, SONG, SHOES, LEVELS, noteOf, trace } });
 }

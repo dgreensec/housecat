@@ -163,7 +163,7 @@ function drawCat(c, g, t, calm) {
   if (g.face > 0) mood = 'cute';
   else if (cat.carried || g.scold) mood = 'panic';
   else if (g.meowWait > .35 || act === 'bowl') mood = 'meow';
-  else if (s === 'sun' || s === 'bed') mood = 'sleep';
+  else if (s === 'sun' || s === 'bed' || s === 'rug') mood = 'sleep';
   else if (s === 'lap' || s === 'box' || s === 'tv') mood = 'smug';
   else if (act && act !== 'bump') mood = 'evil';
   const A = cat.anim, at = cat.animT, idle = cat.idle > 4 && !g.night?.awake ? (cat.idle - 4) % 26 : -1;
@@ -237,7 +237,7 @@ function drawCat(c, g, t, calm) {
       paw(-4 - 40 * m, -3); paw(20 + 54 * m, -3);
       head(6 + 38 * m + wob, -86 + 62 * m, 0, .1 * m);
     } else nap(c, 'croissant', { at, t, calm, head, paw, stripes });
-  } else if ((s === 'sun' || s === 'bed') && !spinning) {
+  } else if ((s === 'sun' || s === 'bed' || s === 'rug') && !spinning) {
     // The pose they landed in, then a new one every so often.
     const order = ['sprawl', 'puddle', 'croissant'], first = Math.max(0, ['timber', 'melt', 'spin'].indexOf(cat.flop?.id));
     const n = posing ? 0 : Math.floor(cat.settledT / 9), since = cat.settledT % 9;
@@ -362,8 +362,14 @@ function stripe(c, x, y) {
 }
 
 // ---------- the human ----------
+// The other human is drawn the same way, with themselves in the owner's place.
+const drawMate = (c, g, t, calm) => { if (g.mate) drawOwner(c, Object.create(g, { owner: { value: g.mate }, headDir: { value: null } }), t, calm); };
+// The two of them, in house clothes: her with her hood up, him in a black tee.
+const LOOKS = { her: { ...C, skin: '#ad6a49', skinDark: '#8f5237', jeans: '#5b5f7d', sleeve: C.sweater }, him: { ...C, sweater: '#443d55', sweaterDark: '#352f44', jeans: '#8a90a8', skin: '#cf9670', skinDark: '#b47c58', hair: '#2f2030', sleeve: '#cf9670' } };
+const looks = NK.looks = who => LOOKS[who] || LOOKS.her;
+const beard = (c, x, y, k = 1) => { c.globalAlpha = .5; path(c, q => { q.moveTo(x - 46 * k, y - 16 * k); q.quadraticCurveTo(x - 30 * k, y + 4 * k, x - 12 * k, y - 1 * k); q.quadraticCurveTo(x, y - 6 * k, x + 12 * k, y - 1 * k); q.quadraticCurveTo(x + 30 * k, y + 4 * k, x + 46 * k, y - 16 * k); q.lineTo(x + 46 * k, y + 40 * k); q.lineTo(x - 46 * k, y + 40 * k); q.closePath(); }, looks('him').hair, 0); c.globalAlpha = 1; };
 function drawOwner(c, g, t, calm) {
-  const o = g.owner, state = g.attention.state;
+  const o = g.owner, state = g.attention.state, him = o.who === 'him', C = looks(o.who);
   const sit = o.sitting, carry = g.cat.carried, angry = !!g.scold;
   const lookDir = g.headDir ? g.headDir : state === 'away' && !angry ? o.dir : Math.sign(g.cat.x - o.x) || o.dir;
   const face = angry || o.walking ? (Math.sign(g.cat.x - o.x) && angry ? Math.sign(g.cat.x - o.x) : o.dir) : o.dir;
@@ -386,7 +392,7 @@ function drawOwner(c, g, t, calm) {
   if (topple) { c.translate(0, hip); c.rotate(topple); c.translate(0, -hip); }
   // Trying to see round a cat-shaped television.
   if (g.cat.settled === 'tv' && o.task === 'tv') { c.translate(0, hip); c.rotate(calm ? .12 : Math.sin(t * 1.9) * .2); c.translate(0, -hip); }
-  const arm = (a, b, d, back) => { limb(c, [a, b, d], 23, back ? C.sweaterDark : C.sweater); oval(c, d[0], d[1], 13, 13, C.skin); };
+  const arm = (a, b, d, back) => { limb(c, [a, b, d], 23, him ? back ? C.skinDark : C.skin : back ? C.sweaterDark : C.sweater); if (him) limb(c, [a, [a[0] + (b[0] - a[0]) * .55, a[1] + (b[1] - a[1]) * .55]], 27, back ? C.sweaterDark : C.sweater); oval(c, d[0], d[1], 13, 13, C.skin); };
   const S = [[-30, top + 26], [28, top + 26]];
   const flail = furious && !calm ? Math.sin(t * 16) * 12 : 0;
   // arm behind the body
@@ -401,16 +407,16 @@ function drawOwner(c, g, t, calm) {
   else arm(S[0], [-52, top + 64], [sit ? -18 : -44, top + 112], true);
 
   path(c, k => { k.moveTo(-42, hip + 12); k.quadraticCurveTo(-48, top + 6, -22, top); k.lineTo(22, top); k.quadraticCurveTo(48, top + 6, 42, hip + 12); k.closePath(); }, C.sweater);
-  c.fillStyle = C.cream; for (const y of [48, 62]) c.fillRect(-39, top + y, 78, 7);
+  if (!him) { path(c, k => { k.moveTo(-26, hip + 4); k.lineTo(-18, hip - 24); k.lineTo(22, hip - 24); k.lineTo(30, hip + 4); }, C.sweaterDark, 3.5); for (const x of [-7, 9]) path(c, k => { k.moveTo(x, top + 6); k.lineTo(x + 1, top + 36); }, null, 3.5); }
 
   // head
   c.save(); c.translate(2, top - 42 + bob * .3); const L = lookDir * face; c.rotate(topple ? -.2 : dozing ? nod * L : drag ? -.16 * pull * L : resigned ? .1 * L : R === 'yawn' ? -.24 * L * Math.sin(Math.min(1, rt / 3) * Math.PI) : R === 'photo' ? .1 * L : gasp || jolt || deadpan ? 0 : R === 'sneeze' ? L * (rt < 1.1 ? -.12 - rt * .28 : .5 - (rt - 1.1) * .5) : R === 'melt' ? Math.sin(t * 4) * .1 - .08 : R === 'facepalm' ? .16 + Math.sin(t * 5) * .06 : wrecked ? (calm ? .1 : Math.sin(t * 1.1) * .12) : state === 'suspicious' || R === 'baffled' ? .12 * L : 0);
   if (tired || hop || gasp) for (const [x, y, a, b] of [[-38, -30, -58, -44], [-22, -44, -34, -68], [22, -44, 36, -66], [38, -28, 58, -38]]) path(c, k => { k.moveTo(x, y); k.quadraticCurveTo(a, y - 8, a + 4, b); }, null, wrecked ? 7 : 5);
   if (jolt) for (const [x, y] of [[-46, -8], [-32, -40], [0, -50], [32, -38], [46, -6]]) limb(c, [[x, y], [x * 1.6, y * 1.5 - 8]], 5, C.hair);
-  oval(c, -6, -52, 21, 19, C.hair); box(c, -13, 22, 26, 26, 6, C.skinDark);
-  oval(c, 0, -6, 45, 46, C.hair);
+  box(c, -13, 22, 26, 26, 6, C.skinDark);
+  if (him) { oval(c, 0, -5, 42, 43, '#8b6353'); path(c, k => { k.moveTo(-39, -20); k.quadraticCurveTo(-34, -53, 0, -54); k.quadraticCurveTo(34, -53, 39, -20); k.closePath(); }, C.hair); } else { path(c, k => { k.moveTo(-50, 32); k.quadraticCurveTo(-62, -58, 0, -62); k.quadraticCurveTo(62, -58, 50, 32); k.quadraticCurveTo(0, 56, -50, 32); }, C.sweater); oval(c, L * 4, -1, 43, 43, C.sweaterDark, 4); }
   path(c, k => k.ellipse(L * 7, 3, 35, 36, 0, 0, 7), C.skin);
-  c.save(); c.beginPath(); c.ellipse(L * 7, 3, 35, 36, 0, 0, 7); c.clip(); oval(c, L * 2, -35, 44, 22, C.hair, 0); c.restore();
+  c.save(); c.beginPath(); c.ellipse(L * 7, 3, 35, 36, 0, 0, 7); c.clip(); oval(c, L * 2, him ? -41 : -35, 44, 22, C.hair, 0); if (him) beard(c, L * 12, 22); c.restore();
   const looking = state === 'watching' || angry || R === 'startle', ex = L * 12, bl = (t % 4.3) < .12 && !R;
   const windup = R === 'sneeze' && rt < 1.1, burst = R === 'sneeze' && !windup;
   if (burst && !calm) for (let i = 0; i < 9; i++) { const k = (rt - 1.1) / .8; c.globalAlpha = 1 - k; oval(c, ex + L * (20 + k * (60 + i * 9)), 22 + (i - 4) * k * 13, 4, 4, '#fff', 2.5); c.globalAlpha = 1; }
@@ -486,20 +492,20 @@ function drawOwner(c, g, t, calm) {
 
 // Asleep on the sofa, under a blanket. Each stage of the serenade digs them in deeper.
 function drawSleeper(c, g, t, calm) {
-  const stage = g.night.stage, breath = calm ? 0 : Math.sin(t * 1.7) * 5, flat = g.cat.settled === 'bed' ? g.cat.animT - g.cat.flop.lands : -1, oof = flat > 0 && flat < .9, toss = stage && !calm && g.meowWait > .2 ? Math.sin(t * 40) * 3 : 0;
+  const him = g.owner.who === 'him', C = looks(g.owner.who), stage = g.night.stage, breath = calm ? 0 : Math.sin(t * 1.7) * 5, flat = g.cat.settled === 'bed' ? g.cat.animT - g.cat.flop.lands : -1, oof = flat > 0 && flat < .9, toss = stage && !calm && g.meowWait > .2 ? Math.sin(t * 40) * 3 : 0;
   c.save(); c.translate(toss, oof && !calm ? Math.sin(flat / .9 * Math.PI) * 5 : 0);
   box(c, 936, 508, 118, 38, 18, C.trim);
   const n = g.night, plug = () => { c.save(); c.translate(...(n.rolled ? [4, -4] : [43, 2])); if (n.plug) { oval(c, 0, 0, 9, 8, '#ff8a3c', 4); oval(c, 2, -2, 3, 2.5, '#ffc39a', 0); } c.restore(); };
   if (n.rolled && stage < 2) { // the back of a head
     c.save(); c.translate(996, 492); c.rotate(-1.15 + (stage ? .12 : 0));
-    oval(c, -4, -50, 20, 18, C.hair); oval(c, 0, -6, 43, 44, C.hair); path(c, k => { k.moveTo(-20, -30); k.quadraticCurveTo(-34, 0, -18, 24); }, null, 3);
+    if (!him) oval(c, -4, -50, 20, 18, C.hair); oval(c, 0, -6, 43, 44, C.hair); path(c, k => { k.moveTo(-20, -30); k.quadraticCurveTo(-34, 0, -18, 24); }, null, 3);
     oval(c, 4, -4, 14, 16, C.skin, 4); path(c, k => k.arc(4, -4, 7, 2, 5.4), null, 3); plug(); c.restore();
   } else if (stage < 2) {
     c.save(); c.translate(996, 492); c.rotate(-1.15 + (stage ? .12 : 0));
-    oval(c, -4, -50, 20, 18, C.hair); oval(c, 0, -6, 43, 44, C.hair); oval(c, 6, 4, 34, 35, C.skin);
+    if (!him) oval(c, -4, -50, 20, 18, C.hair); oval(c, 0, -6, 43, 44, C.hair); oval(c, 6, 4, 34, 35, C.skin); if (him) { c.save(); c.beginPath(); c.ellipse(6, 4, 32, 33, 0, 0, 7); c.clip(); beard(c, 9, 20); c.restore(); }
     for (const x of [-4, 22]) { if (oof) { oval(c, x, 0, 9, 10, '#fff', 3.5); oval(c, x, 0, 2.5, 3, INK, 0); } else path(c, k => k.arc(x, 0, 7, .2, Math.PI - .2), null, 4); path(c, k => { k.moveTo(x - 7, -12); k.lineTo(x + 7, -12 + (stage ? (x < 0 ? 5 : -5) : 0)); }, null, 4); }
     if (flat > .9) path(c, k => k.arc(10, 18, 8, .3, Math.PI - .3), null, 4); else oval(c, 10, 24, oof ? 9 : 6, oof ? 10 : stage ? 3 : 5 + breath * .5, '#8d2240', 3.5); if (n.plug !== undefined) { oval(c, 41, 2, 9, 11, C.skin, 4); plug(); } c.restore();
-  } else { oval(c, 962, 494, 24, 20, C.hair); limb(c, [[1070, 500], [1040, 446], [1000, 462]], 23, C.sweater); c.save(); c.translate(1000, 486); c.rotate(-.12); box(c, -56, -34, 112, 44, 20, '#fff'); c.restore(); oval(c, 1002, 458, 13, 13, C.skin); }
+  } else { oval(c, 962, 494, 24, 20, C.hair); limb(c, [[1070, 500], [1040, 446], [1000, 462]], 23, C.sleeve); c.save(); c.translate(1000, 486); c.rotate(-.12); box(c, -56, -34, 112, 44, 20, '#fff'); c.restore(); oval(c, 1002, 458, 13, 13, C.skin); }
   path(c, k => { k.moveTo(1020, 550); k.quadraticCurveTo(1030, 480 - breath, 1110, 480 - breath); k.quadraticCurveTo(1200, 490, 1262, 484); k.quadraticCurveTo(1300, 490, 1300, 550); k.closePath(); }, '#ffd35c');
   for (const x of [1090, 1150, 1210]) path(c, k => { k.moveTo(x, 492 - breath * .5); k.lineTo(x - 5, 547); }, null, 3);
   const kick = calm ? 0 : Math.sin(t * (stage ? 9 : 1.2)) * 5;
@@ -636,6 +642,7 @@ NK.drawScene = (c, g, view, t, { calm, particles, playing, shot = false, layers 
     if (!night.hole) poly(c, [[650, 396], [840, 396], [960, 650], [700, 650]], '#bcd0ff30', 0);
   }
   layers.props?.();
+  drawMate(c, g, t, calm);
   boxBack();
   beam('#fff2a840', '#fff2a8b0');
   const inBox = cat.settled === 'box';
@@ -726,7 +733,7 @@ NK.focus = (g, who) => {
   const { cat, owner } = g;
   if (typeof who === 'object') return who;
   if (who === 'owner') return { x: owner.x + owner.dir * 10, y: owner.sitting ? 385 : 335, size: 300 };
-  return { x: cat.x + cat.dir * (cat.settled ? 14 : 24), y: cat.y - (['sun', 'bed'].includes(cat.settled) ? 42 : 74), size: 270 };
+  return { x: cat.x + cat.dir * (cat.settled ? 14 : 24), y: cat.y - (['sun', 'bed', 'rug'].includes(cat.settled) ? 42 : 74), size: 270 };
 };
 
 // For the other drawing files.

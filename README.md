@@ -1,6 +1,6 @@
 # No Kitty!
 
-A browser comedy about being a cat and getting away with it. One cat, one living room, one human. Solve point-and-click puzzle chapters, or just be a cat in free play.
+A browser comedy about being a cat and getting away with it. One cat, one living room, two humans. Solve point-and-click puzzle chapters, or just be a cat in free play.
 
 ## Play
 
@@ -8,7 +8,7 @@ Open `index.html` in a browser, or run `npm start` and go to http://localhost:80
 
 ### Chapters
 
-Three so far: The Warm Spot, Breakfast at Five and The Chicken. Every puzzle has to be solved to move on, and nothing gives a hint unless you ask. All the answers are in [docs/puzzles.md](docs/puzzles.md).
+Four so far: The Warm Spot, Breakfast at Five, The Chicken and Fetching the Sunset. Every puzzle has to be solved to move on, and nothing gives a hint unless you ask. All the answers are in [docs/puzzles.md](docs/puzzles.md).
 
 - Tap or click anything in the room, then pick what to do. The cat walks there by itself.
 - Drag to look around. On a phone the room is wider than the screen.
@@ -43,10 +43,10 @@ The big moments get a close-up: being caught, being forgiven, a perfect crime, a
 | `js/data.js` | The room and the crimes as plain tables: positions, timings, costs, words |
 | `js/game.js` | The rules: cat, human, meters, day and night |
 | `js/story.js` | The puzzle engine: things to tap, things to carry, goals, hints, walking there, scenes |
-| `js/chapter1.js`, `chapter2.js`, `chapter3.js` | One chapter each: its puzzles, words and hints |
-| `js/draw.js` | The room, the cat and the human, drawn on a canvas |
-| `js/draw-story.js`, `draw-chapter2.js`, `draw-chapter3.js` | What the chapters add to the room, plus outlines and speech bubbles |
-| `js/closeups.js`, `closeups2.js`, `closeups3.js` | The puzzles that open up in a window of their own |
+| `js/chapter1.js` to `chapter4.js` | One chapter each: its puzzles, words and hints |
+| `js/draw.js` | The room, the cat and the couple, drawn on a canvas |
+| `js/draw-story.js`, `draw-chapter2.js` to `draw-chapter4.js` | What the chapters add to the room, plus outlines and speech bubbles |
+| `js/closeups.js`, `closeups2.js` to `closeups4.js` | The puzzles that open up in a window of their own |
 | `js/story-ui.js` | The panel: goals, actions, bag, hints |
 | `js/story-view.js` | Taps, dragging, aiming, camera and the chapter list |
 | `js/audio.js` | Synthesised sounds |

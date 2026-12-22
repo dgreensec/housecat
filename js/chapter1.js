@@ -19,6 +19,7 @@ const SPOTS = [
   { id: 'portrait', name: 'Portrait of me', hit: [385, 165, 140, 170], at: { on: 'floor', x: 440, dir: 1 } },
   { id: 'plant', name: 'The big plant', hit: [430, 350, 140, 290], at: { on: 'floor', x: 590, dir: -1 } },
   { id: 'window', name: 'The window', hit: [610, 110, 270, 310], at: { on: 'sill', x: 710, dir: 1 } },
+  { id: 'rug', name: 'A rolled-up rug', hit: [575, 594, 110, 56], at: { on: 'floor', x: 735, dir: -1 } },
   { id: 'cushions', name: 'Empty end of the sofa', hit: [925, 440, 200, 170], at: { on: 'seat', x: 1120, dir: -1 } },
   { id: 'album', name: 'Photo album', hit: [985, 235, 75, 80], at: { on: 'shelfA', x: 1095, dir: -1 } },
   { id: 'human', name: 'The human', hit: [1160, 330, 125, 185], at: { on: 'seat', x: 1125, dir: 1 } },
@@ -161,6 +162,7 @@ class Chapter1 extends Story {
       box: f.boxOpen ? [look, ['enter', 'Get in']] : [look, ['open', 'Open it']],
       portrait: [look], plant: [look, ['dig', 'Dig']],
       window: [look, ...(f.windowOpen ? [] : [['open', 'Open the latch']]), ...(f.birdBeen && !f.featherTaken ? [['take', 'Take the feather']] : [])],
+      rug: [look, ['lie', 'Lie on it']],
       cushions: [look, ...(f.cushionPlaced ? [['bounce', 'Test the bounce']] : [])],
       album: [look, ['open', 'Open it']],
       human: [look, ['meow', 'Ask them to move'], ['push', 'Shove them']],
@@ -189,6 +191,7 @@ class Chapter1 extends Story {
       case 'door meow': this.emit('meow'); this.nope('Open. OPEN. ...I don’t want to go out. I want it to be open.', 'No, Kitty.'); break;
       case 'bowl meow': this.emit('meow'); this.nope('It was worth a try.', 'It’s 90% full. No.'); break;
       case 'plant dig': this.cat.dirty = true; this.animate('groom', 1.8); this.nope('Dirt. Good dirt. Not useful dirt.', 'No! Out of the plant!'); break;
+      case 'rug lie': this.think('On a rolled-up rug? No. There’s a whole house to lie in, and exactly one warm spot.'); break;
       case 'album open': this.emit('open', { what: 'album' }); break;
       case 'human meow':
         this.emit('meow');
@@ -241,6 +244,7 @@ class Chapter1 extends Story {
       portrait: 'A fine likeness. They didn’t get my good side. It’s all my good side.', plant: 'It has done nothing to me. Yet.',
       window: f.birdBeen && !f.featherTaken ? 'Crumbs. And one feather.' : f.crackerOut ? 'The cracker is out there. The bird is watching it. It’s watching me, too.'
         : f.windowOpen ? 'Open a crack. There’s a bird in that tree, looking hungry.' : 'There’s a bird out there. There’s a latch. The latch and I are the same height.',
+      rug: 'A rug, rolled up by the window. They get it out a few times a day, and then they put it away again. It’s of no interest to me whatsoever.',
       cushions: f.cushionPlaced ? 'The bounciest cushion in the house, right where I left it.' : 'The other end of the sofa. Flat. Firm. No bounce in it at all.',
       album: '“Things Kitty Has Destroyed.” I’m famous.',
       human: f.mumCalled && !f.teaGone ? 'Busy. Facing the other way. Interesting.' : `Sitting on the only warm spot in the house. ${f.remoteDown ? 'The remote is gone from that hand.' : 'Gripping the remote. Twitchy nose.'}`,

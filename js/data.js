@@ -83,5 +83,10 @@ const WAKEUPS = [
 
 const ROUTINES = ['tv', 'eat', 'window', 'tv', 'phone', 'eat', 'water'];
 
-Object.assign(globalThis.NK ||= {}, { GRAVITY, JUMP, SPEED, DAY_START, DAY_END, MINUTES_PER_SECOND, NIGHT_START, W, H, FLOOR, PLATFORMS, SPOT, ACTS, SCOLDINGS, FLOPS, WAKEUPS, ROUTINES });
+// Who can be played. A face (an SVG drawing) puts the cat on the title screen to choose.
+const CATS = [{ id: 'snax', name: 'Snax' }, { id: 'cuddlez', name: 'Cuddlez' }];
+// Where the prayer rug goes when it is rolled out, and where on it the cat sleeps.
+const RUG = { x: 695, y: 690, x1: 554, x2: 836, y1: 652, y2: 708 };
+
+Object.assign(globalThis.NK ||= {}, { CATS, RUG, GRAVITY, JUMP, SPEED, DAY_START, DAY_END, MINUTES_PER_SECOND, NIGHT_START, W, H, FLOOR, PLATFORMS, SPOT, ACTS, SCOLDINGS, FLOPS, WAKEUPS, ROUTINES });
 }

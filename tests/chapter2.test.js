@@ -33,11 +33,11 @@ test('the right song does nothing useful until everything is ready, and says why
   assert.match(heard(), /ears/); ears(g); assert.match(heard(), /light/); light(g); assert.match(heard(), /clock/); clock(g); assert.match(heard(), /bowl/);
 });
 
-test('breakfast hidden anywhere in the morning routine is found and goes back in the bowl', () => {
+test('breakfast hidden anywhere in the morning routine only works in the cat’s head', () => {
   for (const place of ['slippers', 'plant', 'box']) {
     const g = make(); ears(g); light(g); clock(g); bowl(g, place); assert.ok(g.allDone()); sing(g);
-    assert.equal(g.phase, 'story'); assert.ok(!g.flags.hid && !g.flags.scooped); assert.ok(g.has('sock')); assert.equal(g.night.awake, false);
-    bowl(g); sing(g); assert.equal(g.phase, 'chapterend');
+    assert.equal(g.phase, 'story'); assert.equal(g.night.awake, false); assert.equal(g.dream, false); assert.ok(!g.allDone()); assert.equal(g.hints('bowl').step, 'hide');
+    act(g, place, 'back'); use(g, 'kibble', 'gym'); assert.ok(g.allDone()); sing(g); assert.equal(g.phase, 'chapterend');
   }
   assert.deepEqual(CHART.rows.filter(r => r[2] === 0).map(r => r[1]), ['GYM!!!']);
   const g = make(); bowl(g, 'plant'); act(g, 'plant', 'back'); assert.ok(g.has('kibble') && !g.flags.hid); use(g, 'kibble', 'gym'); assert.equal(g.flags.hid, 'gym');
@@ -67,6 +67,23 @@ test('progress survives closing the game, even mid-scene', () => {
   const g = make(); act(g, 'lump', 'lie'); g.act('foot', 'take'); wait(g, 3);
   const h = make(JSON.parse(JSON.stringify(g.save()))); assert.ok(h.has('sock')); assert.ok(h.night.bare);
   g.turnMirrors('a'); ears(h); light(h); clock(h); bowl(h); const k = make(JSON.parse(JSON.stringify(h.save()))); assert.ok(k.allDone()); sing(k); assert.equal(k.phase, 'chapterend');
+});
+
+test('the clock ends up right, not just early, and the room says what right is', () => {
+  const g = make(), show = n => `${Math.floor(n / 60)}:${n % 60}`;
+  assert.ok(g.describe('warmbox').includes(show(CLOCK.goal))); assert.ok(g.describe('clock').includes(show(CLOCK.start))); assert.match(CHART.rows[0][1], /Fajr/);
+});
+
+test('nobody is shown praying, the cat keeps quiet, and it is asleep on the rug when they are done', () => {
+  const g = make(); [ears, light, clock, bowl].forEach(f => f(g)); g.drink(2);
+  g.playSong(SONG.map(n => g.flags.levels.findIndex(l => noteOf(l) === n)));
+  let quiet = 0, slept = false;
+  for (let i = 0; i < 60 * 120 && g.phase === 'story'; i++) {
+    g.update(1 / 60); const events = g.drain().map(e => e.type);
+    if (g.rug === 2 && g.owner.x < 0) { quiet++; assert.equal(g.mate, null); assert.equal(g.cat.on, 'sill'); assert.ok(!g.cat.thought || g.cat.thoughtT <= 0); assert.ok(events.every(e => e === 'fade'), events.join()); }
+    if (g.cat.settled === 'rug') { slept = true; assert.ok(g.rug > 0); }
+  }
+  assert.ok(quiet > 60 * 6, `${quiet / 60} seconds`); assert.ok(slept); assert.equal(g.rug, 1);
 });
 
 test('every hint step exists, and every item on every object says something', () => {

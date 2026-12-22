@@ -3,7 +3,7 @@
 // and the chapter's puzzle methods, then draws whatever state results.
 {
 const NK = globalThis.NK ||= {};
-const { Game, PLATFORMS, FLOOR } = NK;
+const { Game, PLATFORMS, FLOOR, CATS, RUG } = NK;
 const levelOf = id => PLATFORMS.find(p => p.id === id).y;
 const STILL = { x: 0, jump: false, down: false, act: false, actPressed: false };
 const AWAY = -600; // where the human stands when they are not in the room
@@ -17,7 +17,8 @@ const CUPBOARD = {
 };
 
 class Story extends Game {
-  // tables: { GOALS, SPOTS, PATHS, ITEMS, HINTS, OPENING, AGAIN }
+  // tables: { GOALS, SPOTS, PATHS, ITEMS, HINTS, OPENING, AGAIN, WHO }. WHO is which human this is about,
+  // 'her' or 'him'. saved.cat is which cat is playing.
   constructor(tables, saved = {}, random = Math.random) {
     super({}, random);
     this.tables = tables;
@@ -25,6 +26,7 @@ class Story extends Game {
     this.bag = (saved.bag || []).filter(id => tables.ITEMS[id]);
     this.asked = { ...saved.asked }; // how far each hint has been opened
     this.played = saved.played || 0;
+    this.name = CATS.find(k => k.id === saved.cat)?.name || 'Kitty';
     this.phase = 'story'; // then 'chapterend'
     this.events = [];
     this.sneezeIn = Infinity;
@@ -40,9 +42,12 @@ class Story extends Game {
     this.leap = null; // while aiming or flying a jump
     this.headDir = 1; // which way the human is looking
     this.ownerWalk = null; // { x, speed, then }: where the human is walking to
+    this.mate = null; // the other human, while they are in the room too. The same fields as owner.
+    this.mateWalk = null;
+    this.rug = 0; // prayer rugs rolled out: 0, 1 or 2
     this.misses = 0; this.chat = 0;
     Object.assign(this.cat, { x: 700, y: FLOOR, dir: 1 });
-    Object.assign(this.owner, { plan: [], task: 'tv', sitting: true, react: null, sayT: 0 });
+    Object.assign(this.owner, { who: tables.WHO || 'her', plan: [], task: 'tv', sitting: true, react: null, sayT: 0 });
     this.shot = null;
     this.begin();
     this.think(this.played ? tables.AGAIN : tables.OPENING, this.played ? undefined : 6);
@@ -68,8 +73,12 @@ class Story extends Game {
   busy() { return this.queue.length > 0 || this.wait > 0 || !!this.leap || !!this.ownerWalk?.hold || this.phase !== 'story'; }
   spots() { return this.tables.SPOTS; }
 
-  think(text, t) { super.think(text, t ?? Math.max(2.6, text.length * 0.07)); }
-  speak(text, t) { super.speak(text, t ?? Math.max(2.4, text.length * 0.07)); }
+  think(text, t) { super.think(this.named(text), t ?? Math.max(2.6, text.length * 0.07)); }
+  // One of them at a time, so no bubble covers another.
+  speak(text, t) { if (this.mate) Object.assign(this.mate, { say: '', sayT: 0 }); super.speak(this.named(text), t ?? Math.max(2.4, text.length * 0.07)); }
+  answer(text, t) { Object.assign(this.owner, { say: '', sayT: 0 }); Object.assign(this.mate, { say: this.named(text), sayT: t ?? Math.max(2.4, text.length * 0.07) }); }
+  // The cat goes by its own name, except when it is being told no.
+  named(text) { return text.replace(/(no, )?Kitty/gi, (all, no) => (no || all !== 'Kitty' ? all : this.name)); }
 
   // A scene is a list of [seconds to wait first, what to do]. Flags are set before a scene starts,
   // never during it, so closing the game halfway through one loses nothing.
@@ -80,6 +89,9 @@ class Story extends Game {
   }
   restDir() { return 1; }
   nope(text, reply) { this.think(text); if (reply) this.reply(reply); }
+  // The other human comes in, at x. sendMate walks them somewhere.
+  join(x, more = {}) { this.mate = { who: this.owner.who === 'her' ? 'him' : 'her', x, dir: 1, sitting: false, walking: false, task: 'idle', react: null, reactT: 0, dozing: false, say: '', sayT: 0, ...more }; }
+  sendMate(x, { speed = 230, then = null } = {}) { this.mateWalk = { x, speed, then }; }
   // Close-ups never stop a chapter, so scenes keep their own time.
   zoom(...shots) { if (this.closeups) this.film(shots); }
 
@@ -95,7 +107,10 @@ class Story extends Game {
 
   // The cat walks over, then does it.
   act(id, verb) { this.approach(id, () => (verb === 'look' ? this.think(this.describe(id)) : this.perform(id, verb))); }
-  use(item, id) { if (this.has(item)) this.approach(id, () => this.combine(item, id)); }
+  use(item, id) {
+    if (!this.has(item)) return;
+    this.approach(id, () => (id === 'rug' ? this.think('Not on the rug. They keep that one clean, so I do too. Don’t tell anyone.') : this.combine(item, id)));
+  }
 
   // One carried thing on another.
   mix(a, b) { if (!this.busy() && this.has(a) && this.has(b)) this.blend(a, b); }
@@ -132,15 +147,23 @@ class Story extends Game {
     return [];
   }
 
+  // Asleep on the rug, the moment there is a rug to be asleep on.
+  claimRug() {
+    Object.assign(this.cat, { settled: 'rug', settledT: 0, on: 'floor', hidden: false, x: RUG.x, y: RUG.y, dir: 1, vx: 0 });
+    this.walk = []; this.arrived = null; this.flop(1);
+  }
+
   stand() {
     const { cat } = this;
+    if (cat.settled === 'rug') cat.y = FLOOR;
     if (cat.settled === 'box') cat.x = 425;
     cat.settled = null; cat.hidden = false;
   }
 
+  get lock() { return CUPBOARD; }
   // Returns true if it opens. Until the last chapter is done, that is only a joke for whoever guessed.
   tryCupboard(dials) {
-    if (dials.some((d, i) => d !== CUPBOARD.code[i])) { this.think('Clunk. No.'); this.emit('wrong'); return false; }
+    if (dials.some((d, i) => d !== this.lock.code[i])) { this.think('Clunk. No.'); this.emit('wrong'); return false; }
     this.openCupboard(); return true;
   }
   openCupboard() { this.emit('clean'); this.think('It opened. Forty cans of tuna. ...I’ve closed it again. A cat needs something to live for.'); }
@@ -181,6 +204,7 @@ class Story extends Game {
       const w = this.ownerWalk;
       if (Game.prototype.walk.call(this, w.x, w.speed, dt)) { this.ownerWalk = null; w.then?.(); }
     }
+    this.updateMate(dt);
     this.tick(dt);
     this.mutter(dt);
 
@@ -198,10 +222,21 @@ class Story extends Game {
 
   updateLeap() {}
 
+  updateMate(dt) {
+    const { mate, mateWalk: w } = this;
+    if (!mate) { this.mateWalk = null; return; }
+    if (mate.sayT > 0) mate.sayT -= dt;
+    mate.reactT += dt; if (mate.react && mate.reactT >= mate.reactLength) mate.react = null;
+    mate.walking = !!w; if (!w) return;
+    const d = w.x - mate.x, step = w.speed * dt;
+    if (Math.abs(d) > step) { mate.dir = Math.sign(d); mate.x += mate.dir * step; return; }
+    mate.x = w.x; mate.walking = false; this.mateWalk = null; w.then?.();
+  }
+
   // Now and then the human says something on their own.
   mutter(dt) {
     const { owner } = this;
-    if (owner.sayT > 0 || this.busy() || owner.x < 0) { this.chat = 0; return; }
+    if (owner.sayT > 0 || this.mate?.sayT > 0 || this.voice || this.busy() || owner.x < 0) { this.chat = 0; return; }
     if ((this.chat += dt) < 14) return;
     this.chat = 0;
     const lines = this.smallTalk();

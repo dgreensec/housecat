@@ -54,10 +54,10 @@ NK.LAYERS[2] = (c, s, t, calm) => {
       if (f.jarWarm) jar(c, 2011, 604, !f.spoonTaken, true); if (f.sockTaken && !f.jarTaken) { c.save(); c.translate(1212, 634); c.rotate(1.35); jar(c, 0, 22, true); c.restore(); }
       if (f.spoonPlaced) { c.save(); c.translate(1720, 300); c.rotate(.3); path(c, q => { q.moveTo(0, 0); q.lineTo(0, -34); }, null, 9); limb(c, [[0, 0], [0, -34]], 2, '#dfe6f5'); oval(c, 0, -46, 11, 15, '#dfe6f5', 4); oval(c, -3, -50, 3, 5, '#fff', 0); c.restore(); }
       if (f.curtainsOpen && f.spoonPlaced && !f.lit) glow(c, [[790, 330], [1420, 480], [1720, 254]], 9);
-      if (f.lit) glow(c, [[790, 330], [1420, 480], [1720, 254], [1560, 420], [1010, 470]], 12);
+      if (f.lit && n) glow(c, [[790, 330], [1420, 480], [1720, 254], [1560, 420], [1010, 470]], 12);
     },
     lap() {
-      if (n.awake) return;
+      if (!n || n.awake) return;
       if (n.jar) { c.save(); c.translate(1085, 500); c.rotate(-.25); jar(c, 0, 20, true); c.restore(); limb(c, [[1050, 524], [1070, 500], [1104, 506]], 21, C.sweater); oval(c, 1106, 506, 12, 12, C.skin); }
       if (f.lit) { c.globalAlpha = calm ? .18 : .18 + Math.sin(t * 2) * .04; oval(c, 1000, 468, 74, 66, '#fff4cf', 0); c.globalAlpha = 1; }
     },

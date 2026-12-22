@@ -29,7 +29,7 @@ const CLOSEUPS = {
   // ---------- every chapter: the cat cupboard ----------
   cabinet({ story, open, close, heard }) {
     const at = [0, 0, 0], msg = make('p', { className: 'msg' }), dials = make('div', { className: 'dials' });
-    const known = heard();
+    const { lock } = story(), known = lock.note ? [] : heard();
     const draw = () => dials.replaceChildren(...at.map((n, i) => {
       const turn = by => { at[i] = (n + by + CUPBOARD.symbols.length) % CUPBOARD.symbols.length; audio.play('bump'); msg.textContent = ''; draw(); dials.children[i].querySelectorAll('button')[by < 0 ? 0 : 1].focus({ preventScroll: true }); };
       const up = button('▲', () => turn(-1)), down = button('▼', () => turn(1));
@@ -37,7 +37,7 @@ const CLOSEUPS = {
       return make('div', {}, up, make('div', { className: 'face', innerHTML: tile(CUPBOARD.symbols[n]) }), down);
     }));
     draw();
-    const notes = known.length ? make('div', { className: 'note' }, make('p', { textContent: 'Overheard:' }), ...known.map(i => make('p', { textContent: CUPBOARD.clues[i] })))
+    const notes = lock.note ? make('div', { className: 'note' }, make('p', { textContent: 'Stuck to the lock:' }), make('p', { textContent: lock.note })) : known.length ? make('div', { className: 'note' }, make('p', { textContent: 'Overheard:' }), ...known.map(i => make('p', { textContent: CUPBOARD.clues[i] })))
       : make('p', { textContent: 'Three pictures in the right order. The human knows them. The human also talks too much.' });
     open('The cat cupboard', make('div', { className: 'cupboard' }, dials, notes, msg, button('Pull the door', () => {
       if (story().tryCupboard(at.map(n => CUPBOARD.symbols[n]))) { close(); return; }
