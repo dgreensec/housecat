@@ -118,36 +118,36 @@ const lay = (g, who, name) => { const L = part(who, name); g.drawImage(L.cv, L.x
 // ---------- faces ----------
 // The face looks a little to the right, so everything sits off centre.
 const EX = [-9, 27], EY = 2;
-const LIDS = { shut: 1, happy: 1, squeeze: 1, wink: 1, one: 1 };
-// An eye: rounder on top, flatter below, a little higher at its outer end. s: which way is out. a, b: half its width and height.
-const almond = (x, y, a, b, s) => { const m = v => x + s * v; return new Path2D(`M${m(-a)} ${y + b * .3} C${m(-a * .6)} ${y - b * 1.25} ${m(a * .5)} ${y - b * 1.4} ${m(a)} ${y - b * .2} C${m(a * .7)} ${y + b * .95} ${m(-a * .4)} ${y + b * 1.3} ${m(-a)} ${y + b * .3} Z`); };
-const lid = (x, y, a, b, s) => { const m = v => x + s * v; return `M${m(-a)} ${y + b * .3} C${m(-a * .6)} ${y - b * 1.25} ${m(a * .5)} ${y - b * 1.4} ${m(a)} ${y - b * .2}`; };
+// A big round eye, a touch flatter on top and a touch higher at its outer end. s: which way is out. a, b: half its width and height.
+const upper = (x, y, a, b, s) => { const m = v => x + s * v * a, n = v => y + v * b; return `M${m(-1)} ${n(.12)} C${m(-.98)} ${n(-.62)} ${m(-.5)} ${n(-.98)} ${m(.05)} ${n(-.98)} C${m(.6)} ${n(-.98)} ${m(1)} ${n(-.7)} ${m(1)} ${n(-.06)}`; };
+const round = (x, y, a, b, s) => { const m = v => x + s * v * a, n = v => y + v * b; return new Path2D(`${upper(x, y, a, b, s)} C${m(1)} ${n(.62)} ${m(.55)} ${n(1)} ${m(0)} ${n(1)} C${m(-.55)} ${n(1)} ${m(-1)} ${n(.66)} ${m(-1)} ${n(.12)} Z`); };
 // eyes: calm, wide, half, drag, shut, happy, squeeze, wink or one. raise and slant: the brows. mouth: see below. k: how open.
 function face(g, who, { eyes = 'calm', raise = 0, slant = 0, mouth = 'smile', k = 1, lx = 0, ly = 0, tired = false } = {}) {
-  const S = COUPLE[who], her = who === 'her'; start(g, 3);
+  const S = COUPLE[who], her = who === 'her', crease = mix(S.skin, SHADE, .62), shutLine = mix(S.brow, S.skin, .22); start(g, 3);
+  // Big round eyes with only a soft crease round them, never a dark lash line.
   EX.forEach((x, i) => {
-    const s = i ? 1 : -1, w = (her ? 10.4 : 9.4) - (i ? 1 : 0), m = v => x + s * v, how = eyes === 'wink' ? (i ? 'squeeze' : 'happy') : eyes === 'one' ? (i ? 'half' : 'shut') : eyes;
-    if (tired) line(`M${x - w + 1} ${EY + 11} Q${x} ${EY + 16} ${x + w - 1} ${EY + 11}`, mix(S.skin, '#6a3a6a', .55), 2.4, .8);
-    if (how === 'happy') line(`M${x - w} ${EY + 3} Q${x} ${EY - 7} ${x + w} ${EY + 3}`, S.brow, 3.2);
-    else if (how === 'shut') line(`M${x - w} ${EY + 1} Q${x} ${EY + 7} ${x + w} ${EY + 1}`, S.brow, 3.2);
-    else if (how === 'squeeze') line(`M${x - w} ${EY + 1} L${x + w} ${EY + 1}`, S.brow, 3.4);
+    const w = (her ? 11.6 : 10.6) - (i ? .8 : 0), how = eyes === 'wink' ? (i ? 'squeeze' : 'happy') : eyes === 'one' ? (i ? 'half' : 'shut') : eyes;
+    if (tired) line(`M${x - w + 1} ${EY + 14} Q${x} ${EY + 19} ${x + w - 1} ${EY + 14}`, mix(S.skin, '#6a3a6a', .55), 2.4, .8);
+    if (how === 'happy') line(`M${x - w} ${EY + 4} Q${x} ${EY - 9} ${x + w} ${EY + 4}`, shutLine, 2.8);
+    else if (how === 'shut') line(`M${x - w} ${EY + 1} Q${x} ${EY + 9} ${x + w} ${EY + 1}`, shutLine, 2.8);
+    else if (how === 'squeeze') line(`M${x - w} ${EY + 1} L${x + w} ${EY + 1}`, shutLine, 3);
     else {
-      const big = how === 'wide', a = big ? w + 1.5 : w, b = big ? 12.5 : her ? 8 : 7.2, sag = how === 'drag' ? k * 8 : 0, e = sag ? egg(x, EY, a, 9) : almond(x, EY, a, b, s);
-      if (sag) { const q = egg(x, EY + 4 + sag * .5, a, 9 + sag * .6); fill(q, '#e09a86'); line(q, S.line, 1.6, .6); }
+      const big = how === 'wide', a = big ? w + 1.4 : w, b = big ? 14 : her ? 11 : 9.6, sag = how === 'drag' ? k * 8 : 0, e = big || sag ? egg(x, EY, a, sag ? 10 : b) : round(x, EY, a, b, i ? 1 : -1), top = how === 'half' ? EY + .5 : EY - b;
+      if (sag) { const q = egg(x, EY + 5 + sag * .5, a, 9 + sag * .6); fill(q, '#e09a86'); line(q, S.line, 1.6, .6); }
       fill(e, '#fffaf0');
       clip(e, () => {
-        const px = x + 1.2 + lx * (big ? 2 : 3), py = EY + ly * 2.2 + (how === 'half' ? 2.5 : how === 'drag' ? -4 : 0), z = big || sag ? .62 : her ? .9 : .84;
-        fill(egg(px, py, 6.6 * z, 7.6 * z), S.eyes); fill(egg(px, py + 3 * z, 5 * z, 4 * z), S.glint, .85); fill(egg(px, py, 3.5 * z, 4.4 * z), '#150b12'); fill(egg(px - 2 * z, py - 3 * z, 2.2 * z), '#ffffff'); fill(egg(px + 2.4 * z, py + 3.2 * z, 1.1 * z), '#ffffff', .9);
-        c.fillStyle = fade(SHADE, .22); c.fillRect(x - 16, EY - 18, 32, 18 - b * .55); // the lid's shadow
-        if (how === 'half') { c.fillStyle = mix(S.skin, SHADE, .14); c.fillRect(x - 16, EY - 16, 32, 16); }
+        const px = x + 1 + lx * (big ? 2.4 : 3), py = EY + ly * 2.6 + (how === 'half' ? 3.5 : how === 'drag' ? -4 : -.6), z = big || sag ? .7 : her ? 1.32 : 1.18;
+        fill(egg(px, py, 6.8 * z, 7.8 * z), mix(S.eyes, '#150b12', .3)); fill(egg(px, py, 5.8 * z, 6.8 * z), S.eyes); fill(egg(px, py + 3.2 * z, 4.8 * z, 3.6 * z), S.glint, .9); fill(egg(px, py, 3.6 * z, 4.5 * z), '#150b12'); fill(egg(px - 2.1 * z, py - 3.1 * z, 2.4 * z), '#ffffff'); fill(egg(px + 2.5 * z, py + 3.3 * z, 1.2 * z), '#ffffff', .9);
+        c.fillStyle = fade(SHADE, .16); c.fillRect(x - 16, EY - 20, 32, 20 - b * .66); // the lid's shadow
+        if (how === 'half') { c.fillStyle = mix(S.skin, SHADE, .14); c.fillRect(x - 16, EY - 18, 32, 18.5); }
       });
-      if (how === 'half') line(`M${m(-w - .5)} ${EY + 1} L${m(w + 1)} ${EY - .5}`, S.brow, 3.2);
-      else { line(sag ? `M${x - a - .5} ${EY - 2} Q${x} ${EY - 12} ${x + a + .5} ${EY - 2}` : lid(x, EY, a, b, s), S.brow, her ? 3.4 : 2.9); if (!sag && !big) line(`M${m(-a * .55)} ${EY - b * 1.25} Q${m(a * .2)} ${EY - b * 1.75} ${m(a * .95)} ${EY - b * 1.05}`, mix(S.skin, SHADE, .5), 1.5, .6); }
+      line(e, crease, 1.3, .55);
+      if (how === 'half') line(`M${x - w} ${top} L${x + w} ${top}`, shutLine, 2.4);
+      else line(sag ? `M${x - a} ${EY - 2} Q${x} ${EY - 17} ${x + a} ${EY - 2}` : big ? `M${x - a * .96} ${EY - b * .3} C${x - a * .7} ${EY - b * 1.24} ${x + a * .7} ${EY - b * 1.24} ${x + a * .96} ${EY - b * .3}` : upper(x, EY, a, b, i ? 1 : -1), crease, 2, .85);
     }
-    if (her) line(LIDS[how] ? `M${m(w)} ${EY + 2} L${m(w + 5)} ${EY}` : how === 'half' ? `M${m(w)} ${EY - .5} L${m(w + 5.5)} ${EY - 4}` : `M${m(w - 1)} ${EY - 2.5} L${m(w + 5.5)} ${EY - 7}`, S.brow, 2.8); // a wing at the corner
   });
-  // // slant above 0 is cross, below 0 is worried
-  const up = -raise - (her ? 0 : .5), brow = (x0, y0, x1, y1, x2, y2, w) => { const d = `M${x0} ${y0} Q${x1} ${y1} ${x2} ${y2}`; line(d, S.brow, w); line(`M${(x0 + x1) / 2} ${(y0 + y1) / 2} Q${(x0 + 2 * x1 + x2) / 4} ${(y0 + 2 * y1 + y2) / 4 - .5} ${x2} ${y2}`, S.brow, w * 1.35); };
+  // slant above 0 is cross, below 0 is worried
+  const up = -raise - 2.5, brow = (x0, y0, x1, y1, x2, y2, w) => { const d = `M${x0} ${y0} Q${x1} ${y1} ${x2} ${y2}`; line(d, S.brow, w); line(`M${(x0 + x1) / 2} ${(y0 + y1) / 2} Q${(x0 + 2 * x1 + x2) / 4} ${(y0 + 2 * y1 + y2) / 4 - .5} ${x2} ${y2}`, S.brow, w * 1.35); };
   brow(-21.5, -11 + up - slant * .5, -12, -20 + up, 0, -15.5 + up + slant, her ? 3 : 5); brow(37.5, -10 + up - slant * .5, 29, -19.5 + up, 18.5, -15.5 + up + slant, her ? 3 : 5);
   const him = !her, lips = him ? '#b96a58' : S.lips, dark = him ? '#2a1519' : mix(S.lips, SHADE, .5);
   const hole = (x, y, a, b, teeth) => { const e = egg(x, y, a, b); if (him) fill(egg(x, y, a + 3, b + 3), lips); fill(e, '#5e1f2e'); clip(e, () => { fill(egg(x, y + b, a * .8, b * .6), '#d9727a'); if (teeth) fill(`M${x - a} ${y - b} L${x + a} ${y - b} L${x + a} ${y - b * .45} Q${x} ${y - b * .2} ${x - a} ${y - b * .45} Z`, '#fffaf0'); }); line(e, him ? '#8e4a44' : lips, 2.4); };
