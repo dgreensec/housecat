@@ -169,7 +169,7 @@ class Chapter3 extends Story {
         this.scene([[0.8, () => { this.owner.task = this.ownerTask(); this.headDir = 1; this.speak('Right. Back to guarding. Where’s my bottle?'); this.emit('goal'); }]]); break;
       case 'chicken weigh': this.emit('open', { what: 'pulley' }); break;
       case 'chicken grab': this.grab(); break;
-      case 'napkin push': this.nope('It says “KITTY” on it. A trap, clearly. Or a bill.', 'Ah-ah. No peeking.'); break;
+      case 'napkin push': this.nope(`It says “${this.name.toUpperCase()}” on it. A trap, clearly. Or a bill.`, 'Ah-ah. No peeking.'); break;
       case 'cabinet open': this.emit('open', { what: 'cabinet' }); break;
       case 'post unwind':
         f.stringTaken = true; this.gain('string'); this.animate('scratch', 1.4); this.emit('scratch'); this.think('Round and round and round and... I have so much string now.'); this.emit('save');
@@ -188,7 +188,7 @@ class Chapter3 extends Story {
       human: f.fed ? '' : f.gifted ? (f.charmed ? 'Soft as butter. The hand has let go of the bottle.' : 'They’re holding my mouse and making a noise like a kettle. The lap is open. But there’s a way to do these things.') : 'On guard. One finger on the trigger. That lap is closed to me until I do something nice.',
       bottle: 'The bottle. My nemesis. On a sofa, all alone. The front end twists.', shelf: 'There’s a strong bracket under that shelf, right above the chicken. You could hang something off it.',
       chicken: f.floating ? 'The lid is just... hanging there. Like a tiny, delicious moon.' : f.lidTied ? 'String on the handle, up over the bracket, and down to a basket. All it needs is something in the basket.' : `The lid is solid steel. It weighs more than me, and it clangs. ${f.quiet ? 'It would have to go straight up.' : 'And I jingle.'}`,
-      napkin: 'A napkin, folded over something small. It says “KITTY”. I don’t like the look of that.', tv: 'Off. The human says dinner deserves their full attention. I agree.',
+      napkin: `A napkin, folded over something small. It says “${this.name.toUpperCase()}”. I don’t like the look of that.`, tv: 'Off. The human says dinner deserves their full attention. I agree.',
       cabinet: f.fed ? 'Nobody is looking. Nobody is even here.' : 'The cat cupboard. One thing at a time.', post: f.stringTaken ? 'Naked. We’re both embarrassed.' : 'A stick, wrapped in about a mile of string. Such a waste.',
     }[id];
   }
@@ -335,7 +335,7 @@ class Chapter3 extends Story {
       [2.2, () => { this.soaked = 0.9; this.spray = 0; this.emit('psst'); this.react('sneeze', 2.2); this.speak('Pfffbt.'); }],
       [2.4, () => { this.speak('...it’s pointing at me.'); }],
       [2.6, () => { owner.sitting = false; owner.task = 'idle'; this.headDir = null; this.sendOwner(1600, { hold: true }); this.speak('Kitty. Come here. I want to show you something.'); }],
-      [2.2, () => { this.plateShown = true; owner.dir = 1; this.emit('gleam'); this.zoom({ who: { x: 1690, y: 470, size: 300 }, length: 3.4, caption: 'KITTY' }); }],
+      [2.2, () => { this.plateShown = true; owner.dir = 1; this.emit('gleam'); this.zoom({ who: { x: 1690, y: 470, size: 300 }, length: 3.4, caption: this.name.toUpperCase() }); }],
       [3.6, () => { this.speak('I’d already made you a plate.'); this.zoom({ who: 'owner', length: 2.6 }, { who: 'cat', length: 2.6, caption: 'Mine? All along?' }); }],
       [5.4, () => { this.walk = this.route('floor', 1500); this.think('...I may have misjudged this.'); }],
       [4, () => { cat.dir = 1; cat.mouth = null; owner.dir = -1; this.emit('thud'); this.halfBack = true; this.think('Here. You can have half. I’ve only licked it twice.'); }],
