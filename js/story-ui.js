@@ -42,7 +42,7 @@ NK.storyUI = ({ story, heard, sound, menu, sniff }) => {
     const s = story(), items = s.tables.ITEMS, aiming = s.leap && !s.leap.flying, busy = s.busy() && !aiming;
     if (picked && !s.spots().some(p => p.id === picked)) picked = null;
     if (holding && !s.has(holding)) holding = null;
-    const key = JSON.stringify([picked, holding, busy, aiming, s.cat.on, s.bag, s.flags]);
+    const key = JSON.stringify([picked, holding, busy, aiming, s.cat.on, s.bag, s.flags, s.goals().map(g => g.done)]);
     if (key === drawn) return;
     drawn = key;
     const buttons = [], say = t => { $('what').textContent = t; };

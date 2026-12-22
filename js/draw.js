@@ -367,7 +367,7 @@ const drawMate = (c, g, t, calm) => { if (g.mate) drawOwner(c, Object.create(g, 
 // The two of them, in house clothes: her with her hood up, him in a black tee.
 const LOOKS = { her: { ...C, skin: '#ad6a49', skinDark: '#8f5237', jeans: '#5b5f7d', sleeve: C.sweater }, him: { ...C, sweater: '#443d55', sweaterDark: '#352f44', jeans: '#8a90a8', skin: '#cf9670', skinDark: '#b47c58', hair: '#2f2030', sleeve: '#cf9670' } };
 const looks = NK.looks = who => LOOKS[who] || LOOKS.her;
-const beard = (c, x, y, k = 1) => { c.globalAlpha = .5; path(c, q => { q.moveTo(x - 46 * k, y - 16 * k); q.quadraticCurveTo(x - 30 * k, y + 4 * k, x - 12 * k, y - 1 * k); q.quadraticCurveTo(x, y - 6 * k, x + 12 * k, y - 1 * k); q.quadraticCurveTo(x + 30 * k, y + 4 * k, x + 46 * k, y - 16 * k); q.lineTo(x + 46 * k, y + 40 * k); q.lineTo(x - 46 * k, y + 40 * k); q.closePath(); }, looks('him').hair, 0); c.globalAlpha = 1; };
+const beard = (c, x, y, k = 1) => { c.globalAlpha = .82; path(c, q => { q.moveTo(x - 46 * k, y - 16 * k); q.quadraticCurveTo(x - 30 * k, y + 4 * k, x - 12 * k, y - 1 * k); q.quadraticCurveTo(x, y - 6 * k, x + 12 * k, y - 1 * k); q.quadraticCurveTo(x + 30 * k, y + 4 * k, x + 46 * k, y - 16 * k); q.lineTo(x + 46 * k, y + 40 * k); q.lineTo(x - 46 * k, y + 40 * k); q.closePath(); }, looks('him').hair, 0); c.globalAlpha = 1; };
 function drawOwner(c, g, t, calm) {
   const o = g.owner, state = g.attention.state, him = o.who === 'him', C = looks(o.who);
   const sit = o.sitting, carry = g.cat.carried, angry = !!g.scold;

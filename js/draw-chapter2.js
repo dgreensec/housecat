@@ -42,7 +42,7 @@ NK.LAYERS[2] = (c, s, t, calm) => {
       for (const x of [1020, 1078]) { path(c, k => { k.moveTo(x - 24, 648); k.quadraticCurveTo(x - 30, 616, x, 618); k.quadraticCurveTo(x + 30, 624, x + 30, 648); k.closePath(); }, '#b9b2c9', 4); poly(c, [[x - 18, 622], [x - 20, 606], [x - 6, 618]], '#b9b2c9', 3.5); poly(c, [[x + 2, 618], [x + 12, 606], [x + 16, 622]], '#b9b2c9', 3.5); for (const d of [-9, 7]) path(c, q => q.arc(x + d, 630, 4, .3, Math.PI - .3), null, 2.5); }
       if (f.hid === 'slippers') kibble(c, 1048, 616, 3);
       // alarm clock
-      box(c, 1074, 254, 90, 52, 12, '#57456f'); box(c, 1083, 262, 72, 34, 5, '#1b1029', 3); text(c, `${Math.floor(f.time / 60)}:${String(f.time % 60).padStart(2, '0')}`, 1119, 280, 25, f.clockSet ? '#8ff0a4' : '#ff6b6b', '"Lilita One"'); for (const x of [1090, 1148]) oval(c, x, 308, 6, 3, INK, 0);
+      box(c, 1074, 254, 90, 52, 12, '#57456f'); box(c, 1083, 262, 72, 34, 5, '#1b1029', 3); text(c, `${Math.floor((s.night ? f.time : s.clock) / 60)}:${String((s.night ? f.time : s.clock) % 60).padStart(2, '0')}`, 1119, 280, 25, f.clockSet ? '#8ff0a4' : '#ff6b6b', '"Lilita One"'); for (const x of [1090, 1148]) oval(c, x, 308, 6, 3, INK, 0);
       // five glasses
       f.levels.forEach((l, i) => { const x = 1364 + i * 37, y = 535, w = 13, top = y - 4 - l * 9; poly(c, [[x - w + 1, top], [x + w - 1, top], [x + 10, y - 3], [x - 10, y - 3]], '#6cc7e0', 0); poly(c, [[x - w - 1, y - 58], [x + w + 1, y - 58], [x + 10, y - 2], [x - 10, y - 2]], '#d9f3f733', 4); });
       // the gym bag, unloved
