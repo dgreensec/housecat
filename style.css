@@ -88,8 +88,9 @@ dialog h2 { font-size: 32px; }
 @media (max-height: 520px) and (orientation: landscape) {
   #hud { gap: 6px 12px; padding: 3px 10px; }
   .meter .label { font-size: 13px; } .bar { height: 9px; }
-  #watch { min-width: 150px; padding: 4px 8px; font-size: 14px; }
-  #hud button { padding: 4px 10px; font-size: 14px; }
+  #watch { min-width: 148px; flex-shrink: 0; padding: 4px 8px; font-size: 14px; white-space: nowrap; }
+  #hud button { padding: 4px 10px; font-size: 14px; flex-shrink: 0; }
+  #treats { display: none; } #clock { flex-shrink: 0; font-size: 14px; } .meter { flex-basis: 70px; }
   #stage { margin-inline: 152px; }
   .pad { display: contents; }
   #controls { position: absolute; inset: 50px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); pointer-events: none; padding: 8px 10px; display: grid; grid-template-columns: 61px 61px 1fr 132px; grid-template-rows: 52px minmax(0, 1fr) 76px; gap: 10px; align-items: stretch; }

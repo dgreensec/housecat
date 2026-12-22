@@ -31,6 +31,8 @@ const SOUNDS = {
   clean: () => [392, 370, 392, 523].forEach((f, i) => tone(f, f, .13, { gain: .1, delay: i * .11 })),
   flump: () => { noise(.22, 180, 1); tone(120, 60, .2, { type: 'sine', gain: .2 }); },
   woken: () => { tone(300, 180, .9, { type: 'sine', gain: .12 }); tone(180, 120, 1.1, { type: 'sine', gain: .1, delay: .8 }); },
+  yawn: () => tone(420, 210, 1.1, { type: 'sine', gain: .1, bend: 560 }),
+  photo: () => { noise(.05, 4200, .6, 1.05); noise(.07, 2600, .5, 1.13); },
   munch: () => [0, .13, .26].forEach(d => noise(.08, 900, .5, d)),
   scratch: () => noise(.1, 2400, .35),
   won: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, .22, { gain: .12, delay: i * .13 })),

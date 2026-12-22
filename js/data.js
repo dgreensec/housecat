@@ -66,7 +66,22 @@ const SCOLDINGS = {
   plant: ['Leave the plant alone!', 'What is IN there that you want?', 'That plant has done nothing to you.', 'The plant and I are moving out.'],
 };
 
+// Ways to lie down, in the order the cat uses them. lands: when the body hits the floor, in seconds.
+const FLOPS = [
+  { id: 'timber', length: 1, lands: 0.72 },
+  { id: 'melt', length: 1.6, lands: 1.2 },
+  { id: 'spin', length: 2.2, lands: 1.85 },
+];
+
+// What the human manages to say at 4 AM. Each time it happens, the next set.
+const WAKEUPS = [
+  ['...it’s four...', '...in the MORNING.', 'You HAVE food.'],
+  ['...again?', 'I have a MEETING today.', 'It’s 90% FULL.'],
+  ['I was having such a nice dream.', 'There was no cat in it.', '...I missed you. Go to bed.'],
+  ['...', '......', 'What do you WANT?'],
+];
+
 const ROUTINES = ['tv', 'eat', 'window', 'tv', 'phone', 'eat', 'water'];
 
-Object.assign(globalThis.NK ||= {}, { GRAVITY, JUMP, SPEED, DAY_START, DAY_END, MINUTES_PER_SECOND, NIGHT_START, W, H, FLOOR, PLATFORMS, SPOT, ACTS, SCOLDINGS, ROUTINES });
+Object.assign(globalThis.NK ||= {}, { GRAVITY, JUMP, SPEED, DAY_START, DAY_END, MINUTES_PER_SECOND, NIGHT_START, W, H, FLOOR, PLATFORMS, SPOT, ACTS, SCOLDINGS, FLOPS, WAKEUPS, ROUTINES });
 }

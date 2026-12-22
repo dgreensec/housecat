@@ -170,3 +170,51 @@ test('caught with chicken in the mouth: forgiven means keeping it, grabbed means
     assert.equal(g.cat.mouth, null); assert.equal(g.done.has('plate'), cute); assert.equal(g.props.chicken, !cute);
   }
 });
+
+const film = g => { g.closeups = true; return g; };
+
+test('being caught holds the world for the cat’s face, then the human’s', () => {
+  const g = film(make()); stare(g); place(g, SPOT.scratch); run(g, 0.4, { act: true });
+  assert.equal(g.shot.who, 'cat'); const { clock } = g;
+  run(g, 1.8); assert.equal(g.shot.who, 'owner'); assert.equal(g.shot.caption, 'Not the sofa!'); assert.equal(g.clock, clock);
+  run(g, 1.6); assert.equal(g.shot, null); assert.ok(g.scold); assert.ok(g.clock > clock);
+});
+
+test('a fresh press ends a close-up, but a direction already held does not', () => {
+  const g = film(make()); g.caught(5, 'vase'); run(g, 0.3, { x: 1 }); assert.ok(g.shot);
+  run(g, 0.1, { x: -1 }); assert.equal(g.shot, null); assert.ok(g.cat.vx < 0);
+  g.caught(5, 'vase'); g.innocent(); assert.equal(g.scold, null); assert.equal(g.shot.caption, '');
+});
+
+test('the third repeat of a scolding is not worth a second close-up', () => {
+  const g = film(make({ offences: { vase: 4 } })); g.caught(5, 'vase');
+  assert.equal(g.scold.times, 4); assert.equal(g.shot.next.length, 0);
+});
+
+test('waking the human at 4 AM shows the next morning, until ten, and survives a reload', () => {
+  const g = make(); g.startNight(); place(g, 850);
+  for (let i = 0; i < 5; i++) { g.meow(); run(g, 0.8); }
+  run(g, 9); g.nextDay(); assert.ok(g.isGroggy()); assert.equal(g.owner.react, 'yawn');
+  assert.ok(make(JSON.parse(JSON.stringify(g.save()))).isGroggy());
+  g.clock = 10 * 60; assert.ok(!g.isGroggy()); g.startNight(); assert.ok(!g.groggy);
+});
+
+test('a long lap puts the human to sleep, and leaving wakes them', () => {
+  const g = make(); place(g, SPOT.sofa, 'seat', 545); run(g, 12, { act: true });
+  assert.ok(g.owner.dozing); run(g, 0.1, { x: 1 });
+  assert.ok(!g.owner.dozing); assert.equal(g.owner.react, 'startle');
+});
+
+test('a sleeping cat gets its picture taken once, and each nap starts with a different flop', () => {
+  const g = make(); g.clock = 9 * 60; const flops = [];
+  for (let i = 0; i < 3; i++) { place(g, g.sunbeam().x); g.cat.on = 'floor'; run(g, 0.1, { act: true }); flops.push(g.cat.flop.id); run(g, 0.1, { act: true }); }
+  assert.equal(new Set(flops).size, 3);
+  place(g, g.sunbeam().x); run(g, 4, { act: true }); g.owner.react = null; stare(g); const before = g.affection;
+  run(g, 0.1); assert.equal(g.owner.react, 'photo'); assert.equal(g.affection, before + 6);
+  g.owner.react = null; stare(g); run(g, 0.1); assert.equal(g.owner.react, null);
+});
+
+test('digging leaves dirt on the face until the cat washes', () => {
+  const g = make(); lookAway(g); place(g, SPOT.plant); run(g, 2.8, { act: true }); assert.ok(g.cat.dirty);
+  g.updateAttention = () => {}; run(g, 9.5); assert.ok(!g.cat.dirty);
+});
