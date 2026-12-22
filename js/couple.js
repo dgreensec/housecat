@@ -15,7 +15,17 @@ const start = (ctx, n) => { c = ctx; begin(ctx, n); };
 
 // ---------- painted parts ----------
 const lines = (list, col, w = 2, a = .5) => { for (const f of list) line(f, col, w, a); };
-const hand = (S, x, y, d = 1) => { const m = v => x + d * v; form(`M${m(-11)} ${y - 7} Q${m(0)} ${y - 13} ${m(10)} ${y - 7} Q${m(16)} ${y - 1} ${m(10)} ${y + 6} Q${m(0)} ${y + 11} ${m(-9)} ${y + 7} Q${m(-15)} ${y} ${m(-11)} ${y - 7} Z`, S.skin, { k: 4, fur: .3, lw: 1.7 }); lines([`M${m(3)} ${y + 1} L${m(12)} ${y + 1}`, `M${m(3)} ${y - 4} L${m(11)} ${y - 5}`], S.line, 1.4, .5); };
+// Two hands: one resting, one holding on. Both point right, thumb on top.
+const palm = S => {
+  form('M-8 -5 Q-3 -15 6 -18 Q14 -20 14 -14 Q12 -10 6 -5 Z', S.skin, { k: 3, fur: .2, lw: 1.6 });
+  form('M-11 -8 Q-1 -12 9 -10 Q18 -9 22 -6 Q26 -3 23 0 Q27 2 23 5 Q24 9 18 9 Q16 13 9 12 Q0 13 -6 10 Q-13 6 -11 -8 Z', S.skin, { k: 4, fur: .3, lw: 1.7 });
+  lines(['M13 -3 Q18 -2 23 0', 'M12 2 Q17 3 22 5', 'M10 7 Q14 8 18 9'], S.line, 1.5, .6);
+};
+const fist = S => {
+  form('M-11 -9 Q0 -14 9 -11 Q16 -7 15 2 Q14 12 4 13 Q-7 13 -11 8 Q-14 0 -11 -9 Z', S.skin, { k: 4, fur: .3, lw: 1.7 });
+  lines(['M14 -2 Q8 -1 6 1', 'M14 4 Q8 4 5 6', 'M10 10 Q6 9 3 10'], S.line, 1.5, .6);
+  form('M-6 -9 Q3 -15 11 -11 Q14 -6 8 -4 Q1 -4 -4 -2 Z', S.skin, { k: 3, fur: .2, lw: 1.5 });
+};
 const slipper = (x, y, col, sock) => { form(`M${x - 16} ${y - 13} Q${x} ${y - 19} ${x + 12} ${y - 12} Q${x + 31} ${y - 8} ${x + 31} ${y + 1} Q${x + 29} ${y + 6} ${x + 18} ${y + 6} L${x - 12} ${y + 6} Q${x - 20} ${y + 4} ${x - 16} ${y - 13} Z`, col, { k: 5, fur: .4, lw: 1.8 }); if (sock) line(`M${x + 20} ${y - 8} Q${x + 17} ${y} ${x + 21} ${y + 5}`, mix(col, SHADE, .35), 1.8, .6); else line(`M${x - 15} ${y + 2} L${x + 29} ${y + 2}`, mix(col, SHADE, .5), 2, .6); };
 const cheeks = (S, a = .3) => { for (const x of [-17, 35]) { const g = c.createRadialGradient(x, 19, 0, x, 19, 13); g.addColorStop(0, `rgba(214,84,72,${a})`); g.addColorStop(1, 'rgba(214,84,72,0)'); c.fillStyle = g; c.fillRect(x - 14, 5, 28, 28); } };
 const strand = (s, col, w, a) => { c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.stroke(new Path2D(s)); c.globalAlpha = 1; };
@@ -74,12 +84,45 @@ const popcorn = (x, y) => { for (const [n, dy, x0] of [[4, -14, -18], [6, -7, -2
   form(`M${x - 40} ${y} Q${x} ${y + 9} ${x + 40} ${y} Q${x + 36} ${y + 28} ${x + 16} ${y + 36} L${x - 16} ${y + 36} Q${x - 36} ${y + 28} ${x - 40} ${y} Z`, '#f1e6cf', { k: 7, lw: 2 }); for (let i = -2; i <= 2; i++) fill(`M${x + i * 14 - 5} ${y + 17} L${x + i * 14} ${y + 11} L${x + i * 14 + 5} ${y + 17} L${x + i * 14} ${y + 23} Z`, '#3f7f9f', .85); };
 const moons = S => { if (!S.motif) return; for (let y = -16, r = 0; y < 90; y += 17, r++) for (let x = -46 + r % 2 * 10; x < 106; x += 20) (r + Math.round(x / 20)) % 2 ? fill(`M${x + 3} ${y - 4} Q${x - 5} ${y - 4} ${x - 4} ${y} Q${x - 3} ${y + 5} ${x + 4} ${y + 3} Q${x - 1} ${y + 1} ${x + 3} ${y - 4} Z`, S.motif, .8) : fill(`M${x} ${y - 4} L${x + 1.3} ${y - 1.3} L${x + 4} ${y} L${x + 1.3} ${y + 1.3} L${x} ${y + 4} L${x - 1.3} ${y + 1.3} L${x - 4} ${y} L${x - 1.3} ${y - 1.3} Z`, S.motif, .8); };
 const cuffs = (S, x0, x1, y) => { form(`M${x0} ${y} Q${(x0 + x1) / 2} ${y + 3} ${x1} ${y - 1} L${x1 - 1} ${y + 9} Q${(x0 + x1) / 2} ${y + 12} ${x0 + 1} ${y + 10} Z`, mix(S.pants, SHADE, .16), { k: 3, fur: .3, lw: 1.6 }); for (let x = x0 + 5; x < x1 - 2; x += 5) line(`M${x} ${y + 3} L${x} ${y + 9}`, mix(S.pants, SHADE, .5), 1.2, .45); };
-// legs, bent over the edge of the sofa: the far one first
+// Four ways to sit on a sofa. In each, the far leg is painted first.
+const turned = (x, y, a, fn) => { c.save(); c.translate(x, y); c.rotate(a); fn(); c.restore(); };
+const trouser = (S, d, far) => form(d, far ? mix(S.pants, SHADE, .17) : S.pants, { k: 10, lw: 2.2, inner: () => moons(S) });
+const folds = (S, dark, light = []) => { lines(dark, mix(S.pants, SHADE, .6), 2.3, .5); lines(light, mix(S.pants, '#ffffff', .4), 2, .4); };
+// both feet on the floor
 function lap(S, cuff) {
-  slipper(38, 97, S.sock, 1); slipper(74, 94, S.sock, 1);
-  form('M18 -26 C58 -30 90 -24 98 -2 C103 22 99 54 92 84 L64 86 C67 60 66 40 58 26 L8 20 Z', mix(S.pants, SHADE, .17), { k: 8, lw: 2, inner: () => moons(S) }); if (cuff) cuffs(S, 63, 93, 80);
-  form('M-54 -20 C-60 4 -54 22 -38 26 L8 27 C19 28 22 36 22 47 C22 62 19 76 19 88 L50 88 C56 62 62 36 58 10 C53 -12 34 -24 8 -26 Z', S.pants, { k: 11, lw: 2.2, inner: () => moons(S) }); if (cuff) cuffs(S, 18, 51, 82);
-  lines(['M8 27 Q24 20 34 8', 'M-34 8 Q-10 2 14 6', 'M66 24 Q78 14 82 2'], mix(S.pants, SHADE, .6), 2.3, .5); lines(['M-30 -12 Q0 -20 30 -14'], mix(S.pants, '#ffffff', .4), 2, .4);
+  slipper(71, 94, S.sock, 1); slipper(31, 97, S.sock, 1);
+  trouser(S, 'M8 -26 C40 -36 78 -36 90 -18 C99 -2 91 28 85 82 L59 82 C62 50 60 28 48 12 L4 10 Z', true); if (cuff) cuffs(S, 58, 86, 78);
+  trouser(S, 'M-52 -20 C-62 -4 -56 16 -36 17 C-20 20 -4 20 6 24 C14 32 15 52 14 85 L43 85 C50 46 58 18 53 -4 C48 -24 26 -31 0 -30 C-20 -30 -40 -28 -52 -20 Z'); if (cuff) cuffs(S, 13, 44, 80);
+  folds(S, ['M7 23 Q20 16 28 5', 'M58 22 Q70 14 75 3', 'M-30 6 Q-12 0 6 5', 'M18 48 Q28 52 40 46'], ['M-34 -14 Q-4 -24 30 -19', 'M46 0 Q48 20 42 44']);
+}
+// one knee over the other, the top foot in the air
+function crossed(S, cuff) {
+  slipper(53, 97, S.sock, 1);
+  trouser(S, 'M6 -24 C36 -34 70 -34 80 -16 C87 4 77 40 69 85 L41 85 C43 52 42 32 32 14 L0 10 Z', true); if (cuff) cuffs(S, 40, 70, 80);
+  turned(101, 47, .5, () => slipper(0, 0, S.sock, 1));
+  trouser(S, 'M-52 -20 C-62 -4 -56 16 -36 18 C-14 22 14 16 38 6 C52 1 62 0 67 6 C74 16 78 26 81 42 L110 32 C110 12 108 -12 102 -30 C96 -48 80 -54 60 -50 C32 -44 -26 -34 -52 -20 Z');
+  if (cuff) turned(96, 36, -.33, () => cuffs(S, -16, 16, -4));
+  folds(S, ['M66 5 Q76 -4 80 -16', 'M-30 6 Q-8 4 14 -4', 'M40 5 Q46 -4 46 -12', 'M84 14 Q94 14 102 6'], ['M-34 -14 Q8 -30 56 -40', 'M95 -28 Q102 -8 103 12']);
+}
+// one leg tucked up on the seat, the other over the edge
+function tucked(S, cuff) {
+  slipper(73, 96, S.sock, 1);
+  trouser(S, 'M2 -26 C40 -38 80 -38 93 -18 C101 0 94 34 89 84 L61 84 C64 52 62 34 50 16 L0 12 Z', true); if (cuff) cuffs(S, 60, 90, 79);
+  folds(S, ['M60 24 Q72 16 78 4'], ['M88 -4 Q90 20 84 48']);
+  trouser(S, 'M-34 -28 C-58 -24 -80 -10 -80 8 C-78 22 -60 24 -40 18 C-8 10 24 -4 40 -20 L20 -30 Z');
+  turned(47, 13, -.1, () => slipper(0, 0, S.sock, 1));
+  trouser(S, 'M-78 2 C-86 18 -76 32 -54 33 C-24 35 14 32 41 25 L38 0 C16 4 -18 4 -44 -2 C-60 -6 -73 -6 -78 2 Z');
+  if (cuff) turned(39, 12, Math.PI / 2 - .12, () => cuffs(S, -14, 14, -5));
+  folds(S, ['M-70 6 Q-54 0 -38 4', 'M-60 18 Q-44 22 -30 18', 'M6 16 Q14 10 14 5'], ['M-60 -10 Q-40 -20 -16 -22', 'M-48 6 Q-10 10 26 8']);
+}
+// lying back with both feet up on the seat
+function loungeLegs(S, cuff) {
+  slipper(128, 1, S.sock, 1);
+  trouser(S, 'M-6 -22 C30 -36 62 -62 82 -68 C100 -72 112 -62 118 -48 C128 -28 136 -14 142 -8 L116 2 C108 -10 100 -22 92 -32 C70 -20 40 6 14 14 Z', true); if (cuff) turned(129, -4, -.36, () => cuffs(S, -15, 15, -6));
+  slipper(94, 5, S.sock, 1);
+  trouser(S, 'M-46 -20 C-58 0 -48 18 -26 18 C0 20 18 6 32 -12 C42 -26 50 -40 57 -48 C64 -34 72 -18 80 2 L108 -5 C104 -30 96 -64 84 -86 C74 -102 56 -102 44 -90 C24 -70 -4 -42 -24 -32 Z');
+  if (cuff) turned(94, -1, -.24, () => cuffs(S, -15, 15, -5));
+  folds(S, ['M57 -48 Q66 -56 70 -68', 'M-12 4 Q8 -4 18 -18', 'M76 -26 Q86 -26 94 -34'], ['M-14 -30 Q20 -56 50 -88', 'M78 -82 Q90 -56 96 -30']);
 }
 function leg(S, cuff) { // standing: one leg, hung from the hip, with its foot
   const y = cuff ? 128 : 134;
@@ -99,10 +142,11 @@ function hisTop(S) {
   line('M-27 -99 Q5 -71 35 -99', mix(S.top, '#ffffff', .16), 4.5, .95); line('M-29 -95 Q5 -65 37 -95', S.topD, 1.8, .9);
 }
 
-const HAND = [[-20, -18, 42, 34], S => hand(S, 0, 0)];
+const LEGS = cuff => ({ lap: [[-70, -46, 186, 154], S => lap(S, cuff)], crossed: [[-70, -62, 212, 174], S => crossed(S, cuff)], tucked: [[-94, -48, 206, 156], S => tucked(S, cuff)], lounge: [[-62, -108, 230, 132], S => loungeLegs(S, cuff)], leg: [[-34, -38, 68, 194], S => leg(S, cuff)] });
+const HANDS = { palm: [[-20, -26, 52, 46], palm], fist: [[-20, -22, 44, 42], fist] };
 const PARTS = {
-  her: { head: [[-92, -84, 164, 198], herHead], nape: [[-92, -84, 164, 198], herNape], lap: [[-70, -34, 186, 142], S => lap(S)], leg: [[-34, -38, 68, 194], S => leg(S)], top: [[-72, -112, 140, 126], herTop], hand: HAND, bowl: [[-50, -22, 100, 70], () => popcorn(0, 0)] },
-  him: { head: [[-68, -78, 134, 162], hisHead], nape: [[-68, -78, 144, 162], hisNape], lap: [[-70, -34, 186, 142], S => lap(S, true)], leg: [[-34, -38, 68, 194], S => leg(S, true)], top: [[-80, -132, 154, 148], hisTop], hand: HAND, sleeve: [[-26, -28, 66, 56], S => { form('M-2 -20 Q14 -20 30 -15 Q34 0 30 15 Q12 20 -2 20 Q-20 16 -21 0 Q-20 -16 -2 -20 Z', S.top, { k: 7, lw: 2.2, shade: .9 }); line('M26.5 -14 Q30.5 0 26.5 14', S.topD, 2, .8); }] },
+  her: { head: [[-92, -84, 164, 198], herHead], nape: [[-92, -84, 164, 198], herNape], ...LEGS(false), ...HANDS, top: [[-72, -112, 140, 126], herTop], bowl: [[-50, -22, 100, 70], () => popcorn(0, 0)] },
+  him: { head: [[-68, -78, 134, 162], hisHead], nape: [[-68, -78, 144, 162], hisNape], ...LEGS(true), ...HANDS, top: [[-80, -132, 154, 148], hisTop] },
 };
 const kept = {};
 // A dark line round the painted shape, the way a comic artist would go over it last.
@@ -160,26 +204,76 @@ function face(g, who, { eyes = 'calm', raise = 0, slant = 0, mouth = 'smile', k 
 
 // ---------- putting them together ----------
 const HEAD = [2, -146, .98];
-const SHOULDER = { her: [[-36, -76], [36, -76]], him: [[-46, -76], [46, -76]] };
-// An arm from shoulder i, past an elbow, to a hand. Her sleeves are long, his stop above the elbow.
-function arm(g, who, i, [elbow, to]) {
-  const S = COUPLE[who], from = SHOULDER[who][i], a = Math.atan2(to[1] - elbow[1], to[0] - elbow[0]), [hx, hy] = [to[0] - Math.cos(a) * 9, to[1] - Math.sin(a) * 9], far = i ? 0 : .14;
-  if (who === 'her') limb(g, [from, elbow, [hx, hy]], 24, mix(S.top, SHADE, far), INK);
-  else { limb(g, [from, elbow, [hx, hy]], 23, mix(S.skin, SHADE, far), INK); g.save(); g.translate(...from); g.rotate(Math.atan2(elbow[1] - from[1], elbow[0] - from[0])); g.scale(Math.hypot(elbow[0] - from[0], elbow[1] - from[1]) / 34, 1); lay(g, who, 'sleeve'); g.restore(); }
-  g.save(); g.translate(hx, hy); g.rotate(a); if (who === 'her') { g.fillStyle = S.topD; g.fillRect(-5, -12.5, 6, 25); } else if (i) { box(g, -9, -12.5, 9, 25, 2, '#26222c', 3); box(g, -11, -6, 13, 12, 4, '#3d3946', 3); } // he never takes his watch off
-  g.translate(10, 0); if (Math.abs(a) > Math.PI / 2) g.scale(1, -1); lay(g, who, 'hand'); g.restore();
+const SHOULDER = { her: [[-38, -77], [38, -77]], him: [[-49, -78], [47, -78]] };
+const lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+// The two edges of a limb that bends once, wider at the top than at the wrist.
+function edges(from, elbow, to, [w0, w1, w2]) {
+  const a = lerp(from, elbow, .66), b = lerp(elbow, to, .34), mid = [];
+  for (let i = 0; i <= 5; i++) mid.push([lerp(from, a, i / 5), w0 + (w1 - w0) * i / 5 * .8]);
+  for (let i = 1; i <= 8; i++) { const k = i / 8; mid.push([lerp(lerp(a, elbow, k), lerp(elbow, b, k), k), w1 + (k < .5 ? (w0 - w1) * .2 * (1 - 2 * k) : (w2 - w1) * .3 * (2 * k - 1))]); }
+  for (let i = 1; i <= 5; i++) mid.push([lerp(b, to, i / 5), w1 + (w2 - w1) * (.3 + .7 * i / 5)]);
+  const one = [], two = [];
+  mid.forEach(([p, w], i) => { const q = mid[Math.max(0, i - 1)][0], r = mid[Math.min(mid.length - 1, i + 1)][0], d = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1, x = -(r[1] - q[1]) / d * w / 2, y = (r[0] - q[0]) / d * w / 2; one.push([p[0] + x, p[1] + y]); two.push([p[0] - x, p[1] - y]); });
+  return [one, two];
 }
-// o: { sit, step, lean, bend, breath, back, front, tilt, flip, dx, dy, face, held, reach, crown }
-// back, front: the two arms, each [elbow, hand]. step: -1 to 1 while walking. lean turns the whole body, bend only what is above the hip.
-// flip: looking behind. held(g): something in the front hand. reach: the front arm goes over the face. crown(g): drawn behind the head.
-function person(g, who, { sit = false, step = 0, lift = 0, lean = 0, bend = 0, breath = 0, back, front, tilt = 0, flip = false, dx = 0, dy = 0, face: f = {}, held, reach = false, crown } = {}) {
-  const [hx, hy, k] = HEAD;
+const trace = (g, pts, on) => pts.forEach((p, i) => (i || on ? g.lineTo(...p) : g.moveTo(...p)));
+// A sleeve or a bare arm, painted live: a dark edge that fades into the shoulder, a lit side, a shaded side and creases in the bend.
+function sleeve(g, who, from, elbow, to, widths, col, { lit, dark, creases }) {
+  const [one, two] = edges(from, elbow, to, widths), n = one.length, wide = who === 'her' ? 42 : 56, low = one[n >> 1][1] + one[n - 2][1] > two[n >> 1][1] + two[n - 2][1] ? one : two, high = low === one ? two : one;
+  const inside = ([x, y], i) => i < n * .4 && Math.abs(x) < wide && y > -98;
+  const shape = () => { g.beginPath(); trace(g, one); trace(g, [...two].reverse(), true); g.closePath(); };
+  g.save(); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 7;
+  for (const side of [one, two]) { g.beginPath(); trace(g, side.filter((p, i) => !inside(p, i))); g.stroke(); }
+  if (!inside(from, 0)) { g.beginPath(); g.arc(...from, widths[0] / 2, 0, 7); g.stroke(); }
+  g.fillStyle = col; shape(); g.fill(); g.beginPath(); g.arc(...from, widths[0] / 2, 0, 7); g.fill();
+  shape(); g.clip();
+  for (const [side, tone, w, a] of [[low, dark, 13, .3], [low, dark, 6, .4], [high, lit, 4.5, .5]]) { g.strokeStyle = tone; g.lineWidth = w; g.globalAlpha = a; g.beginPath(); trace(g, side.slice(3)); g.stroke(); }
+  if (creases) { // the cloth bunches up on the inside of the elbow
+    const e = lerp(lerp(from, elbow, .8), lerp(elbow, to, .2), .5), into = lerp(from, to, .5), d = Math.hypot(into[0] - e[0], into[1] - e[1]) || 1, a = Math.atan2(into[1] - e[1], into[0] - e[0]);
+    g.strokeStyle = dark; if (d > 7) for (const [t, r, w] of [[-.75, 15, 2.2], [.1, 7, 2.6], [.95, 13, 2]]) { const x = Math.cos(a + t), y = Math.sin(a + t); g.lineWidth = w; g.globalAlpha = .75; g.beginPath(); g.moveTo(e[0] + x * 16, e[1] + y * 16); g.quadraticCurveTo(e[0] + x * 8 - y * 4, e[1] + y * 8 + x * 4, e[0] + x * (15 - r), e[1] + y * (15 - r)); g.stroke(); }
+  }
+  g.restore();
+}
+// Shoulder i, past an elbow, to the wrist, and then the hand: 'palm' or 'fist'. Her sleeves are long, his stop above the elbow.
+const wristOf = ([elbow, to]) => { const a = Math.atan2(to[1] - elbow[1], to[0] - elbow[0]); return [a, [to[0] - Math.cos(a) * 9, to[1] - Math.sin(a) * 9]]; };
+function arm(g, who, i, to) {
+  const S = COUPLE[who], from = SHOULDER[who][i], [elbow] = to, [, wrist] = wristOf(to), cloth = { lit: S.seam, dark: S.topD };
+  if (who === 'her') sleeve(g, who, from, elbow, wrist, [33, 29, 22], S.top, { ...cloth, creases: true });
+  else {
+    sleeve(g, who, from, elbow, wrist, [25, 25, 18], S.skin, { lit: '#f0b98f', dark: mix(S.skin, SHADE, .6) });
+    const hem = lerp(from, elbow, .62); sleeve(g, who, from, lerp(from, hem, .5), hem, [33, 35, 35], S.top, cloth);
+  }
+}
+function handAt(g, who, i, to) {
+  const S = COUPLE[who], [a, wrist] = wristOf(to);
+  g.save(); g.translate(...wrist); g.rotate(a);
+  if (who === 'her') { box(g, -7, -12.5, 9, 25, 3, S.top, 3.4); g.strokeStyle = S.topD; g.lineWidth = 1.5; for (const y of [-6, 0, 6]) { g.beginPath(); g.moveTo(-5, y); g.lineTo(0, y); g.stroke(); } }
+  else if (i) { box(g, -9, -11, 8, 22, 2, '#26222c', 3); box(g, -11, -6, 12, 12, 4, '#3d3946', 3); } // he never takes his watch off
+  g.translate(10, 0); if (Math.abs(a) > Math.PI / 2) g.scale(1, -1); lay(g, who, to[2] || 'palm'); g.restore();
+}
+// What each way of sitting does to the rest of the body: how far it leans, and where the arms go with nothing in them.
+const SIT = {
+  lap: { back: [[-68, -34], [-30, -9]], front: [[68, -36], [38, -12]] },
+  crossed: { bend: -.05, back: [[-66, -34], [-26, -8]], front: [[62, -54], [88, -39]] },
+  tucked: { bend: -.04, back: [[-70, -38], [-54, 2]], front: [[68, -38], [62, -26]] },
+  lounge: { bend: -.42, lift: 13, tilt: .2, back: [[-96, -112], [-46, -150]], front: [[92, -120], [46, -156]], behind: true },
+};
+// o: { sit, step, lean, bend, breath, back, front, tilt, flip, dx, dy, face, held, reach, behind, crown }
+// sit: true for both feet on the floor, or 'crossed', 'tucked' or 'lounge'. back, front: the two arms, each [elbow, hand, grip]. step: -1 to 1 while walking.
+// lean turns the whole body, bend only what is above the hip. flip: looking behind. held(g): something in their hands.
+// reach: the arms go over the face. behind: the back arm goes behind the body. crown(g): drawn behind the head.
+function person(g, who, o = {}) {
+  const pose = o.sit ? o.sit === true ? 'lap' : o.sit : null, way = SIT[pose] || {}, { step = 0, lean = 0, breath = 0, flip = false, dx = 0, dy = 0, face: f = {}, held, reach = false, crown } = o;
+  const [hx, hy, k] = HEAD, back = o.back || way.back, front = o.front || way.front, behind = o.behind ?? (pose ? way.behind && !o.back : true), [bend, lift, tilt] = ['bend', 'lift', 'tilt'].map(n => (o[n] || 0) + (way[n] || 0));
   g.save(); g.rotate(lean);
-  if (sit) lay(g, who, 'lap');
+  if (pose) lay(g, who, pose);
   else for (const [x, q] of [[1, -step], [-1, step]]) { g.save(); g.translate(x * (23 - 12 * Math.abs(step)), -Math.max(0, q) * 5); g.rotate(-q * .2); lay(g, who, 'leg'); g.restore(); }
-  g.translate(0, -lift); g.rotate(bend); if (back) arm(g, who, 0, back);
+  g.translate(0, -lift); g.rotate(bend); if (back && behind) { arm(g, who, 0, back); handAt(g, who, 0, back); }
   g.save(); g.scale(1, 1 + breath); lay(g, who, 'top'); g.restore();
-  const wave = () => { held?.(g); if (front) arm(g, who, 1, front); };
+  const wave = () => { // a fist closes over what they hold, an open hand carries it
+    const near = back && !behind, grip = near && back[2] === 'fist';
+    if (near) arm(g, who, 0, back); if (near && !grip) handAt(g, who, 0, back); if (front) arm(g, who, 1, front); held?.(g); if (grip) handAt(g, who, 0, back); if (front) handAt(g, who, 1, front);
+  };
   if (!reach) wave();
   g.save(); g.translate(hx + dx, hy + dy); g.translate(0, 40); g.rotate(tilt); g.translate(0, -40); g.scale(flip ? -k : k, k); crown?.(g); lay(g, who, 'head'); face(g, who, f); g.restore();
   if (reach) wave();
