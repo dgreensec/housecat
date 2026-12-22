@@ -139,7 +139,7 @@ NK.storyView = stage => {
     const all = [...tale.spots()].sort((a, b) => a.hit[0] - b.hit[0]), i = all.findIndex(s => s.id === ui.picked);
     const spot = all[i < 0 ? (by > 0 ? 0 : all.length - 1) : (i + by + all.length) % all.length], [x, , w] = spot.hit;
     document.activeElement?.blur(); // so that Enter is for the room
-    ui.aimAt(spot.id); pan += x + w / 2 - (camera + canvas.width / stage.scale / 2);
+    ui.aimAt(spot.id); pan = x + w / 2 - (tale.follow ?? tale.cat.x);
   }
 
   // ---------- camera ----------
