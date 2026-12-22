@@ -156,7 +156,15 @@ function drawCatPeek(c, g, t, calm, shine) {
 }
 
 // ---------- the human ----------
-const REST = { sit: [[[-58, -46], [-14, -22]], [[60, -46], [34, -22]]], stand: [[[-58, -50], [-46, -14]], [[58, -50], [48, -12]]] };
+const REST = [[[-62, -42], [-54, -4]], [[66, -40], [63, -2]]]; // standing. Sitting, each pose has its own.
+// How they sit: both feet down when something is on their lap, a leg tucked up for the television, legs crossed with the phone,
+// and lying back when there is nothing to do but wait. Then which way they turn, if it isn't the way they came.
+function sitting(g, o) {
+  const f = g.flags || {}, main = o === g.owner, alone = !g.mate?.sitting, busy = o.react || main && g.scold, right = o.x > 1150;
+  if (g.id === 4) return main ? [alone && !busy ? 'lounge' : alone ? 'lap' : 'tucked', -1] : ['crossed', 1];
+  if (o.task === 'exhausted' || main && g.lapped() || g.id === 1 && (!f.blanketGone || g.tucked) || f.gifted && !f.fed) return ['lap', o.task === 'phone' ? -1 : 0];
+  return o.task === 'phone' ? ['crossed', right ? -1 : 1] : [o.task === 'guard' ? 'crossed' : 'tucked', 0];
+}
 const seat = o => (o.sitting ? 545 : FLOOR + 6 - 150); // where the hips are
 
 // o: which human, when there are two of them at home.
@@ -164,7 +172,7 @@ function drawOwner(c, g, t, calm, o = g.owner) {
   const who = NK.whoIs(g, o), S = NK.COUPLE[who], him = who === 'him', main = o === g.owner, state = main ? g.attention.state : 'away';
   const sit = o.sitting, carry = main && g.cat.carried, angry = main && !!g.scold;
   const lookDir = main && g.headDir ? g.headDir : state === 'away' && !angry ? o.dir : Math.sign(g.cat.x - o.x) || o.dir;
-  const face = angry && !o.walking ? Math.sign(g.cat.x - o.x) || o.dir : o.dir, L = lookDir * face;
+  const [pose, turn] = sit ? sitting(g, o) : [null, 0], face = turn || (angry && !o.walking ? Math.sign(g.cat.x - o.x) || o.dir : o.dir), L = turn && main && !g.headDir && state === 'away' ? 1 : lookDir * face;
   const R = o.react, rt = o.reactT, wrecked = o.task === 'exhausted', groggy = main && g.isGroggy(), tired = wrecked || groggy || main && g.patience < 30;
   const wake = wrecked && g.night ? g.night.t : 0, jolt = wrecked && wake < .7, drag = wrecked && wake > 2.7 && wake < 4.5, deadpan = wrecked && wake >= 4.5;
   const over = clamp((wake - 7.3) / .45), topple = over * over;
@@ -172,37 +180,40 @@ function drawOwner(c, g, t, calm, o = g.owner) {
   const gasp = angry && g.scold.times === 0 && g.scold.t < .7, resigned = angry && g.scold.times >= 3, furious = angry && !gasp && !resigned;
   const dozing = o.dozing, nod = calm ? .3 : .3 + Math.sin(t * 1.3) * .06, pull = drag ? Math.sin((wake - 2.7) / 1.8 * Math.PI) : 0, lapped = main && g.lapped();
   const flail = furious && !calm ? Math.sin(t * 16) * 12 : 0, stride = o.walking ? Math.sin(t * 8) : 0, yawn = Math.sin(Math.min(1, rt / 3) * Math.PI);
-  let [back, front] = REST[sit ? 'sit' : 'stand'], reach = false, held = null;
+  let [back, front] = sit ? [] : REST, reach = false, held = null;
   if (o.walking && !carry) { back = [[-56, -52], [-46 - stride * 22, -20]]; front = [[56, -52], [46 - stride * 22, -20]]; }
 
-  if (g.eating) { front = [[72, -72], [30, -112]]; reach = true; held = q => oval(q, 21, -118, 6, 4.5, '#6b3a2a', 2.5); } // one date
+  if (g.eating) { front = [[78, -62], [44, -100], 'fist']; reach = true; held = q => oval(q, 25, -114, 6.5, 5, '#6b3a2a', 2.5); } // one date
   else if (carry) { back = [[-20, -30], [30, -36]]; front = [[62, -62], [66, -38]]; }
-  else if (gasp || drag || jolt) { back = [[-72, -72], [-43, -126 + pull * 12]]; front = [[78, -72], [50, -126 + pull * 12]]; reach = true; }
+  else if (gasp || drag || jolt) { back = [[-76, -62], [-45, -108 + pull * 12]]; front = [[86, -62], [57, -108 + pull * 12]]; reach = true; }
   else if (R === 'yawn') { back = [[-80, -98], [-54, -190]]; front = [[76, -78], [24, -112]]; reach = true; }
   else if (resigned || dozing || topple) { /* arms like wet string */ }
-  else if (R === 'photo') { front = [[76, -80], [80, -128]]; held = q => { box(q, 68, -170, 26, 44, 5, C.dark, 4); oval(q, 86, -160, 4, 4, C.water, 0); }; reach = true; }
+  else if (R === 'photo') { front = [[76, -80], [80, -128]]; held = q => { box(q, 68, -170, 26, 44, 5, '#8ec3b5', 4); oval(q, 86, -160, 4, 4, C.dark, 0); }; reach = true; }
   else if (angry) { back = [[-80, -76], [-74, -138 + flail]]; front = [[82, -76], [94, -142 - flail]]; }
-  else if (R === 'startle') { back = [[-72, -66], [-42, -120]]; front = [[78, -66], [48, -118]]; reach = true; }
-  else if (R === 'melt') { back = [[-60, -52], [4, -82]]; front = [[62, -52], [20, -84]]; }
+  else if (R === 'startle') { back = [[-74, -60], [-45, -106]]; front = [[84, -60], [57, -106]]; reach = true; }
+  else if (R === 'melt') { back = [[-64, -40], [0, -70]]; front = [[68, -40], [24, -72]]; }
   else if (R === 'facepalm') { front = [[72, -92], [18, -150]]; reach = true; }
   else if (R === 'sneeze') { front = [[76, -82], [rt < 1.1 ? 26 : 50, -110]]; reach = true; }
   else if (R === 'baffled') { front = [[82, -104], [44, -196 + (calm ? 0 : Math.sin(t * 14) * 4)]]; reach = true; }
-  else if (wrecked) front = [[50, -52], [60, -22]];
-  else if (lapped) front = [[68, -58], [26 + (calm ? 0 : Math.sin(t * 4) * 16), -70]];
+  else if (wrecked) { back = [[-60, -34], [-8, -8]]; front = [[66, -36], [50, -6]]; } // elbows on knees
+  else if (lapped) front = [[70, -46], [30 + (calm ? 0 : Math.sin(t * 4) * 16), -70]];
   else if (groggy && sit && o.task === 'tv') { // tea, held like a rope
-    front = [[70, -42], [48, -58]]; back = [[-50, -34], [30, -52]]; held = q => { teaGlass(q, 44, -50); if (!calm) for (const x of [38, 50]) path(q, k => { const w = Math.sin(t * 3 + x) * 4; k.moveTo(x, -92); k.quadraticCurveTo(x + 6 + w, -102, x + w, -112); }, null, 2.5); };
+    back = [[-52, -32], [12, -40]]; front = [[66, -36], [46, -44], 'fist']; held = q => { teaGlass(q, 28, -32); if (!calm) for (const x of [22, 34]) path(q, k => { const w = Math.sin(t * 3 + x) * 4; k.moveTo(x, -72); k.quadraticCurveTo(x + 6 + w, -80, x + w, -88); }, null, 2.5); };
   }
-  else if (o.task === 'phone') { front = [[68, -46], [46, -66]]; held = q => box(q, 38, -112, 26, 44, 5, C.dark, 4); }
-  else if (o.task === 'eat') { const lift = calm ? 10 : Math.max(0, Math.sin(t * 1.7)) * 46; front = [[74, -48], [52, -50 - lift]]; reach = lift > 30; held = q => { path(q, k => { k.moveTo(54, -52 - lift); k.lineTo(36, -72 - lift); }, null, 5); }; }
+  else if (o.task === 'phone') { back = [[-52, -32], [6, -50], 'fist']; front = [[66, -36], [40, -52], 'fist']; reach = true; held = q => { q.save(); q.translate(23, -70); q.rotate(.06); box(q, -14, -25, 28, 48, 6, '#8ec3b5', 4); box(q, -10, -21, 11, 15, 4, '#5f9488', 0); oval(q, -4.5, -17, 2.6, 2.6, C.dark, 0); oval(q, -4.5, -10.5, 2.6, 2.6, C.dark, 0); q.restore(); }; } // both thumbs on it
+  else if (o.task === 'eat') { // a bowl in one hand, the spoon in the other
+    const lift = calm ? 10 : Math.max(0, Math.sin(t * 1.7)) * 46; back = [[-54, -30], [4, -30]]; front = [[74, -48], [54, -48 - lift]]; reach = lift > 30;
+    held = q => { path(q, k => { k.moveTo(56, -50 - lift); k.lineTo(34, -62 - lift); }, null, 5); oval(q, 32, -63 - lift, 6, 4.5, C.grey, 2.5); path(q, k => { k.moveTo(0, -50); k.quadraticCurveTo(26, -62, 50, -50); k.closePath(); }, '#fff3d6', 3); path(q, k => { k.moveTo(-4, -50); k.lineTo(54, -50); k.quadraticCurveTo(48, -26, 34, -24); k.lineTo(16, -24); k.quadraticCurveTo(2, -26, -4, -50); k.closePath(); }, C.teal, 4); };
+  }
   else if (o.task === 'cook') { const w = calm ? 0 : Math.sin(t * 2.2) * 9; front = [[74, -62], [92 + w * .5, -72]]; held = q => { limb(q, [[90 + w * .5, -86], [112 + w, -18]], 6, C.woodLight); }; } // stirring
-  else if (o.task === 'guard') { front = [[70, -52], [86, -80]]; held = q => { q.save(); q.translate(92, -94); q.scale(g.flags?.turned ? -1 : 1, 1); NK.sprayBottle(q); q.restore(); }; } // one finger on the trigger
-  else if (o.task === 'tv') { front = [[66, -42], [54, -42]]; held = q => { q.save(); q.translate(66, -52); q.rotate(-.3); box(q, -20, -7, 40, 13, 4, C.dark, 3); oval(q, 11, 0, 3, 3, C.red, 0); q.restore(); }; }
+  else if (o.task === 'guard') { front = [[72, -44], [90, -78], 'fist']; held = q => { q.save(); q.translate(92, -94); q.scale(g.flags?.turned ? -1 : 1, 1); NK.sprayBottle(q); q.restore(); }; } // one finger on the trigger
+  else if (o.task === 'tv') { front = [[68, -38], [62, -52], 'fist']; held = q => { q.save(); q.translate(80, -64); q.rotate(-.3); box(q, -26, -8, 56, 15, 5, '#4a4654', 3.5); oval(q, 23, 0, 3.4, 3.4, '#ff6b5e', 0); for (const x of [2, 9, 16]) for (const y of [-3, 3]) oval(q, x, y, 1.9, 1.9, C.paper, 0); q.restore(); }; }
   else if (o.task === 'sweep') { const w = calm ? 0 : Math.sin(t * 7) * 22; back = [[-14, -26], [52, -44]]; front = [[72, -70], [58, -88]]; held = q => { limb(q, [[54, -130], [70 + w, 116]], 6, C.woodLight); poly(q, [[54 + w, 108], [86 + w, 108], [98 + w, 148], [44 + w, 148]], C.gold); }; }
   else if (o.task === 'water') { front = [[70, -50], [66, -34]]; held = q => { poly(q, [[60, -36], [100, -36], [96, 8], [64, 8]], C.teal); path(q, k => { k.moveTo(98, -6); k.lineTo(126, -36); }, null, 7); }; }
   else if (o.task === 'fill') { front = [[68, -44], [60, -16]]; held = q => { box(q, 50, -40, 44, 62, 5, C.gold); oval(q, 72, -10, 12, 9, C.cream, 0); }; }
 
   const looking = state === 'watching' || angry || R === 'startle', bl = (t % 4.3) < .12 && !R, windup = R === 'sneeze' && rt < 1.1;
-  const f = { lx: .6, ly: o.task === 'phone' || o.task === 'eat' || lapped ? .9 : 0, tired: tired && !angry };
+  const f = { lx: o.task === 'phone' && sit ? .15 : .6, ly: o.task === 'phone' || o.task === 'eat' || lapped ? .9 : 0, tired: tired && !angry };
   if (gasp || jolt) Object.assign(f, { eyes: 'wide', raise: 7, slant: -4, mouth: 'gasp', lx: 0 });
   else if (drag) Object.assign(f, { eyes: 'drag', k: .4 + pull * .6, raise: 4, slant: -5, mouth: 'yawn' });
   else if (R === 'yawn') Object.assign(f, { eyes: 'shut', raise: 3, mouth: 'yawn', k: yawn });
@@ -224,9 +235,9 @@ function drawOwner(c, g, t, calm, o = g.owner) {
   const hop = R === 'startle' && rt < .35 && !calm ? Math.sin(rt / .35 * Math.PI) * 22 : 0, slump = (tired ? 4 : 0) + (dozing ? 5 : 0) + (resigned ? 7 : 0);
   // Trying to see round a cat-shaped television.
   const peek = main && g.cat.settled === 'tv' && o.task === 'tv' ? (calm ? .12 : Math.sin(t * 1.9) * .2) : 0;
-  c.save(); c.translate(o.x, seat(o)); c.scale(face, 1);
+  c.save(); c.translate(o.x + (pose === 'lounge' ? -28 : 0), seat(o)); c.scale(face, 1);
   NK.person(c, who, {
-    sit, step: stride, lift: hop + (o.walking && !calm ? Math.abs(stride) * 4 : 0), bend: topple * 1.25 + peek, breath: calm ? 0 : Math.sin(t * 1.6) * .006, back, front, reach, held,
+    sit: pose, step: stride, lift: hop + (o.walking && !calm ? Math.abs(stride) * 4 : 0), bend: topple * 1.25 + peek, breath: calm ? 0 : Math.sin(t * 1.6) * .006, back, front, reach, held,
     face: f, flip: L < 0, tilt: tilt * L, dx: L < 0 ? -4 : 0, dy: slump,
     crown: gasp || jolt || hop ? q => { for (const [x, y] of [[-62, -52], [-36, -82], [4, -94], [44, -82], [68, -50]]) limb(q, [[x, y], [x * 1.32, y * 1.24]], 5, C.cream); } : null, // out of their skin
   });
@@ -371,7 +382,7 @@ NK.drawScene = (c, g, view, t, { calm, particles, playing, shot = false, layers 
 
   // the light, and what it doesn't reach
   const spots = playing ? NK.ACTS.filter(a => !g.done.has(a.id) && TAP[a.id]).map(a => TAP[a.id]) : g.spots?.().map(s => s.hit) || [];
-  const xs = people.map(o => o.x), left = Math.min(...xs) - 150, wide = Math.max(...xs) - left + 150;
+  const xs = people.map(o => o.x), left = Math.min(...xs) - 195, wide = Math.max(...xs) - left + 195;
   const them = people.length ? NK.figure('people', asleep ? [880, 380, 460, 260] : [left, 215, wide, 455], k => { everyone(k); NK.LAYERS?.[g.id]?.(k, g, t, calm).lap?.(); }) : null;
   const puss = NK.figure('cat', [cat.x - 130, cat.y - 200, 260, 270], thatCat);
   NK.drawLight(c, L, view, t, { calm, tv: on, who: { owner: asleep ? 1000 : owner.x, cat: cat.x }, them, puss, spots, stands: ['plant', 'boxFront'] });
@@ -474,7 +485,7 @@ NK.drawShot = (c, shot, line, w, h, t, calm) => {
 NK.focus = (g, who) => {
   const { cat, owner } = g;
   if (typeof who === 'object') return who;
-  if (who === 'owner') return { x: owner.x + owner.dir * 6, y: seat(owner) - 138, size: 310 };
+  if (who === 'owner') return { x: owner.x + (owner.sitting && sitting(g, owner)[0] === 'lounge' ? 24 : owner.dir * 6), y: seat(owner) - 138, size: 310 };
   return { x: cat.x + cat.dir * (cat.settled ? 14 : 16), y: cat.y + rugward(cat) - (['sun', 'bed', 'lap', 'rug'].includes(cat.settled) ? 48 : 92), size: 290 };
 };
 
