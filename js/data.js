@@ -66,7 +66,27 @@ const SCOLDINGS = {
   plant: ['Leave the plant alone!', 'What is IN there that you want?', 'That plant has done nothing to you.', 'The plant and I are moving out.'],
 };
 
+// Ways to lie down, in the order the cat uses them. lands: when the body hits the floor, in seconds.
+const FLOPS = [
+  { id: 'timber', length: 1, lands: 0.72 },
+  { id: 'melt', length: 1.6, lands: 1.2 },
+  { id: 'spin', length: 2.2, lands: 1.85 },
+];
+
+// What the human manages to say at 4 AM. Each time it happens, the next set.
+const WAKEUPS = [
+  ['...it’s four...', '...in the MORNING.', 'You HAVE food.'],
+  ['...again?', 'I have a MEETING today.', 'It’s 90% FULL.'],
+  ['I was having such a nice dream.', 'There was no cat in it.', '...I missed you. Go to bed.'],
+  ['...', '......', 'What do you WANT?'],
+];
+
 const ROUTINES = ['tv', 'eat', 'window', 'tv', 'phone', 'eat', 'water'];
 
-Object.assign(globalThis.NK ||= {}, { GRAVITY, JUMP, SPEED, DAY_START, DAY_END, MINUTES_PER_SECOND, NIGHT_START, W, H, FLOOR, PLATFORMS, SPOT, ACTS, SCOLDINGS, ROUTINES });
+// Who can be played. A face (an SVG drawing) puts the cat on the title screen to choose.
+const CATS = [{ id: 'snax', name: 'Snax' }, { id: 'cuddlez', name: 'Cuddlez' }];
+// Where the prayer rug goes when it is rolled out, and where on it the cat sleeps.
+const RUG = { x: 695, y: 690, x1: 554, x2: 836, y1: 652, y2: 708 };
+
+Object.assign(globalThis.NK ||= {}, { CATS, RUG, GRAVITY, JUMP, SPEED, DAY_START, DAY_END, MINUTES_PER_SECOND, NIGHT_START, W, H, FLOOR, PLATFORMS, SPOT, ACTS, SCOLDINGS, FLOPS, WAKEUPS, ROUTINES });
 }

@@ -4,7 +4,7 @@
 {
 const NK = globalThis.NK ||= {};
 
-const { GRAVITY, JUMP, SPEED, DAY_START, DAY_END, MINUTES_PER_SECOND, NIGHT_START, W, H, FLOOR, PLATFORMS, SPOT, ACTS, SCOLDINGS, ROUTINES } = NK;
+const { GRAVITY, JUMP, SPEED, DAY_START, DAY_END, MINUTES_PER_SECOND, NIGHT_START, W, H, FLOOR, PLATFORMS, SPOT, ACTS, SCOLDINGS, FLOPS, WAKEUPS, ROUTINES } = NK;
 const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -22,6 +22,10 @@ class Game {
     this.affection = saved.affection ?? 50;
     this.won = this.done.size === ACTS.length;
     this.offences = { ...saved.offences }; // the human never forgets
+    this.groggy = !!saved.groggy; // woken at 4 AM, and it shows until 10
+    this.wakeups = saved.wakeups || 0;
+    this.closeups = false; // the display turns this on if it can show them
+    this.flops = 0;
     this.events = [];
     this.startDay();
     if (saved.clock) {
@@ -34,8 +38,8 @@ class Game {
   }
 
   save() {
-    const { day, treats, affection, patience, clock, diary, caughtCount, cleanCount, offences } = this;
-    return { day, treats, affection, patience, clock, diary, caughtCount, cleanCount, offences, done: [...this.done] };
+    const { day, treats, affection, patience, clock, diary, caughtCount, cleanCount, offences, groggy, wakeups } = this;
+    return { day, treats, affection, patience, clock, diary, caughtCount, cleanCount, offences, groggy, wakeups, done: [...this.done] };
   }
 
   startDay() {
@@ -46,9 +50,9 @@ class Game {
     this.diary = [];
     this.caughtCount = 0;
     this.cleanCount = 0;
-    this.cat = { x: 780, y: FLOOR, vx: 0, vy: 0, dir: 1, on: 'floor', settled: null, hidden: false, carried: false, thought: '', thoughtT: 0, anim: null, animT: 0, mouth: null, idle: 0 };
+    this.cat = { x: 780, y: FLOOR, vx: 0, vy: 0, dir: 1, on: 'floor', settled: null, hidden: false, carried: false, thought: '', thoughtT: 0, anim: null, animT: 0, mouth: null, idle: 0, dirty: false, flop: null, settledT: 0 };
     this.night = null;
-    this.owner = { x: SPOT.sofa, dir: 1, sitting: true, walking: false, task: 'tv', say: '', sayT: 0, react: null, reactT: 0, plan: [{ do: 'tv', t: 16, sit: true }] };
+    this.owner = { x: SPOT.sofa, dir: 1, sitting: true, walking: false, task: 'tv', say: '', sayT: 0, react: null, reactT: 0, dozing: false, plan: [{ do: 'tv', t: 16, sit: true }] };
     this.attention = { state: 'away', t: 6 };
     this.routine = 0;
     this.props = { glass: true, vase: true, plant: true, chicken: false, plate: false, box: true };
@@ -71,7 +75,15 @@ class Game {
     this.freeze = null; // holding very still, paw out, while the human stares
     this.lastCrime = null; // the crime the paw just left, for a moment
     this.dignity = 0; // seconds left to pretend a fall was on purpose
+    this.photoWait = 0;
+    this.shot = null; // the close-up on screen now
+    this.filmed = {}; // close-ups already used today, which are shorter or skipped after that
     this.think('Good morning. Everything here is mine.', 4);
+    if (this.groggy) {
+      this.react('yawn', 3); this.speak('I have been awake since FOUR.', 4);
+      this.think('Good morning. You look terrible.', 4);
+      this.film([{ who: 'owner', length: 2.4, hold: true }]);
+    }
   }
 
   nextDay() { this.day++; this.startDay(); }
@@ -83,6 +95,13 @@ class Game {
   // One-shot animations. animT and reactT count up from 0; the lengths are in the call.
   animate(name, length) { Object.assign(this.cat, { anim: name, animT: 0, animLength: length }); }
   react(name, length) { Object.assign(this.owner, { react: name, reactT: 0, reactLength: length }); }
+  // Close-ups. "hold" stops the world while the face does its work, and any fresh press cuts it short.
+  film(shots) { if (this.closeups) this.shot = { ...shots[0], t: 0, x: null, next: shots.slice(1) }; }
+  isGroggy() { return this.groggy && !this.night && this.clock < 10 * 60; }
+  flop(i) {
+    this.cat.flop = FLOPS[i];
+    this.animate('flop', FLOPS[i].length); this.emit('flop');
+  }
   between(a, b) { return a + (b - a) * this.random(); }
   changeAffection(n) { this.affection = clamp(this.affection + n, 0, 100); }
   changePatience(n) { this.patience = clamp(this.patience + n, 0, 100); }
@@ -136,6 +155,7 @@ class Game {
   meow() {
     if (this.meowWait > 0 || this.phase !== 'play') return;
     this.meowWait = 0.7;
+    if (this.shot?.hold) this.shot = null;
     this.emit('meow');
     if (this.night) { this.serenade(); return; }
     this.changePatience(-1);
@@ -147,6 +167,7 @@ class Game {
     if (this.faceWait > 0 || this.phase !== 'play' || this.cat.carried || this.night) return;
     this.face = 1.3;
     this.faceWait = 12;
+    if (this.shot?.hold) this.shot = null;
     this.emit('cute');
     if (this.scold) this.forgive();
     else if (this.inquiry) this.think('Who, me?', 1.5);
@@ -170,6 +191,10 @@ class Game {
     this.emit('forgiven');
     this.attention = { state: 'away', t: 4 };
     this.owner.plan = [];
+    if (!this.filmed.forgiven) {
+      this.filmed.forgiven = true;
+      this.film([{ who: 'cat', length: 0.9, hold: true, caption: '' }, { who: 'owner', length: 1.4, hold: true }]);
+    }
   }
 
   // Whatever is still in the cat's mouth when the fuss dies down belongs to the cat.
@@ -185,8 +210,14 @@ class Game {
 
   stand() {
     const { cat, owner } = this;
+    if (cat.settled === 'bed') cat.y = 545;
+    if (cat.settled === 'sun' && cat.settledT > 3) this.animate('stretch', 1.3);
     if (this.lapped()) {
       cat.y = 545; cat.on = 'seat';
+      if (owner.dozing) {
+        owner.dozing = false;
+        this.react('startle', 1); this.speak('Mm! I’m up. ...my leg is asleep.', 3);
+      }
       if (owner.plan[0]) owner.plan[0].t = Math.max(owner.plan[0].t, 4);
       this.attention = { state: 'away', t: this.between(3, 5) };
     }
@@ -207,17 +238,20 @@ class Game {
   }
 
   caught(cost, id) {
+    const midAct = !!this.active;
     this.stopHold();
     this.freeze = this.lastCrime = null;
+    const times = this.offences[id] || 0;
     const lines = SCOLDINGS[id] || ['What did you DO?'];
-    const line = lines[Math.min(this.offences[id] || 0, lines.length - 1)];
-    if (id) this.offences[id] = (this.offences[id] || 0) + 1;
+    const line = lines[Math.min(times, lines.length - 1)];
+    if (id) this.offences[id] = times + 1;
     this.inquiry = null;
     const loss = cost * (1.25 - this.affection / 200);
     this.changePatience(-loss);
     this.changeAffection(-3);
     this.caughtCount++;
-    this.scold = { t: 0, cost: loss, line };
+    this.scold = { t: 0, cost: loss, line, id, midAct, times, x: this.cat.x };
+    if (id === 'plant') this.cat.dirty = true;
     this.animate('caught', 0.9);
     this.attention = { state: 'watching', t: 9 };
     this.interrupt();
@@ -225,6 +259,14 @@ class Game {
     this.speak('NO, KITTY!', 2);
     this.think('Quick. Look innocent.', 2);
     this.emit('caught');
+    const shots = [{ who: 'cat', mood: 'shock', length: this.filmed.caught ? 0.8 : 1.7, hold: true, caption: 'NO, KITTY!' }];
+    // A new line gets the human's face too. By the third repeat there is nothing new to see.
+    if (times < lines.length) {
+      shots.push({ who: 'owner', mood: times < 3 ? 'shock' : 'plain', length: 1.5, hold: true, caption: line });
+      if (this.closeups) this.scold.line = null;
+    }
+    this.filmed.caught = true;
+    this.film(shots);
   }
 
   crash(id, x, y) {
@@ -258,6 +300,10 @@ class Game {
     this.speak('...must have been the wind.', 2.6);
     this.think('The perfect crime.', 2.4);
     this.animate('smug', 2.4);
+    if (!this.filmed.clean && this.cat.on && !this.cat.hidden) {
+      this.filmed.clean = true;
+      this.film([{ who: 'owner', length: 1.1, hold: true }, { who: 'cat', length: 1.2, hold: true }]);
+    }
     this.emit('clean');
   }
 
@@ -274,6 +320,7 @@ class Game {
   // input: { x: -1..1, jump, down, act, actPressed }. jump and actPressed are true for one step only.
   update(dt, input) {
     if (this.phase !== 'play') return;
+    if (this.shot && this.updateShot(dt, input)) return;
     this.time += dt;
     this.clock += dt * MINUTES_PER_SECOND;
     for (const k in this.cooldown) if ((this.cooldown[k] -= dt) <= 0) delete this.cooldown[k];
@@ -282,10 +329,10 @@ class Game {
     if (this.cat.thoughtT > 0) this.cat.thoughtT -= dt;
     if (this.owner.sayT > 0) this.owner.sayT -= dt;
 
-    this.cat.animT += dt;
-    if (this.cat.anim && this.cat.animT >= this.cat.animLength) this.cat.anim = null;
-    this.owner.reactT += dt;
-    if (this.owner.react && this.owner.reactT >= this.owner.reactLength) this.owner.react = null;
+    this.updateAnimations(dt);
+    this.cat.settledT = this.cat.settled ? this.cat.settledT + dt : 0;
+    if (this.cat.idle > 9 || this.cat.anim === 'groom' && this.cat.animT > 1.5) this.cat.dirty = false;
+    if (this.photoWait > 0) this.photoWait -= dt;
     this.cat.idle = this.cat.on && !this.cat.settled && !this.active && !input.x && !this.scold ? this.cat.idle + dt : 0;
 
     if (this.night) { this.updateNight(dt, input); return; }
@@ -308,6 +355,27 @@ class Game {
     } else if (this.clock >= DAY_END) {
       this.startNight();
     }
+  }
+
+  updateAnimations(dt) {
+    const { cat, owner } = this, before = cat.animT;
+    cat.animT += dt;
+    if (cat.anim === 'flop' && before < cat.flop.lands && cat.animT >= cat.flop.lands) this.emit('thud');
+    if (cat.anim && cat.animT >= cat.animLength) cat.anim = null;
+    owner.reactT += dt;
+    if (owner.react && owner.reactT >= owner.reactLength) owner.react = null;
+  }
+
+  // Returns true while the world is holding still for a close-up.
+  updateShot(dt, input) {
+    const s = this.shot;
+    s.x ??= input.x; // a direction already held when the shot began does not count as a new press
+    if (s.hold && (input.jump || input.down || input.actPressed || input.x && input.x !== s.x)) { this.shot = null; return false; }
+    if (!input.x) s.x = 0;
+    if ((s.t += dt) >= s.length) this.shot = s.next.length ? { ...s.next[0], t: 0, x: s.x, next: s.next.slice(1) } : null;
+    if (!s.hold) return false;
+    this.updateAnimations(dt);
+    return true;
   }
 
   // Caught looking guilty rather than caught in the act: stay put and it blows over.
@@ -343,6 +411,7 @@ class Game {
       if (this.sneeze > 5) this.sneeze = null; // too late, the moment has passed
       return;
     }
+    if (owner.dozing) return;
     if ((this.sneezeIn -= dt) > 0 || this.scold || this.inquiry || this.cat.carried || owner.react) return;
     this.sneezeIn = this.between(24, 40);
     this.sneeze = 0;
@@ -380,10 +449,11 @@ class Game {
     this.props.chicken = this.props.plate = false;
     this.messes = []; this.falling = []; this.sneeze = this.freeze = this.lastCrime = null; this.dignity = 0;
     this.clock = NIGHT_START;
+    this.groggy = false; this.shot = null;
     this.night = { wake: 0, stage: 0, awake: false, t: 0 };
     this.attention = { state: 'away', t: 99 };
-    Object.assign(this.cat, { x: 760, y: FLOOR, vx: 0, vy: 0, dir: 1, on: 'floor', carried: false, mouth: null, anim: null });
-    Object.assign(this.owner, { x: SPOT.sofa, dir: -1, sitting: true, walking: false, task: 'asleep', plan: [], sayT: 0, react: null });
+    Object.assign(this.cat, { x: 760, y: FLOOR, vx: 0, vy: 0, dir: 1, on: 'floor', carried: false, mouth: null, anim: null, dirty: false });
+    Object.assign(this.owner, { dozing: false, x: SPOT.sofa, dir: -1, sitting: true, walking: false, task: 'asleep', plan: [], sayT: 0, react: null });
     this.think('The human is asleep. This is unacceptable.', 4);
     this.emit('night');
   }
@@ -400,12 +470,15 @@ class Game {
     if (stage === 1) this.speak('mmf... five more minutes...');
     if (stage === 2) this.speak('nooo. no kitty. no.');
     if (stage === 3) {
-      Object.assign(night, { awake: true, t: 0, line: 0 });
+      Object.assign(night, { awake: true, t: 0, line: 0, words: WAKEUPS[this.wakeups % WAKEUPS.length] });
+      this.wakeups++; this.groggy = true;
       this.owner.task = 'exhausted';
       this.animate('smug', 9);
       this.changePatience(-12);
       this.note(`Woke the human at ${NK.clockText(this.clock)}. A productive day.`);
+      this.speak('HUH?!', 0.6);
       this.emit('woken');
+      this.film([{ who: 'owner', length: 5.9 }, { who: 'cat', length: 1.3 }]);
     }
   }
 
@@ -414,20 +487,24 @@ class Game {
     this.clock -= dt * MINUTES_PER_SECOND * 0.75; // the small hours crawl
     this.moveCat(dt, input);
     if (night.awake) {
-      const lines = [[0.6, '...it’s four...'], [2.7, '...in the MORNING.'], [5, 'You HAVE food.']];
+      const [a, b, c] = night.words, lines = [[0.7, a], [2.7, b], [4.7, c]];
       night.t += dt;
       while (night.line < lines.length && night.t > lines[night.line][0]) this.speak(lines[night.line++][1], 2);
-      if (night.t > 6.2 && night.t - dt <= 6.2) this.think('It was 90% full.', 2.2);
-      if (night.t > 8.6) this.endDay();
+      const passed = s => night.t > s && night.t - dt <= s;
+      if (passed(4.6)) this.owner.dir = Math.sign(cat.x - this.owner.x) || -1;
+      if (passed(5.9)) this.think('It was 90% full.', 2.2);
+      if (passed(7.3)) this.owner.dir = -1; // the pillow is that way
+      if (passed(7.75)) this.emit('thud');
+      if (night.t > 8.9) this.endDay();
       return;
     }
     night.wake = Math.max([0, 25, 66][night.stage], night.wake - 3 * dt);
     if (cat.settled === 'bed') {
       if (input.actPressed && night.t < 1) return;
-      if ((night.t += dt) > 4) { this.changeAffection(8); this.note('Slept on the human’s face. They did not object.'); this.endDay(); }
+      if ((night.t += dt) > 4.6) { this.changeAffection(8); this.note('Slept on the human’s face. They did not object.'); this.endDay(); }
     } else if (input.actPressed && this.available()) {
-      cat.settled = 'bed'; cat.vx = 0; cat.x = 1110; cat.dir = -1; night.t = 0;
-      this.animate('flop', 0.9); this.emit('flop'); this.speak('oof.', 1.6); this.think('You are the bed now.', 3);
+      cat.settled = 'bed'; cat.vx = 0; cat.x = 1125; cat.y = 490; cat.dir = -1; night.t = 0;
+      this.flop(0); this.speak('oof.', 1.6); this.think('You are the bed now.', 3);
     } else night.t = 0;
   }
 
@@ -446,8 +523,8 @@ class Game {
     this.changeAffection(-6);
     this.stand(); this.stopHold();
     this.scold = this.inquiry = null;
-    Object.assign(this.cat, { x: 1080, y: FLOOR, vx: 0, vy: 0, on: 'floor', carried: false, mouth: null });
-    Object.assign(this.owner, { x: SPOT.post, plan: [], sitting: false, walking: false });
+    Object.assign(this.cat, { x: 1080, y: FLOOR, vx: 0, vy: 0, on: 'floor', carried: false, mouth: null, anim: null });
+    Object.assign(this.owner, { dozing: false, x: SPOT.post, plan: [], sitting: false, walking: false });
     this.attention = { state: 'away', t: 6 };
     this.think(thought, 3);
   }
@@ -500,11 +577,11 @@ class Game {
     if (!act || (act.kind === 'hold' && !input.act)) { this.stopHold(); return; }
     if (act.kind === 'settle') {
       if (!input.actPressed) return;
-      cat.settled = act.id; cat.vx = 0; this.stopHold();
+      cat.settled = act.id; cat.settledT = 0; cat.vx = 0; this.stopHold();
       this.progress[act.id] = 0;
       if (act.id === 'box') { cat.x = SPOT.box; cat.hidden = true; this.think('If I fits, I sits.'); }
-      if (act.id === 'lap') { cat.x = owner.x + 8; cat.y = 512; this.speak('Oh! Hello, you.'); this.emit('purr'); }
-      if (act.id === 'sun') { this.animate('flop', 0.9); this.emit('flop'); this.think('Warm. Mine.'); this.emit('purr'); }
+      if (act.id === 'lap') { cat.x = owner.x + 8; cat.y = 512; this.speak('Oh! Hello, you.'); this.animate('biscuits', 4); this.emit('purr'); }
+      if (act.id === 'sun') { this.flop(this.flops++ % FLOPS.length); this.think('Warm. Mine.'); this.emit('purr'); }
       if (act.id === 'tv' && owner.task !== 'tv') this.think('Nobody’s watching. It’s the principle.');
       return;
     }
@@ -530,7 +607,7 @@ class Game {
   }
 
   complete(act) {
-    const { props } = this;
+    const { props, cat } = this;
     this.progress[act.id] = 0;
     switch (act.id) {
       case 'bump':
@@ -548,7 +625,7 @@ class Game {
         if (this.owner.task === 'eat') { this.react('baffled', 2.6); this.speak('...didn’t I have chicken?', 2.6); }
         break;
       case 'scratch': this.cooldown.scratch = 20; this.changePatience(-3); this.think('Much better.'); break;
-      case 'plant': props.plant = false; this.messes.push({ id: 'plant', x: SPOT.plant + 70 }); this.changePatience(-3); this.think('Fascinating. Dirt.'); break;
+      case 'plant': props.plant = false; cat.dirty = true; this.messes.push({ id: 'plant', x: SPOT.plant + 70 }); this.changePatience(-3); this.think('Fascinating. Dirt.'); break;
     }
     this.finish(act);
   }
@@ -561,8 +638,14 @@ class Game {
       const sun = this.sunbeam();
       if (!sun || cat.x < sun.x1 || cat.x > sun.x2) { this.stand(); this.think('The warm moved.'); return; }
       this.changePatience(1.6 * dt);
+      if (cat.settledT > 3.5 && this.canSee() && !this.scold && !this.inquiry && !owner.react && this.photoWait <= 0) this.takePhoto();
     } else if (act.id === 'box') this.changePatience(0.6 * dt);
-    else if (act.id === 'lap') { this.changeAffection(2.2 * dt); this.changePatience(1.8 * dt); }
+    else if (act.id === 'lap') {
+      this.changeAffection(2.2 * dt); this.changePatience(1.8 * dt);
+      const passed = s => cat.settledT > s && cat.settledT - dt <= s;
+      if (passed(1.8) && this.sneeze === null) this.speak('Ow. Claws. Ow. Thank you.', 2.2);
+      if (passed(11) && this.sneeze === null) { owner.dozing = true; owner.sayT = 0; this.think('Got one.', 3); }
+    }
     else if (act.id === 'tv') counts = owner.task === 'tv' && owner.sitting && !this.scold;
     if (!counts || p >= act.time) return;
     this.progress[act.id] = p + dt;
@@ -575,6 +658,16 @@ class Game {
     }
     if (act.id === 'lap') this.think('Nobody moves.');
     if (act.id === 'sun') this.think('Zzz...', 3);
+  }
+
+  // Nobody can walk past a sleeping cat without taking its picture.
+  takePhoto() {
+    this.photoWait = 60;
+    this.react('photo', 3); this.speak('Look at that little face.', 2.6);
+    this.changeAffection(6); this.changePatience(4);
+    this.attention = { state: 'away', t: 6 };
+    this.emit('photo');
+    this.film([{ who: 'owner', length: 1.3, hold: true }, { who: 'cat', length: 1.6, hold: true, caption: 'My good side, please.' }]);
   }
 
   moveFalling(dt) {
@@ -598,7 +691,7 @@ class Game {
     else {
       // A loved cat is checked on less often.
       const absorbed = ['window', 'water', 'eat'].includes(this.owner.task) ? 1.25 : 1;
-      Object.assign(a, { state: 'away', t: this.between(3.6, 6.5) * absorbed * (0.8 + this.affection / 250) });
+      Object.assign(a, { state: 'away', t: this.between(3.6, 6.5) * absorbed * (this.isGroggy() ? 1.35 : 1) * (0.8 + this.affection / 250) });
     }
   }
 
@@ -618,7 +711,8 @@ class Game {
       const there = this.walk(SPOT.post - 60, 250, dt);
       cat.x = owner.x + owner.dir * 64; cat.y = FLOOR - 165; cat.dir = owner.dir;
       if (there) {
-        Object.assign(cat, { carried: false, x: SPOT.post - 10, y: FLOOR - 60, vy: 0, on: null });
+        Object.assign(cat, { carried: false, x: SPOT.post - 10, y: FLOOR - 60, vy: 0, on: null, dir: 1 });
+        this.animate('sulk', 5); // back turned, on principle
         this.changePatience(6);
         this.speak('Scratch THIS. Please.'); this.think('This changes nothing.');
         this.attention = { state: 'away', t: 5 };

@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>No Kitty!</title>
-<meta name="claude:search" content="A side-view comedy browser game about a mischievous house cat. The player walks and jumps around a cartoon living room, pulls off ten cat crimes while the human looks away, and balances affection and patience meters. Stealth platformer and cat simulator for desktop and phone.">
+<meta name="claude:search" content="A side-view comedy browser game about a mischievous house cat. Point-and-click puzzle chapters where a cat outwits its humans, plus a free-play cat simulator with crimes to pull off while nobody is looking. For desktop and phone.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2a1c3d">
+<meta name="description" content="A comedy about being a cat and getting away with it. Point-and-click puzzles in one living room.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="No Kitty!">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -21,8 +28,10 @@
     <button id="list" type="button" aria-haspopup="dialog"></button>
     <button id="sound" type="button" aria-pressed="false">Sound on</button>
   </header>
-  <div id="stage"><canvas id="view" role="img" aria-label="A living room with an orange cat and their human"></canvas>
+  <div id="stage"><canvas id="view" role="img" aria-label="A living room with a cat and the couple it lives with"></canvas>
     <p id="hint" aria-live="polite"></p>
+    <div id="note"><b id="note-title"></b><ul id="goals"></ul></div>
+    <div id="tools"></div>
   </div>
   <div id="controls">
     <div class="pad" id="move">
@@ -37,13 +46,49 @@
       <button type="button" id="meow">Meow <kbd>M</kbd></button>
     </div>
   </div>
+  <section id="story" aria-label="Chapter controls">
+    <div id="line"><p id="what" aria-live="polite"></p><div id="extra"></div></div>
+    <div id="verbs" role="group" aria-label="What to do"></div>
+    <div id="bag" role="group" aria-label="Things you are carrying"></div>
+    <p id="said" class="unseen" aria-live="polite"></p>
+  </section>
+  <dialog id="closeup"><div id="closeup-body"></div></dialog>
   <dialog id="panel"><div id="content"></div></dialog>
 </main>
 <noscript>No Kitty! needs JavaScript to run.</noscript>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <filter id="painted" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="wobble"/><feDisplacementMap in="SourceGraphic" in2="wobble" scale="3" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+    <feGaussianBlur in="shape" stdDeviation="4"/><feOffset dx="-5" dy="-6" result="lit"/><feFlood flood-color="#4a2a5c" flood-opacity=".5"/><feComposite in2="lit" operator="out"/><feComposite in2="shape" operator="in" result="shade"/>
+    <feMerge><feMergeNode in="shape"/><feMergeNode in="shade"/></feMerge>
+  </filter>
+</defs></svg>
 <script src="js/data.js"></script>
 <script src="js/game.js"></script>
+<script src="js/story.js"></script>
+<script src="js/verbs.js"></script>
+<script src="js/chapter1.js"></script>
+<script src="js/chapter2.js"></script>
+<script src="js/chapter3.js"></script>
+<script src="js/chapter4.js"></script>
+<script src="js/paint.js"></script>
+<script src="js/cats.js"></script>
+<script src="js/couple.js"></script>
+<script src="js/looks.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/light.js"></script>
 <script src="js/draw.js"></script>
+<script src="js/draw-story.js"></script>
+<script src="js/draw-chapter2.js"></script>
+<script src="js/draw-chapter3.js"></script>
+<script src="js/draw-chapter4.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/closeups.js"></script>
+<script src="js/closeups2.js"></script>
+<script src="js/closeups3.js"></script>
+<script src="js/closeups4.js"></script>
+<script src="js/story-ui.js"></script>
+<script src="js/story-view.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
