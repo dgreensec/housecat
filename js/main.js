@@ -12,7 +12,7 @@ const saved = load();
 // Close-ups are camera work, so they are off for anyone who asked for less motion.
 const newGame = data => { const g = new Game(data); g.closeups = !motion.matches; return g; };
 let game = newGame(saved);
-motion.addEventListener('change', () => { game.closeups = !motion.matches; });
+motion.addEventListener('change', () => { game.closeups = !motion.matches; story.calm(motion.matches); });
 let playing = false, camera = 700, scale = 1, dpr = 1, shake = 0, fade = 0, particles = [], hint = '', hintT = 0;
 
 // ---------- input ----------
@@ -21,7 +21,9 @@ const KEYS = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', Ar
 const press = k => { if (!held.has(k)) pressed.add(k); held.add(k); };
 const keyOf = e => KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
 addEventListener('keydown', e => {
-  if (!playing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (story.on) { story.key(e); return; }
+  if (!playing) return;
   // Leave Space and Enter to a button that has keyboard focus.
   if (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return;
   const k = keyOf(e);
@@ -34,7 +36,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { const k = keyOf(e); if (k) held.delete(k); });
 const letGo = () => { held.clear(); document.querySelectorAll('.on').forEach(b => b.classList.remove('on')); };
 addEventListener('blur', letGo);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); if (playing) store(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); if (story.on) story.save(); else if (playing) store(); } });
 for (const b of document.querySelectorAll('[data-hold]')) {
   const k = b.dataset.hold;
   b.addEventListener('pointerdown', e => { e.preventDefault(); audio.wake(); try { b.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } press(k); b.classList.add('on'); });
@@ -49,9 +51,11 @@ for (const [id, run] of [['meow', () => game.meow()], ['innocent', () => game.in
   $(id).addEventListener('click', e => { if (e.detail === 0 && playing) run(); });
 }
 $('list').addEventListener('click', () => showList());
-$('sound').addEventListener('click', () => {
-  audio.muted = !audio.muted; $('sound').textContent = audio.muted ? 'Sound off' : 'Sound on'; $('sound').setAttribute('aria-pressed', audio.muted);
-});
+function toggleSound() {
+  audio.muted = !audio.muted;
+  for (const b of [$('sound'), $('story-sound')]) { b.textContent = audio.muted ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', audio.muted); }
+}
+$('sound').addEventListener('click', toggleSound);
 
 // ---------- screens ----------
 const panel = $('panel');
@@ -78,10 +82,10 @@ const diary = () => game.diary.length
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const totals = () => `<p>${plural(game.treats, 'treat')}. Caught ${plural(game.caughtCount, 'time')} today. ${plural(game.cleanCount, 'perfect crime')}.</p>`;
 
-function showStart() {
+function showFreePlay() {
   const back = game.done.size > 0 || game.day > 1 || saved.clock > NK.DAY_START;
-  show(`<h1>No Kitty!</h1>
-    <p>You live here. So does a human. Finish ${ACTS.length} cat crimes, and do the naughty ones while the human isn’t looking.</p>
+  show(`<h2>Free play</h2>
+    <p>Finish ${ACTS.length} cat crimes, and do the naughty ones while the human isn’t looking.</p>
     <dl class="how">
       <dt class="key-only">Arrows or WASD</dt><dd class="key-only">Walk, jump and drop down</dd>
       <dt class="key-only">Hold E</dt><dd class="key-only">Do the crime you’re standing next to</dd>
@@ -92,11 +96,11 @@ function showStart() {
       <dt>Sneezes</dt><dd>When the human sneezes, chatter back. They love it</dd>
       <dt>Patience</dt><dd>At zero, you go in the hallway. Laps and naps win it back</dd>
     </dl>`,
-  back ? [[`Continue day ${game.day}`, play], ['Start over', () => { game = newGame(); store(); play(); }]] : [['Be a cat', play]]);
+  back ? [[`Continue day ${game.day}`, play], ['Start over', () => { game = newGame(); store(); play(); }], ['Back', story.title]] : [['Be a cat', play], ['Back', story.title]]);
 }
 function showList() {
   if (!playing) return;
-  show(`<h2>Crimes: ${game.done.size} of ${ACTS.length}</h2>${crimes()}`, [['Back to it', play]], play);
+  show(`<h2>Crimes: ${game.done.size} of ${ACTS.length}</h2>${crimes()}`, [['Back to it', play], ['Leave free play', () => { store(); story.title(); }]], play);
 }
 const showHallway = () => show(`<h2>You are in the hallway</h2><p>The human ran out of patience. The door is closed, and this is the worst thing that has ever happened to anyone.</p>`,
   [['Scream until they open it', () => { game.leaveHallway(); audio.play('meow'); store(); play(); }]]);
@@ -175,6 +179,7 @@ const cam = { k: 0, x: 0, y: 0, size: 300 }; // k: 0 is the normal view, 1 is ri
 let last = performance.now(), clock = 0, pending = 0, sinceSave = 0;
 function frame(now) {
   const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now; clock += dt;
+  if (story.on) { story.frame(dt); requestAnimationFrame(frame); return; }
   if (playing) {
     pending += dt;
     while (pending >= 1 / 60 && playing) { pending -= 1 / 60; step(1 / 60); game.drain().forEach(react); }
@@ -211,7 +216,8 @@ function frame(now) {
 }
 
 const watcher = new ResizeObserver(resize); watcher.observe($('stage'));
-resize(); showStart();
 NK.debug = { get game() { return game; } };
+const story = NK.storyView({ canvas, c, room, motion, show, resize, toggleSound, freePlay: showFreePlay, panelOpen: () => panel.open, get scale() { return scale; }, get dpr() { return dpr; } });
+resize(); story.title();
 requestAnimationFrame(frame);
 }

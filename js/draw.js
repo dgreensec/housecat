@@ -156,7 +156,7 @@ function catHead(c, { mood = 'calm', blink = false, look = 0, ear = 0, chew = 0,
 
 function drawCat(c, g, t, calm) {
   const { cat, owner } = g;
-  const s = cat.settled, moving = Math.abs(cat.vx) > 20 && cat.on, act = g.freeze ? g.freeze.id : g.active;
+  const s = cat.settled, moving = Math.abs(cat.vx) > 20 && cat.on, act = g.freeze ? g.freeze.id : cat.anim === 'scratch' ? 'scratch' : g.active;
   if (g.freeze) t = 5.05; // not one whisker moves
   const blink = (t % 3.7) < .13 && act !== 'bird' && cat.anim !== 'chatter';
   let mood = 'calm';
@@ -365,7 +365,7 @@ function stripe(c, x, y) {
 function drawOwner(c, g, t, calm) {
   const o = g.owner, state = g.attention.state;
   const sit = o.sitting, carry = g.cat.carried, angry = !!g.scold;
-  const lookDir = state === 'away' && !angry ? o.dir : Math.sign(g.cat.x - o.x) || o.dir;
+  const lookDir = g.headDir ? g.headDir : state === 'away' && !angry ? o.dir : Math.sign(g.cat.x - o.x) || o.dir;
   const face = angry || o.walking ? (Math.sign(g.cat.x - o.x) && angry ? Math.sign(g.cat.x - o.x) : o.dir) : o.dir;
   const bob = calm ? 0 : o.walking ? Math.abs(Math.sin(t * 8)) * 5 : Math.sin(t * 1.8) * 1.5;
   c.save(); c.translate(o.x, sit ? 552 : FLOOR + 6); c.scale(face, 1);
@@ -531,7 +531,7 @@ function sky(clock) {
 }
 
 // view: { x, w } in room units. particles: [{ x, y, text, life, color }]
-NK.drawScene = (c, g, view, t, { calm, particles, playing, shot = false }) => {
+NK.drawScene = (c, g, view, t, { calm, particles, playing, shot = false, layers = {} }) => {
   const { props, cat, owner } = g;
   // window glass and weather
   const [a, b] = sky(g.clock), grad = c.createLinearGradient(0, 120, 0, 400); grad.addColorStop(0, a); grad.addColorStop(1, b);
@@ -541,6 +541,7 @@ NK.drawScene = (c, g, view, t, { calm, particles, playing, shot = false }) => {
     oval(c, 690 + (t * 4) % 120, 190, 32, 13, '#ffffffcc', 0);
     poly(c, [[626, 394], [626, 345], [700, 322], [790, 350], [864, 330], [864, 394]], '#59b86e', 0);
   }
+  layers.window?.();
   box(c, 739, 122, 12, 276, 0, C.trim, 0); box(c, 622, 252, 246, 12, 0, C.trim, 0);
   if (g.bird.here && !g.night) { // a suspicious bird, on the crossbar, unbothered
     const worry = g.active === 'bird', hop = calm ? 0 : Math.abs(Math.sin(t * (worry ? 14 : 3))) * (worry ? 9 : 5), y = 238 - hop;
@@ -559,7 +560,7 @@ NK.drawScene = (c, g, view, t, { calm, particles, playing, shot = false }) => {
   if (wanted) { box(c, 418, 284, 74, 24, 3, INK, 0); text(c, 'NO KITTY', 455, 297, 15, '#fff'); }
 
   // television
-  const on = owner.task === 'tv' || owner.task === 'eat';
+  const on = g.tvOn ?? (owner.task === 'tv' || owner.task === 'eat');
   box(c, 1662, 312, 288, 188, 6, on ? '#8fe0ea' : '#3b2d52', 0);
   if (on) {
     c.save(); c.beginPath(); c.rect(1662, 312, 288, 188); c.clip();
@@ -611,13 +612,14 @@ NK.drawScene = (c, g, view, t, { calm, particles, playing, shot = false }) => {
   const boxFront = () => { poly(c, [[258, 582], [402, 582], [396, 642], [264, 642]], '#d9a066'); poly(c, [[258, 582], [240, 606], [250, 610], [264, 594]], '#c48a50', 4); poly(c, [[402, 582], [420, 606], [410, 610], [396, 594]], '#c48a50', 4); text(c, 'FRAGILE', 330, 614, 19, '#7d4529', '"Lilita One"'); };
   const night = g.night;
   if (night) { c.fillStyle = '#1b1450b8'; c.fillRect(0, 0, W, H); poly(c, [[650, 396], [840, 396], [960, 650], [700, 650]], '#bcd0ff30', 0); }
+  layers.props?.();
   boxBack();
   beam('#fff2a840', '#fff2a8b0');
   const inBox = cat.settled === 'box';
   if (inBox) { c.save(); c.translate(0, -26); drawCatPeek(c, g, t); c.restore(); }
   boxFront();
-  if (!night && cat.settled !== 'lap' && (cat.on === 'back' || cat.on === 'shelfA' || cat.on === 'shelfB')) { drawCat(c, g, t, calm); drawOwner(c, g, t, calm); }
-  else { night && !night.awake ? drawSleeper(c, g, t, calm) : drawOwner(c, g, t, calm); if (!inBox) { if (cat.on === 'floor') oval(c, cat.x, FLOOR + 3, 56, 8, '#2a1c3d30', 0); drawCat(c, g, t, calm); } }
+  if (!night && cat.settled !== 'lap' && (cat.on === 'back' || cat.on === 'shelfA' || cat.on === 'shelfB')) { drawCat(c, g, t, calm); drawOwner(c, g, t, calm); layers.lap?.(); }
+  else { night && !night.awake ? drawSleeper(c, g, t, calm) : drawOwner(c, g, t, calm); layers.lap?.(); if (!inBox) { if (cat.on === 'floor') oval(c, cat.x, FLOOR + 3, 56, 8, '#2a1c3d30', 0); drawCat(c, g, t, calm); } }
   beam('#fff2a826');
   if (cat.settled === 'bed' && cat.animT > cat.flop.lands + 1) { const k = calm ? 1 : Math.min(1, (cat.animT - cat.flop.lands - 1) / .5); limb(c, [[1036, 520], [1052, 466 - 16 * (1 - k)], [1052 + 62 * k, 474 - 26 * Math.sin(k * Math.PI)]], 21, C.sweater); oval(c, 1052 + 62 * k, 474 - 26 * Math.sin(k * Math.PI), 13, 13, C.skin); }
   if (owner.dozing && !calm) for (let i = 0; i < 3; i++) { const k = (t * .35 + i / 3) % 1; c.globalAlpha = 1 - k; text(c, 'Z', owner.x + 50 + k * 50, 330 - k * 80, 20 + k * 18, '#fff', '"Lilita One"'); c.globalAlpha = 1; }
@@ -626,6 +628,7 @@ NK.drawScene = (c, g, view, t, { calm, particles, playing, shot = false }) => {
   if (owner.react === 'melt' && !calm) for (let i = 0; i < 3; i++) { const k = (t * .8 + i / 3) % 1; c.globalAlpha = 1 - k; heart(c, owner.x + [-72, 74, 52][i] + Math.sin(t * 3 + i) * 6, (owner.sitting ? 380 : 330) - k * 90, 11); c.globalAlpha = 1; }
   for (const f of g.falling) sprite[f.id](c, f.x, f.y, f.spin);
 
+  layers.front?.();
   if (playing && night) {
     const awake = night.awake;
     if (owner.sayT > 0) bubble(c, owner.say, awake ? owner.x : 1010, awake ? 266 : 400, view);
@@ -698,9 +701,13 @@ NK.drawShot = (c, shot, line, w, h, t, calm) => {
 // Where to point a close-up, and how much of the room to fit in it.
 NK.focus = (g, who) => {
   const { cat, owner } = g;
+  if (typeof who === 'object') return who;
   if (who === 'owner') return { x: owner.x + owner.dir * 10, y: owner.sitting ? 385 : 335, size: 300 };
   return { x: cat.x + cat.dir * (cat.settled ? 14 : 24), y: cat.y - (['sun', 'bed'].includes(cat.settled) ? 42 : 74), size: 270 };
 };
+
+// For the other drawing files.
+NK.pen = { INK, C, path, box, oval, poly, limb, text, bubble };
 
 function drawCatPeek(c, g, t) {
   // Watched, the cat sinks until only the eyes are left.

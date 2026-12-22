@@ -1,10 +1,24 @@
 # No Kitty!
 
-A browser comedy about being a cat and getting away with it. This is the Phase 1 prototype: one cat, one living room, one human, two meters and eleven crimes.
+A browser comedy about being a cat and getting away with it. One cat, one living room, one human. Solve point-and-click puzzle chapters, or just be a cat in free play.
 
 ## Play
 
 Open `index.html` in a browser, or run `npm start` and go to http://localhost:8000. There is nothing to install or build.
+
+### Chapters
+
+Every puzzle has to be solved to move on, and nothing gives a hint unless you ask.
+
+- Tap or click anything in the room, then pick what to do. The cat walks there by itself.
+- Drag to look around. On a phone the room is wider than the screen.
+- Tap something you are carrying, then tap where to use it, or press **Look closer**.
+- **Sniff around** outlines everything you can touch.
+- **Think** gives a nudge, then a bigger one, only when you press it.
+- To aim a jump, pull back like a slingshot and let go.
+- With a keyboard, Tab moves through the buttons and Escape closes a close-up.
+
+### Free play
 
 | Action | Keyboard | Touch |
 | --- | --- | --- |
@@ -28,13 +42,19 @@ The big moments get a close-up: being caught, being forgiven, a perfect crime, a
 | --- | --- |
 | `js/data.js` | The room and the crimes as plain tables: positions, timings, costs, words |
 | `js/game.js` | The rules: cat, human, meters, day and night |
-| `js/draw.js` | All the artwork and animation, drawn on a canvas |
+| `js/story.js` | The puzzle engine: things to tap, things to carry, goals, hints, walking there, scenes |
+| `js/chapter1.js` | Chapter 1: its puzzles, words and hints |
+| `js/draw.js` | The room, the cat and the human, drawn on a canvas |
+| `js/draw-story.js` | What the chapters add to the room, plus outlines and speech bubbles |
+| `js/closeups.js` | The puzzles that open up: album, remote, phone, vacuum map, cupboard |
+| `js/story-ui.js` | The panel: goals, actions, bag, hints |
+| `js/story-view.js` | Taps, dragging, aiming, camera and the chapter list |
 | `js/audio.js` | Synthesised sounds |
 | `js/main.js` | Keyboard, touch, camera and the pop-up screens |
 
 ## Moving to another engine
 
-`data.js` and `game.js` never touch the browser. Each step, `game.update(dt, input)` reads the input, changes plain state and queues events such as `crash` or `sneeze`. It also names the animation to play (`cat.anim`, `owner.react`) and how far through it is. Close-ups work the same way: `game.shot` says whose face, for how long and with what words. A display that can show them sets `game.closeups = true`. A Godot version would load the tables, port `game.js` to GDScript and play its own animations by those names. The other three files would be replaced.
+`data.js`, `game.js`, `story.js` and the chapter files never touch the browser. Each step, `game.update(dt, input)` reads the input, changes plain state and queues events such as `crash` or `sneeze`. It also names the animation to play (`cat.anim`, `owner.react`) and how far through it is. Close-ups work the same way: `game.shot` says whose face, for how long and with what words. A display that can show them sets `game.closeups = true`. A Godot version would load the tables, port `game.js` to GDScript and play its own animations by those names. The files that draw, play sound or read input would be replaced.
 
 ## Tests
 
