@@ -32,6 +32,10 @@ Four so far: The Warm Spot, Breakfast at Five, The Chicken and Fetching the Suns
 
 Progress saves in the browser.
 
+## Look
+
+The room is painted by code, with no image files. Each piece of scenery is painted once and kept, then the hour's light is laid over the top, so a morning, a sunset and 4 AM all come from the same painting. Pick Snax or Cuddlez on the title screen.
+
 ## Faces
 
 The big moments get a close-up: being caught, being forgiven, a perfect crime, a nap photo and the 4 AM wake-up. The room holds still for most of them, and any new press cuts one short. They are off when the device asks for reduced motion.
@@ -44,7 +48,12 @@ The big moments get a close-up: being caught, being forgiven, a perfect crime, a
 | `js/game.js` | The rules: cat, human, meters, day and night |
 | `js/story.js` | The puzzle engine: things to tap, things to carry, goals, hints, walking there, scenes |
 | `js/chapter1.js` to `chapter4.js` | One chapter each: its puzzles, words and hints |
-| `js/draw.js` | The room, the cat and the couple, drawn on a canvas |
+| `js/paint.js` | The brushes: a slow one for the room, a soft one for cats and people, a quick one for whatever moves |
+| `js/scenery.js` | The room and everything in it, painted once and kept |
+| `js/cats.js`, `couple.js` | Snax, Cuddlez and the couple: their painted parts, poses and faces |
+| `js/looks.js` | Which cat is playing, and which of the couple is home |
+| `js/light.js` | The hour of the day: the sky, and where its light falls |
+| `js/draw.js` | Puts each frame together: poses, faces, props and light |
 | `js/draw-story.js`, `draw-chapter2.js` to `draw-chapter4.js` | What the chapters add to the room, plus outlines and speech bubbles |
 | `js/closeups.js`, `closeups2.js` to `closeups4.js` | The puzzles that open up in a window of their own |
 | `js/story-ui.js` | The panel: goals, actions, bag, hints |
