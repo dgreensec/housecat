@@ -100,7 +100,7 @@ NK.storyLayers = (c, s, view, t, { calm, picked, sniff, shot }) => {
       if (chosen && !s.leap) { const [x, y, w, h] = chosen.hit, e = 5 + Math.sin(T * 5) * 3, n = 24; for (const [lw, col] of [[11, INK], [5, '#ffd35c']]) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = c.lineJoin = 'round'; for (const [px, py, sx, sy] of [[x - e, y - e, 1, 1], [x + w + e, y - e, -1, 1], [x - e, y + h + e, 1, -1], [x + w + e, y + h + e, -1, -1]]) { c.beginPath(); c.moveTo(px + sx * n, py); c.lineTo(px, py); c.lineTo(px, py + sy * n); c.stroke(); } } }
       if (s.leap && !s.leap.flying) return;
       const size = Math.max(21, Math.min(27, 17 / view.px)), top = s.owner.sitting ? 318 : 262;
-      if (s.owner.sayT > 0 && s.owner.x > -100) bubble(c, s.owner.say, s.owner.x, top - 40, view, { size });
+      if (s.owner.sayT > 0 && s.owner.x > -100) bubble(c, s.owner.say, s.sayAt?.x ?? s.owner.x, s.sayAt?.y ?? top - 40, view, { size });
       if (cat.thoughtT > 0) { // over the cat's head, or off to the side of a human who is talking
         const side = Math.sign(cat.x - s.owner.x) || 1, crowded = s.owner.sayT > 0 && Math.abs(cat.x - s.owner.x) < 170 && cat.y < 600;
         bubble(c, cat.thought, cat.x + (crowded ? side * 130 : cat.dir * 20), cat.y - (cat.settled === 'sun' ? 90 : cat.settled === 'box' ? 130 : 140), view, { thought: true, size });

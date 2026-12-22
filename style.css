@@ -152,6 +152,20 @@ dialog h2 { font-size: 32px; }
 .contact { width: 100%; display: grid; text-align: left; } .contact span { font-size: 14px; font-weight: 600; }
 .vacuum svg { width: 100%; max-height: 46dvh; touch-action: none; } .bot { transition: transform .28s ease-in-out; }
 .arrows { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .arrows svg { width: 24px; height: 24px; margin: auto; display: block; fill: currentColor; } .arrows button { min-height: 54px; } .arrows button:last-child { grid-column: 1 / -1; min-height: 44px; }
+.chart { width: 100%; border-collapse: collapse; font-size: 17px; } .chart th { text-align: left; font-weight: 800; padding: 6px 2px; white-space: nowrap; } .chart th span { display: inline-block; min-width: 42px; color: #7a3a52; } .chart thead th, .chart td { text-align: center; padding-inline: 0; } .chart tr + tr { border-top: 2px solid #e4d3bd; } .chart td { font-weight: 800; color: #167c75; }
+.wires svg { width: 100%; display: block; } .mirrors svg { width: 100%; max-height: 54dvh; display: block; } .mirror { cursor: pointer; } .mirror:focus { outline: none; } .mirror:focus-visible rect { stroke: #fff; stroke-width: 5; }
+.clock .face { background: #57456f; border: 4px solid var(--ink); border-radius: 18px; padding: 14px; display: grid; gap: 8px; color: #fff; }
+.digits { font: 400 56px/1.1 "Lilita One", sans-serif; text-align: center; background: #1b1029; color: #ff6b6b; border-radius: 10px; padding: 6px; font-variant-numeric: tabular-nums; } .dots { text-align: center; letter-spacing: 4px; color: #ffb3a1; }
+.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .keys span { background: #cdbfe0; color: var(--ink); border-radius: 6px 6px 2px 2px; text-align: center; font-weight: 800; font-size: 18px; padding: 6px 2px; }
+.paws { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 12.5%; } .paws button { background: none; border: 0; padding: 0; min-height: 56px; box-shadow: none; } .paws svg { width: 58px; display: block; margin: -4px auto 0; transition: transform .1s; } .paws button:active svg { transform: translateY(-9px); }
+.glassware > div:first-child svg { width: 100%; max-height: 34dvh; display: block; } .glasses { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; } .glasses button { background: #e9e2f7; padding: 8px 2px; min-height: 84px; } .glasses svg { width: 100%; max-width: 62px; display: block; margin: auto; } .glasses.thirsty button { background: #ffd0d6; }
+.stash svg { width: 100%; max-height: 56dvh; display: block; touch-action: none; } .thing { cursor: grab; } .thing:focus { outline: none; } .thing:focus-visible rect + rect { stroke: #d92f45; stroke-width: 5; }
+.charm { gap: 10px; } .charm > p svg { width: 20px; vertical-align: -4px; } .tries { max-height: 26dvh; min-height: 34px; overflow-y: auto; display: grid; gap: 4px; align-content: start; } .tries > div { display: grid; grid-template-columns: 1fr 92px; align-items: center; gap: 8px; background: #fff; border-radius: 8px; padding: 4px 10px; font-size: 15px; } .tries svg { width: 92px; display: block; }
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } #closeup .slots button { min-height: 52px; padding: 2px; font-size: 15px; line-height: 1.1; border-style: dashed; background: #f3e2ca; box-shadow: none; } #closeup .slots .full { background: #ff9aa8; border-style: solid; }
+.moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } #closeup .moves button { padding: 4px; font-size: 16px; }
+.pulley svg { display: block; } .pulley > div:nth-child(2) svg { width: 100%; max-height: 34dvh; } .things { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .things button { display: grid; justify-items: center; padding: 4px; line-height: 1.15; font-size: 16px; } .things svg { width: 38px; } .things small { font-size: 13px; font-weight: 600; } .things .basket { background: var(--yellow); } .things .lid { background: #cfd6e8; }
+.sneak svg { display: block; } .sneak > div:nth-of-type(2) svg { width: 100%; max-height: 44dvh; } .glances { display: flex; align-items: center; gap: 6px; font-weight: 800; } .glances i { width: 34px; height: 34px; border-radius: 8px; background: #f3e2ca; display: grid; place-items: center; } .glances svg { width: 20px; fill: #a08a72; } .glances .now svg { fill: var(--ink); } .glances .next { background: #ff8f8f; outline: 3px solid var(--ink); } .glances .next svg { fill: var(--ink); }
+.steps { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; } .steps button { grid-column: span 3; min-height: 50px; padding: 4px; } .steps button:nth-child(n+5) { grid-column: span 4; min-height: 46px; font-size: 16px; } .steps svg { width: 24px; margin: auto; fill: currentColor; }
 .hint { background: #fff; border-radius: 12px; padding: 10px 14px; }
 @media (max-width: 760px) and (orientation: portrait) {
   .story #story { grid-template-columns: 1fr; padding: 8px 12px 12px; gap: 7px; }
@@ -161,7 +175,7 @@ dialog h2 { font-size: 32px; }
   #verbs { flex-wrap: nowrap; height: 56px; } #verbs button { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 16px; } #bag { overflow-x: auto; height: 70px; } #what { font-size: 16px; }
   #tools { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 6px; order: 5; } #tools button { padding: 4px 4px; font-size: 14px; }
   .remote { grid-template-columns: 1fr; } .remote > div:last-child { grid-row: 1; gap: 6px; } .note svg { width: 40px; } .note { padding: 6px 10px; }
-  .album figcaption { font-size: 15px; }
+  .album figcaption { font-size: 15px; } .chart { font-size: 14px; } .chart th span { min-width: 34px; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .story #app { flex-direction: row; } .story #stage { margin-inline: 0; }
@@ -177,5 +191,13 @@ dialog h2 { font-size: 32px; }
   .album svg { max-height: 40dvh; }
   .phone { max-width: none; width: 100%; padding: 10px 14px; border-radius: 16px; grid-template-columns: 1fr 1fr; align-items: center; } .phone svg { max-height: 62dvh; grid-column: 2; grid-row: 1 / 3; } .phone:has(.contact) .msg { grid-column: 1 / -1; }
   .cupboard { grid-template-columns: auto 1fr; align-items: center; } .cupboard .dials { grid-row: 1 / 4; gap: 8px; } .dials > div { width: 78px; }
+  .chart { font-size: 15px; } .chart th { padding: 1px 4px; } .chart + .note { padding: 6px 12px; font-size: 15px; }
+  .mirrors { grid-template-columns: 1fr 190px; align-items: center; } .mirrors > div { grid-row: 1 / 4; } .mirrors svg { max-height: 68dvh; } .mirrors > button { align-self: end; }
+  .clock { grid-template-columns: 1.4fr 1fr; align-items: center; } .clock .face { grid-row: 1 / 4; padding: 8px 12px; gap: 4px; } .digits { font-size: 38px; padding: 2px; }
+  .glassware { grid-template-columns: 1fr 1fr; align-items: center; } .glassware .msg, .glassware .row { grid-column: 1 / -1; } .glassware .msg { min-height: 1.3em; } .glasses { gap: 5px; } .wires svg { max-height: 56dvh; }
+  .stash, .pulley, .sneak { grid-template-columns: 1fr 250px; align-items: center; } .stash > div { grid-row: 1 / 4; } .stash svg { max-height: 72dvh; }
+  .charm { grid-template-columns: 1fr 1fr; align-items: start; } .charm > p:first-child { font-size: 14px; } .charm .tries { grid-column: 1; grid-row: 2 / 6; max-height: 48dvh; } .charm .slots, .charm .moves, .charm .msg, .charm > .main { grid-column: 2; } .charm .slots { grid-row: 1; } .charm .moves { grid-row: 2; } #closeup .slots button { min-height: 44px; font-size: 13px; }
+  .pulley > div:nth-child(2) { grid-column: 1; grid-row: 1 / 4; } .pulley > div:nth-child(2) svg { max-height: 68dvh; } .pulley > p, .pulley > .things { grid-column: 2; } .pulley > p:first-child { font-size: 14px; } .things button { min-height: 0; font-size: 13px; padding: 2px; } .things svg { width: 26px; } .things { gap: 5px; } .things small { font-size: 11px; }
+  .sneak > div:nth-of-type(2) { grid-column: 1; grid-row: 1 / 5; } .sneak > div:nth-of-type(2) svg { max-height: 70dvh; } .sneak > p, .sneak > .glances, .sneak > .steps { grid-column: 2; } .sneak > p:first-child { font-size: 13px; } .sneak { gap: 5px; } .glances i { width: 28px; height: 28px; } .steps { gap: 5px; } .steps button, .steps button:nth-child(n+5) { min-height: 44px; font-size: 13px; line-height: 1.05; }
   .pad9 { gap: 6px; } .pad9 button { min-height: 44px; } .screen { font-size: 22px; } .remote > div:first-child { padding: 8px 10px; gap: 6px; }
 }

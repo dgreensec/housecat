@@ -97,6 +97,10 @@ class Story extends Game {
   act(id, verb) { this.approach(id, () => (verb === 'look' ? this.think(this.describe(id)) : this.perform(id, verb))); }
   use(item, id) { if (this.has(item)) this.approach(id, () => this.combine(item, id)); }
 
+  // One carried thing on another.
+  mix(a, b) { if (!this.busy() && this.has(a) && this.has(b)) this.blend(a, b); }
+  blend() { this.think('Those two have nothing to say to each other.'); }
+
   approach(id, then) {
     if (this.busy()) return;
     const spot = this.spots().find(s => s.id === id); if (!spot) return;
@@ -143,7 +147,7 @@ class Story extends Game {
 
   // ---------- hints ----------
   // The hints already opened for where the player is stuck, and whether there is another.
-  hints(goal) { const step = this.stepFor(goal), all = this.tables.HINTS[step], n = this.asked[step] || 0; return { step, shown: all.slice(0, n), more: n < all.length }; }
+  hints(goal) { const step = this.stepFor(goal), all = this.tables.HINTS[step], n = this.asked[step] || 0; return { step, shown: all.slice(0, n).map(h => (typeof h === 'function' ? h(this) : h)), more: n < all.length }; }
   askHint(goal) { const step = this.stepFor(goal); this.asked[step] = Math.min(this.tables.HINTS[step].length, (this.asked[step] || 0) + 1); this.emit('save'); return this.hints(goal); }
   hintsUsed() { return Object.values(this.asked).reduce((a, b) => a + b, 0); }
 

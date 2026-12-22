@@ -6,14 +6,14 @@ const { make, button, svg, ink } = NK.kit;
 const $ = id => document.getElementById(id);
 
 // What the bag shows. Chapters add their own.
-const ICONS = NK.ICONS = {
+const ICONS = Object.assign(NK.ICONS ||= {}, {
   cushion: `<rect x="6" y="18" width="52" height="30" rx="12" fill="#ff9aa8" ${ink}/><circle cx="21" cy="33" r="3" fill="#e4556d"/><circle cx="32" cy="33" r="3" fill="#e4556d"/><circle cx="43" cy="33" r="3" fill="#e4556d"/>`,
   cracker: `<rect x="12" y="12" width="40" height="40" rx="6" fill="#f0c983" ${ink}/><g fill="#a4603c"><circle cx="24" cy="24" r="2.6"/><circle cx="40" cy="24" r="2.6"/><circle cx="24" cy="40" r="2.6"/><circle cx="40" cy="40" r="2.6"/><circle cx="32" cy="32" r="2.6"/></g>`,
   feather: `<path d="M12 52Q12 18 50 10 50 44 20 46" fill="#e4556d" ${ink}/><path d="M8 58 40 22" fill="none" ${ink}/>`,
   remote: `<rect x="20" y="5" width="24" height="54" rx="7" fill="#57456f" ${ink}/><circle cx="32" cy="15" r="4" fill="#ff5b5b"/><g fill="#fff"><circle cx="27" cy="27" r="2.6"/><circle cx="37" cy="27" r="2.6"/><circle cx="27" cy="36" r="2.6"/><circle cx="37" cy="36" r="2.6"/><circle cx="27" cy="45" r="2.6"/><circle cx="37" cy="45" r="2.6"/></g>`,
   thread: `<circle cx="30" cy="30" r="20" fill="#ffb3a1" ${ink}/><path d="M14 24Q30 14 46 26M12 34Q30 24 48 36M20 44Q32 36 44 42M44 44Q60 48 56 58" fill="none" ${ink}/>`,
   phone: `<rect x="17" y="5" width="30" height="54" rx="6" fill="#57456f" ${ink}/><rect x="21" y="12" width="22" height="36" rx="2" fill="#8fe0ea"/>`,
-};
+});
 
 // story: a function that returns the chapter being played. heard: which cupboard clues are known.
 NK.storyUI = ({ story, heard, sound, menu, sniff }) => {
@@ -60,7 +60,7 @@ NK.storyUI = ({ story, heard, sound, menu, sniff }) => {
     $('verbs').replaceChildren(...buttons);
     $('bag').replaceChildren(...s.bag.map(id => {
       const b = make('button', { type: 'button', className: `item${holding === id ? ' on' : ''}${fresh === id ? ' new' : ''}`, innerHTML: svg('0 0 64 64', ICONS[id]) + `<span>${items[id].name}</span>`,
-        onclick: () => { if (s.busy()) return; audio.wake(); holding = holding === id ? null : id; picked = null; } });
+        onclick: () => { if (s.busy()) return; audio.wake(); picked = null; if (holding && holding !== id) { s.mix(holding, id); holding = null; } else holding = holding ? null : id; } });
       b.setAttribute('aria-pressed', holding === id); return b;
     }), ...(s.bag.length ? [] : [make('p', { className: 'empty', textContent: 'Your paws are empty.' })]));
     $('goals').className = s.tables.STRIKE ? 'strike' : '';

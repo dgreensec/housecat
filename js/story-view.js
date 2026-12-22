@@ -43,7 +43,7 @@ NK.storyView = stage => {
     const next = CHAPTERS.find(k => unlocked(k) && !book.done.includes(k.id)), fresh = !book.done.length && !begun(1);
     const list = CHAPTERS.map(k => {
       const state = book.done.includes(k.id) ? 'Done' : begun(k.id) ? 'In progress' : unlocked(k) ? 'Next' : 'Locked';
-      return `<li class="${state === 'Done' ? 'done' : ''}"><b class="tag">${state}</b><strong>Chapter ${k.id}: ${k.name}</strong><span>${unlocked(k) ? k.about : 'Finish the chapter before it first.'}</span></li>`;
+      return `<li class="${state === 'Done' ? 'done' : ''}"><b class="tag">${state}</b><strong>Chapter ${k.id}: ${k.name}</strong>${state === 'Done' ? '' : `<span>${unlocked(k) ? k.about : 'Finish the chapter before it first.'}</span>`}</li>`;
     }).join('');
     stage.show(`<h1>No Kitty!</h1><p>You live here. So does a human. Every puzzle has to be solved to move on, and nobody will help you unless you ask.</p><ul class="crimes">${list}</ul>`, [
       ...(next ? [[begun(next.id) ? `Continue chapter ${next.id}` : fresh ? 'Start chapter 1' : `Start chapter ${next.id}`, () => start(next.id)]] : []),
@@ -68,7 +68,7 @@ NK.storyView = stage => {
   function react(e) {
     audio.play({ gain: 'cute', goal: 'clean', thud: 'flump', overheard: 'purr' }[e.type] || e.type);
     if (e.type === 'gain') ui.gained(e.id);
-    if (e.type === 'overheard' && !book.heard.includes(e.clue)) { book.heard.push(e.clue); book.heard.sort(); float('+ a clue', tale.owner.x, tale.owner.sitting ? 300 : 250); }
+    if (e.type === 'overheard' && !book.heard.includes(e.clue)) { book.heard.push(e.clue); book.heard.sort(); float('+ a clue', tale.owner.x, 170); }
     if (['gain', 'save', 'goal', 'overheard'].includes(e.type)) save();
     if (['crash', 'thud'].includes(e.type) && !motion.matches) shake = .16;
     if (e.type === 'fade') fade = 1.4;

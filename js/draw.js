@@ -206,7 +206,7 @@ function drawCat(c, g, t, calm) {
   if (A === 'caught' && !stuck) { // straight up, all fur
     const k = Math.min(1, at / .45); c.translate(calm ? 0 : Math.sin(t * 60) * 2, -Math.sin(k * Math.PI) * 46); c.scale(1.12, 1.08);
   }
-  const head = (x, y, look = 1, rot = 0) => { c.save(); c.translate(x, y); c.rotate(rot); catHead(c, { mood, blink, look: gaze ?? (shifty ? Math.sin(t * 9) * 1.6 : look), t: calm ? 0 : t, dirt: cat.dirty, blep: idle > 6 && idle < 8 || idle > 9.6 && idle < 14, chew, mouth: cat.mouth, ear: (t % 5.3) < .2 ? .16 : 0 }); c.restore(); };
+  const head = (x, y, look = 1, rot = 0) => { c.save(); c.translate(x, y); c.rotate(rot); catHead(c, { mood, blink, look: gaze ?? (shifty ? Math.sin(t * 9) * 1.6 : look), t: calm ? 0 : t, dirt: cat.dirty, blep: idle > 6 && idle < 8 || idle > 9.6 && idle < 14, chew, mouth: cat.mouth, ear: (t % 5.3) < .2 ? .16 : 0 }); if (g.bell) { path(c, k => k.arc(0, 4, 32, .75, Math.PI - .75), null, 9); path(c, k => k.arc(0, 4, 32, .8, Math.PI - .8), null, 0); c.strokeStyle = '#d92f45'; c.lineWidth = 4; c.stroke(); oval(c, 0, 41, 9, 9, '#ffd35c', 3.5); oval(c, 0, 44, 2, 2.5, INK, 0); } c.restore(); };
   const stripes = (x, y) => { for (let i = 0; i < 3; i++) stripe(c, x + i * 15, y); };
   const paw = (x, y) => oval(c, x, y, 10, 7, C.cream, 4);
 
@@ -473,6 +473,8 @@ function drawOwner(c, g, t, calm) {
   else if (o.task === 'phone') { box(c, 46, top + 26, 24, 42, 5, INK, 4); front([56, top + 92], [52, top + 66]); }
   else if (o.task === 'eat') {
     const lift = Math.max(0, Math.sin(t * 1.7)) * 46; path(c, k => { k.moveTo(56, top + 86 - lift); k.lineTo(44, top + 58 - lift); }, null, 5); front([60, top + 84], [58, top + 90 - lift]);
+  } else if (o.task === 'guard') { // one finger on the trigger
+    c.save(); c.translate(88, top + 34); c.scale(g.flags?.turned ? -1 : 1, 1); NK.sprayBottle(c); c.restore(); front([62, top + 74], [84, top + 46]);
   } else if (o.task === 'tv') { front([54, top + 80], [60, top + 82]); box(c, 60, top + 64, 34, 12, 4, INK, 0); }
   else if (o.task === 'sweep') {
     const w = Math.sin(t * 7) * 22; path(c, k => { k.moveTo(48, top - 6); k.lineTo(64 + w, -26); }, null, 12); poly(c, [[50 + w, -34], [80 + w, -34], [92 + w, 0], [38 + w, 0]], '#ffd35c'); front([60, top + 60], [50, top + 48]);
@@ -487,18 +489,36 @@ function drawSleeper(c, g, t, calm) {
   const stage = g.night.stage, breath = calm ? 0 : Math.sin(t * 1.7) * 5, flat = g.cat.settled === 'bed' ? g.cat.animT - g.cat.flop.lands : -1, oof = flat > 0 && flat < .9, toss = stage && !calm && g.meowWait > .2 ? Math.sin(t * 40) * 3 : 0;
   c.save(); c.translate(toss, oof && !calm ? Math.sin(flat / .9 * Math.PI) * 5 : 0);
   box(c, 936, 508, 118, 38, 18, C.trim);
-  if (stage < 2) {
+  const n = g.night, plug = () => { c.save(); c.translate(...(n.rolled ? [4, -4] : [43, 2])); if (n.plug) { oval(c, 0, 0, 9, 8, '#ff8a3c', 4); oval(c, 2, -2, 3, 2.5, '#ffc39a', 0); } c.restore(); };
+  if (n.rolled && stage < 2) { // the back of a head
+    c.save(); c.translate(996, 492); c.rotate(-1.15 + (stage ? .12 : 0));
+    oval(c, -4, -50, 20, 18, C.hair); oval(c, 0, -6, 43, 44, C.hair); path(c, k => { k.moveTo(-20, -30); k.quadraticCurveTo(-34, 0, -18, 24); }, null, 3);
+    oval(c, 4, -4, 14, 16, C.skin, 4); path(c, k => k.arc(4, -4, 7, 2, 5.4), null, 3); plug(); c.restore();
+  } else if (stage < 2) {
     c.save(); c.translate(996, 492); c.rotate(-1.15 + (stage ? .12 : 0));
     oval(c, -4, -50, 20, 18, C.hair); oval(c, 0, -6, 43, 44, C.hair); oval(c, 6, 4, 34, 35, C.skin);
     for (const x of [-4, 22]) { if (oof) { oval(c, x, 0, 9, 10, '#fff', 3.5); oval(c, x, 0, 2.5, 3, INK, 0); } else path(c, k => k.arc(x, 0, 7, .2, Math.PI - .2), null, 4); path(c, k => { k.moveTo(x - 7, -12); k.lineTo(x + 7, -12 + (stage ? (x < 0 ? 5 : -5) : 0)); }, null, 4); }
-    if (flat > .9) path(c, k => k.arc(10, 18, 8, .3, Math.PI - .3), null, 4); else oval(c, 10, 24, oof ? 9 : 6, oof ? 10 : stage ? 3 : 5 + breath * .5, '#8d2240', 3.5); c.restore();
+    if (flat > .9) path(c, k => k.arc(10, 18, 8, .3, Math.PI - .3), null, 4); else oval(c, 10, 24, oof ? 9 : 6, oof ? 10 : stage ? 3 : 5 + breath * .5, '#8d2240', 3.5); if (n.plug !== undefined) { oval(c, 41, 2, 9, 11, C.skin, 4); plug(); } c.restore();
   } else { oval(c, 962, 494, 24, 20, C.hair); limb(c, [[1070, 500], [1040, 446], [1000, 462]], 23, C.sweater); c.save(); c.translate(1000, 486); c.rotate(-.12); box(c, -56, -34, 112, 44, 20, '#fff'); c.restore(); oval(c, 1002, 458, 13, 13, C.skin); }
   path(c, k => { k.moveTo(1020, 550); k.quadraticCurveTo(1030, 480 - breath, 1110, 480 - breath); k.quadraticCurveTo(1200, 490, 1262, 484); k.quadraticCurveTo(1300, 490, 1300, 550); k.closePath(); }, '#ffd35c');
   for (const x of [1090, 1150, 1210]) path(c, k => { k.moveTo(x, 492 - breath * .5); k.lineTo(x - 5, 547); }, null, 3);
-  const kick = calm ? 0 : Math.sin(t * (stage ? 9 : 1.2)) * 5; oval(c, 1296, 506 + kick, 13, 19, C.trim, 5);
+  const kick = calm ? 0 : Math.sin(t * (stage ? 9 : 1.2)) * 5;
+  if (n.foot === undefined) oval(c, 1296, 506 + kick, 13, 19, C.trim, 5);
+  else if (n.foot) { // out for some air
+    c.save(); c.translate(1288, 508); c.rotate(-.1 + kick * .012); const sole = n.bare ? C.skin : '#e4556d';
+    limb(c, [[-20, 4], [10, 0]], 24, sole); path(c, k => { k.moveTo(2, 12); k.quadraticCurveTo(-2, -44, 18, -48); k.quadraticCurveTo(34, -44, 30, -14); k.quadraticCurveTo(28, 14, 2, 14); k.closePath(); }, sole);
+    if (n.bare) for (const [x, y, r] of [[8, -48, 5], [16, -52, 5], [23, -51, 5.5], [31, -46, 7]]) oval(c, x, y, r, r, C.skin, 3.5);
+    else { for (const y of [-30, -14]) path(c, k => { k.moveTo(6, y); k.lineTo(29, y + 2); }, null, 0); c.fillStyle = C.cream; c.fillRect(7, -32, 20, 6); c.fillRect(6, -18, 22, 6); }
+    c.restore();
+  }
   c.restore();
   if (!stage) for (let i = 0; i < 3; i++) { const k = ((t * .35 + i / 3) % 1); c.globalAlpha = 1 - k; text(c, 'Z', 1030 + k * 60 + i * 4, 440 - k * 90, 20 + k * 20, '#fff', '"Lilita One"'); c.globalAlpha = 1; }
 }
+// Held by its middle, front to the right.
+NK.sprayBottle = c => {
+  path(c, k => { k.moveTo(-13, 34); k.lineTo(13, 34); k.lineTo(13, 2); k.quadraticCurveTo(12, -8, 5, -10); k.lineTo(-5, -10); k.quadraticCurveTo(-12, -8, -13, 2); k.closePath(); }, '#6cc7e0', 4); box(c, -8, 8, 16, 14, 2, '#fff', 0);
+  poly(c, [[-10, -24], [18, -24], [18, -14], [6, -10], [-10, -10]], '#e4556d', 4); poly(c, [[18, -23], [26, -21], [26, -16], [18, -15]], '#fff', 3); path(c, k => { k.moveTo(9, -10); k.quadraticCurveTo(14, -4, 11, 3); }, null, 4);
+};
 const heart = (c, x, y, r) => path(c, k => { k.moveTo(x, y + r); k.bezierCurveTo(x - r * 2, y - r * .4, x - r * .8, y - r * 1.5, x, y - r * .4); k.bezierCurveTo(x + r * .8, y - r * 1.5, x + r * 2, y - r * .4, x, y + r); }, '#ff5b7a', 4);
 
 // ---------- props that change ----------
@@ -611,7 +631,10 @@ NK.drawScene = (c, g, view, t, { calm, particles, playing, shot = false, layers 
   const boxBack = () => { poly(c, [[262, 560], [398, 560], [390, 640], [270, 640]], '#a9733f'); };
   const boxFront = () => { poly(c, [[258, 582], [402, 582], [396, 642], [264, 642]], '#d9a066'); poly(c, [[258, 582], [240, 606], [250, 610], [264, 594]], '#c48a50', 4); poly(c, [[402, 582], [420, 606], [410, 610], [396, 594]], '#c48a50', 4); text(c, 'FRAGILE', 330, 614, 19, '#7d4529', '"Lilita One"'); };
   const night = g.night;
-  if (night) { c.fillStyle = '#1b1450b8'; c.fillRect(0, 0, W, H); poly(c, [[650, 396], [840, 396], [960, 650], [700, 650]], '#bcd0ff30', 0); }
+  if (night) { // hole: the chapters leave the window bright, and add their own moonlight
+    c.fillStyle = '#1b1450b8'; c.beginPath(); c.rect(0, 0, W, H); if (night.hole) c.rect(626, 126, 238, 268); c.fill('evenodd');
+    if (!night.hole) poly(c, [[650, 396], [840, 396], [960, 650], [700, 650]], '#bcd0ff30', 0);
+  }
   layers.props?.();
   boxBack();
   beam('#fff2a840', '#fff2a8b0');

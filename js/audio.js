@@ -36,6 +36,9 @@ const SOUNDS = {
   boing: () => tone(180, 640, .28, { type: 'sine', gain: .2, bend: 420 }),
   bump: () => tone(170, 110, .12, { type: 'square', gain: .07 }),
   wrong: () => { tone(230, 210, .12, { type: 'square', gain: .06 }); tone(175, 150, .2, { type: 'square', gain: .06, delay: .14 }); },
+  pop: () => { tone(300, 900, .09, { type: 'sine', gain: .22 }); noise(.04, 1800, .3); },
+  psst: () => { noise(.3, 5200, .5); noise(.18, 3600, .35, .05); },
+  gleam: () => [1568, 2093, 2637].forEach((f, i) => tone(f, f, .3, { type: 'sine', gain: .06, delay: i * .06 })),
   ring: () => { for (const d of [0, .12, .24]) tone(880, 880, .09, { type: 'sine', gain: .1, delay: d }); },
   vacuum: () => { noise(1.4, 420, .5); tone(150, 190, 1.4, { type: 'sawtooth', gain: .035 }); },
   munch: () => [0, .13, .26].forEach(d => noise(.08, 900, .5, d)),
@@ -43,7 +46,10 @@ const SOUNDS = {
   won: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, .22, { gain: .12, delay: i * .13 })),
   hallway: () => [392, 349, 311, 262].forEach((f, i) => tone(f, f * .97, .3, { gain: .12, delay: i * .24 })),
 };
+// The glasses and the birds, from 1, the lowest, to 5.
+const NOTES = [392, 440, 523, 587, 698];
 NK.audio = {
+  note(n) { if (ctx && !muted) { tone(NOTES[n - 1], NOTES[n - 1], .7, { type: 'sine', gain: .2 }); tone(NOTES[n - 1] * 2.76, NOTES[n - 1] * 2.76, .25, { type: 'sine', gain: .05 }); } },
   // Browsers only allow sound after a tap or key press.
   wake() { try { ctx ||= new (globalThis.AudioContext || globalThis.webkitAudioContext)(); ctx.resume?.().catch?.(() => {}); } catch { ctx = null; } },
   play(name) { if (ctx && !muted && SOUNDS[name]) SOUNDS[name](); },

@@ -8,11 +8,11 @@ Open `index.html` in a browser, or run `npm start` and go to http://localhost:80
 
 ### Chapters
 
-Every puzzle has to be solved to move on, and nothing gives a hint unless you ask.
+Three so far: The Warm Spot, Breakfast at Five and The Chicken. Every puzzle has to be solved to move on, and nothing gives a hint unless you ask. All the answers are in [docs/puzzles.md](docs/puzzles.md).
 
 - Tap or click anything in the room, then pick what to do. The cat walks there by itself.
 - Drag to look around. On a phone the room is wider than the screen.
-- Tap something you are carrying, then tap where to use it, or press **Look closer**.
+- Tap something you are carrying, then tap where to use it (another thing you carry counts), or press **Look closer**.
 - **Sniff around** outlines everything you can touch.
 - **Think** gives a nudge, then a bigger one, only when you press it.
 - To aim a jump, pull back like a slingshot and let go.
@@ -43,10 +43,10 @@ The big moments get a close-up: being caught, being forgiven, a perfect crime, a
 | `js/data.js` | The room and the crimes as plain tables: positions, timings, costs, words |
 | `js/game.js` | The rules: cat, human, meters, day and night |
 | `js/story.js` | The puzzle engine: things to tap, things to carry, goals, hints, walking there, scenes |
-| `js/chapter1.js` | Chapter 1: its puzzles, words and hints |
+| `js/chapter1.js`, `chapter2.js`, `chapter3.js` | One chapter each: its puzzles, words and hints |
 | `js/draw.js` | The room, the cat and the human, drawn on a canvas |
-| `js/draw-story.js` | What the chapters add to the room, plus outlines and speech bubbles |
-| `js/closeups.js` | The puzzles that open up: album, remote, phone, vacuum map, cupboard |
+| `js/draw-story.js`, `draw-chapter2.js`, `draw-chapter3.js` | What the chapters add to the room, plus outlines and speech bubbles |
+| `js/closeups.js`, `closeups2.js`, `closeups3.js` | The puzzles that open up in a window of their own |
 | `js/story-ui.js` | The panel: goals, actions, bag, hints |
 | `js/story-view.js` | Taps, dragging, aiming, camera and the chapter list |
 | `js/audio.js` | Synthesised sounds |
