@@ -10,7 +10,7 @@ const lid = (c, x, y) => { path(c, q => { q.moveTo(x - 58, y); q.quadraticCurveT
 
 NK.WEATHER[3] = () => ({ hour: 18.35, lamp: .6 }); // the sun is going down behind the mountains
 NK.LAYERS[3] = (c, s, t, calm) => {
-  const f = s.flags, T = calm ? 0 : t, X = 1440;
+  const f = s.flags, T = calm ? 0 : t, X = 1440, name = s.name.toUpperCase();
   return {
     props() {
       // what is left of the scratching post
@@ -29,8 +29,8 @@ NK.LAYERS[3] = (c, s, t, calm) => {
       } else lid(c, X, 527);
       if (!f.fed && !calm) for (const k of [-26, 4, 30]) { const o = (T * 14 + k * 3) % 40; c.globalAlpha = .8 - o / 50; path(c, q => { const y = (f.floating ? 480 : 440) - o; q.moveTo(X + 74 + k * .6, y); q.quadraticCurveTo(X + 84 + k * .6, y - 10, X + 74 + k * .6, y - 20); }, null, 3); c.globalAlpha = 1; }
       // the napkin, and what was under it all along
-      if (s.plateShown || s.halfBack) { oval(c, 1690, 526, 40, 7, C.paper, 4); chicken(c, 1682, 525, .55); limb(c, [[1718, 524], [1718, 476]], 3, C.wood); poly(c, [[1718, 474], [1770, 484], [1718, 496]], C.pink, 3.5); text(c, 'KITTY', 1735, 485, 11); }
-      else if (!f.fed) { path(c, q => { q.moveTo(1654, 530); q.quadraticCurveTo(1666, 494, 1690, 492); q.quadraticCurveTo(1716, 494, 1726, 530); q.closePath(); }, C.cream, 4); path(c, q => { q.moveTo(1690, 494); q.lineTo(1682, 526); }, null, 3); text(c, 'KITTY', 1700, 518, 12, '#d92f45'); }
+      if (s.plateShown || s.halfBack) { oval(c, 1690, 526, 40, 7, C.paper, 4); chicken(c, 1682, 525, .55); limb(c, [[1718, 524], [1718, 476]], 3, C.wood); const w = 14 + name.length * 9.5; poly(c, [[1718, 468], [1718 + w, 468], [1710 + w, 482], [1718 + w, 496], [1718, 496]], C.pink, 3.5); text(c, name, 1715 + w / 2, 483, 13); } // a little flag, as long as the name
+      else if (!f.fed) { path(c, q => { q.moveTo(1654, 530); q.quadraticCurveTo(1666, 494, 1690, 492); q.quadraticCurveTo(1716, 494, 1726, 530); q.closePath(); }, C.cream, 4); path(c, q => { q.moveTo(1690, 494); q.lineTo(1685, 508); }, null, 3); text(c, name, 1690, 519, 12, '#b33c42'); }
       // the cupboard, open at last
       if (s.opened) {
         box(c, 1652, 540, 306, 74, 4, '#ffe9a8', 5); for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) { const x = 1664 + i * 32, y = 546 + r * 33; box(c, x, y, 27, 30, 4, C.metal, 3); c.fillStyle = i % 2 ? '#35b8ac' : C.red; c.fillRect(x + 1.5, y + 8, 24, 13); poly(c, [[x + 7, y + 14], [x + 16, y + 10], [x + 16, y + 18]], C.paper, 0); }
