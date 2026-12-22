@@ -186,7 +186,7 @@ NK.storyView = stage => {
     c.drawImage(stage.room, 0, 0, W, H);
     const seen = { x, y, w: cw / s, h: ch / s, px: s / stage.dpr };
     tidy(!!shot, seen);
-    drawScene(c, tale, seen, clock, { calm, particles: shot ? [] : particles, playing: false, shot: !!shot, layers: NK.storyLayers(c, tale, { ...seen, y: y + 66 / seen.px }, clock, { calm, picked: ui.picked, sniff, shot: !!shot }) });
+    drawScene(c, tale, seen, clock, { calm, particles: shot ? [] : particles, playing: false, shot: !!shot, layers: NK.storyLayers(c, tale, { ...seen, y: y + ($('tools').offsetTop + $('tools').offsetHeight + 4) / seen.px }, clock, { calm, picked: ui.picked, sniff, shot: !!shot }) });
     c.restore();
     if (shot && !leap) {
       const { owner, cat } = tale, said = shot.who === 'owner' ? owner.sayT > 0 && owner.say : shot.who === 'cat' && cat.thoughtT > 0 && cat.thought;

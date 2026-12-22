@@ -34,7 +34,7 @@ Progress saves in the browser.
 
 ## Look
 
-The room is painted by code, with no image files. Each piece of scenery is painted once and kept, then the hour's light is laid over the top, so a morning, a sunset and 4 AM all come from the same painting. Pick Snax or Cuddlez on the title screen.
+The room is painted by code. The only image files are the Home Screen icons, which are Snax's face from the same code. Each piece of scenery is painted once and kept, then the hour's light is laid over the top, so a morning, a sunset and 4 AM all come from the same painting. Pick Snax or Cuddlez on the title screen.
 
 ## Faces
 
@@ -61,6 +61,12 @@ The big moments get a close-up: being caught, being forgiven, a perfect crime, a
 | `js/story-view.js` | Taps, dragging, aiming, camera and the chapter list |
 | `js/audio.js` | Synthesised sounds |
 | `js/main.js` | Keyboard, touch, camera and the pop-up screens |
+
+## Putting it online
+
+`.github/workflows/pages.yml` runs the tests and publishes the game to GitHub Pages every time `main` changes. It publishes only what the game needs, so the puzzle answers in `docs/` stay off the site. In the repository's settings, the Pages source has to be **GitHub Actions**.
+
+Added to a phone's Home Screen, the game opens full screen (`manifest.json`, `icons/`). Every path is relative, so it works at any address.
 
 ## Moving to another engine
 
