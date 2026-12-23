@@ -58,9 +58,8 @@ NK.storyUI = ({ story, heard, sound, sniff, leave }) => {
     const s = story(); if (s.busy()) return;
     target = spot.id; acted = true;
     if (holding) { const item = holding; holding = null; doing = phrase(`Use ${itemName(item)} on`, nameOf(spot.id)); s.use(item, spot.id); return; }
-    const v = verb; verb = VERBS[0]; // back to sniffing, so nothing gets shoved by surprise
-    doing = phrase(v.say, nameOf(spot.id));
-    if (!tryVerb(s, spot.id, v, misses)) misses++;
+    doing = phrase(verb.say, nameOf(spot.id)); // the verb stays picked until the player picks another
+    if (!tryVerb(s, spot.id, verb, misses)) misses++;
   }
   function tapItem(id) {
     const s = story(); if (s.busy()) return;
