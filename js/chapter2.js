@@ -44,8 +44,8 @@ const PATHS = [
 ];
 
 const ITEMS = {
-  plug: { name: 'Earplug', look: 'Orange. Squishy. Tastes of ear.' },
-  sock: { name: 'Warm sock', look: 'Smells strongly of human. Holds about one breakfast.' },
+  plug: { name: 'Earplug', look: 'Orange. Squishy. Tastes of ear. Delightful.' },
+  sock: { name: 'Warm sock', look: 'Smells strongly of human. VERY strongly. Holds about one breakfast.' },
   kibble: { name: 'Sock of breakfast', look: 'An entire breakfast, in a sock. It has to go where the human will NOT look this morning.' },
   jar: { name: 'Peanut butter', look: 'Cold. Set like concrete. There’s a spoon stuck in it, right up to the neck. A very shiny spoon.' },
   spoon: { name: 'Shiny spoon', look: 'I can see my face in it. Upside down. Still gorgeous.' },
@@ -185,16 +185,16 @@ class Chapter2 extends Story {
       case 'cabinet open': this.emit('open', { what: 'cabinet' }); break;
       case 'human meow':
         this.emit('meow'); this.animate('caught', 0.6);
-        if (f.earsOpen) { this.reply('mmf... no, Kitty... not time yet...', 0.6); this.think('I’ve screamed at every hour of every night. Nobody gets up for MY voice.'); } else this.think('MROOOOW. ...Nothing. Not a twitch. There’s something orange in that ear.'); break;
+        if (f.earsOpen) { this.reply('mmf... no, Kitty... not time yet...', 0.6); this.think('I’ve screamed at every hour of every night. Nobody gets up for MY voice. Their loss.'); } else this.think('MROOOOW. ...Nothing. All this talent, wasted. There’s something orange in that ear.'); break;
       case 'human plug': this.pullPlug(); break;
       case 'lump lie': this.warmUp(); break;
       case 'foot take': this.stealSock(); break;
       case 'foot bite': this.animate('caught', 0.6); this.reply('mmf... shark...', 0.5); this.think('A dream shark. I’ll take it.'); break;
-      case 'jar take': f.jarTaken = true; this.gain('jar'); this.think('Peanut butter. Cold and hard as a brick. There’s a spoon in there, up to its neck.'); this.emit('save'); break;
+      case 'jar take': f.jarTaken = true; this.gain('jar'); this.think('Peanut butter, cold and hard as a brick. With a spoon in it, up to the neck. Somebody gave up.'); this.emit('save'); break;
       case 'warmbox take': f.spoonTaken = true; this.gain('spoon'); this.emit('munch'); this.think('Schlup. One very shiny spoon. ...And one lick. For quality.'); this.emit('save'); break;
       case 'post scratch': this.animate('scratch', 1.2); this.emit('scratch'); this.think('Scritch. In the dark, it doesn’t count as obeying.'); break;
       default:
-        if (verb === 'back') { delete f.hid; delete f.doubted; this.lose('sock'); this.gain('kibble'); this.think('Breakfast is on the move again.'); this.emit('save'); }
+        if (verb === 'back') { delete f.hid; delete f.doubted; this.lose('sock'); this.gain('kibble'); this.think('Breakfast is on the move again. I should charge for this.'); this.emit('save'); }
     }
   }
 
@@ -204,18 +204,18 @@ class Chapter2 extends Story {
     return {
       door: 'Everyone’s asleep. By now somebody is usually up, and there’s water running, and the light’s on under the door.', chart: '“My Perfect Morning.” It starts before the sun does. Everything they do is on there. Everything they SAY they do.',
       rug: 'Rolled up by the window. They get it out for the quiet part of the morning, then they put it away again. I’ve never seen the appeal.',
-      bowl: f.scooped ? 'Empty. Tragic. Perfect.' : '90% full. They’ll look at that and say “you’ve still got some”.', box: `My box. The human checks it for me every morning.${full}`,
-      portrait: 'Me, in the dark. Still handsome.', plant: `Leaves. Dirt. It gets a drink every single morning. I wait for hours.${full}`,
+      bowl: f.scooped ? 'Empty. Tragic. Perfect.' : '90% full. They’ll look at that and say “you’ve still got some”. Monsters.', box: `My box. The human checks it every morning. In case I’ve moved out, I suppose.${full}`,
+      portrait: 'Me, in the dark. The dark has never looked better.', plant: `Leaves. Dirt. It gets a drink every single morning, and it doesn’t even scream for it. Amateur.${full}`,
       window: f.curtainsOpen ? 'Moon. Wires. Birds, all asleep in a row, like notes in a song.' : 'Curtains. Shut. No light gets in. They reach down just far enough for a cat to swing on.',
-      beam: f.lit ? 'It bounces around the whole room and lands right on that sleepy face.' : 'Moonlight, on the floor, where it’s no use to anybody. It bounces off shiny things.',
-      clock: f.clockSet ? '4:30. For once in its life, it’s right. The buzzer’s still broken, though.' : 'Big red numbers. 1:30. That’s when I sat on it. It hasn’t moved since, and it hasn’t buzzed since either. They’re counting on that buzzer.',
-      human: f.earsOpen ? 'Both ears open. Snoring in B flat.' : this.night.plug ? 'Fast asleep, with an orange earplug in. Somebody was singing at midnight. It was me.' : 'One ear is open. The other one is down in the pillow.',
+      beam: f.lit ? 'It goes round the whole room and lands right on that sleepy face. So sorry.' : 'Moonlight, on the floor, where it’s no use to anybody. It bounces off shiny things.',
+      clock: f.clockSet ? '4:30. For once in its life, it’s right. The buzzer’s still broken, though.' : 'Big red numbers. 1:30. I sat on it, and it hasn’t moved or buzzed since. So dramatic. They’re counting on that buzzer.',
+      human: f.earsOpen ? 'Both ears open. Snoring in B flat. And they complain about MY singing.' : this.night.plug ? 'Fast asleep, with an orange earplug in. I sing at midnight, for free, and THIS is the thanks I get.' : 'One ear is open. The other one is down in the pillow.',
       lump: f.footOut ? 'Warm. Very warm. One foot had to be let out.' : 'Legs, probably. Feet are in there somewhere. They only come out when it gets too hot.',
-      foot: f.sockTaken ? 'Five little toes. All cold.' : 'One foot, out for some air. In a very nice sock.', slippers: `The slippers. On their feet by two minutes past five, every day.${full}`,
+      foot: f.sockTaken ? 'Five little toes. All cold. Who would do such a thing?' : 'One foot, out for some air. In a very nice sock. For now.', slippers: `The slippers. On their feet by two minutes past five, every day.${full}`,
       jar: 'It rolled out of their arms. They sleep with peanut butter. And they call ME strange.',
-      glasses: 'Five glasses. The human keeps bringing new ones and never takes the old ones back. Lots of water goes “bong”. A little goes “ting”.',
-      gym: `It says “NEW YEAR, NEW ME”. The price tag is still on it.${full}`, tv: 'The mouse is asleep in there. Even the mouse will be up for breakfast.',
-      cabinet: 'The cat cupboard. It’s even more locked at night.', warmbox: f.jarWarm && !f.spoonTaken ? 'The peanut butter has gone soft. The spoon is leaning.' : 'It feeds the TV. Always on, always humming, always warm. It’s got tiny numbers on the front that nobody ever has to set: 4:30. I approve of it.',
+      glasses: 'Five glasses. A new one every night, and not one ever goes back. But I’M the animal. Lots of water goes “bong”. A little goes “ting”.',
+      gym: `It says “NEW YEAR, NEW ME”. The price tag is still on it. So that’s going well.${full}`, tv: 'The mouse is asleep in there. Even the mouse will be up for breakfast.',
+      cabinet: 'The cat cupboard. Still locked. I’ve only checked nine times.', warmbox: f.jarWarm && !f.spoonTaken ? 'The peanut butter has gone soft. The spoon is leaning.' : 'It feeds the TV. Always on, always humming, always warm. It’s got tiny numbers on the front that nobody ever has to set: 4:30. I approve of it.',
       post: 'The post. We don’t talk about the post.',
     }[id];
   }
@@ -224,15 +224,15 @@ class Chapter2 extends Story {
     const f = this.flags;
     switch (`${item} ${id}`) {
       case 'sock bowl':
-        if (f.scooped) { this.think('Already empty. I did that.'); return; }
+        if (f.scooped) { this.think('Already empty. I did that. Do keep up.'); return; }
         f.scooped = true; this.lose('sock'); this.gain('kibble'); this.emit('munch'); this.think('The whole breakfast fits in the sock. Now it has to disappear.'); this.emit('save'); return;
-      case 'kibble bowl': f.scooped = false; this.lose('kibble'); this.gain('sock'); this.emit('munch'); this.think('Back in the bowl. For now.'); this.emit('save'); return;
+      case 'kibble bowl': f.scooped = false; this.lose('kibble'); this.gain('sock'); this.emit('munch'); this.think('Back in the bowl. Wonderful progress, everyone.'); this.emit('save'); return;
       case 'kibble gym': case 'kibble slippers': case 'kibble plant': case 'kibble box':
         f.hid = id; this.lose('kibble'); this.gain('sock'); this.emit('munch'); this.emit('goal'); this.think('Hidden. Unless somebody looks in there this morning. Would they?'); this.emit('save'); return;
-      case 'kibble human': this.think('Breakfast in bed? No. That’s backwards.'); return;
-      case 'kibble window': case 'kibble beam': this.think('Feed the birds? They haven’t even sung yet.'); return;
+      case 'kibble human': this.think('Breakfast in bed? For THEM? No. That’s backwards.'); return;
+      case 'kibble window': case 'kibble beam': this.think('Feed the birds? They haven’t even sung yet. This isn’t a charity.'); return;
       case 'sock foot': this.think('Give it back? I’ve only just stolen it.'); return;
-      case 'plug human': this.think('That’s the wrong direction.'); return;
+      case 'plug human': this.think('Put it back IN? Lovely. Let’s undo everything.'); return;
       case 'plug glasses': this.think('Plop. It floats. I got it back out. Nobody saw.'); return;
       case 'jar warmbox': this.meltJar(); return;
       case 'jar beam': case 'jar window': this.think('The jar isn’t shiny. The spoon is. The spoon is stuck.'); return;
@@ -240,7 +240,7 @@ class Chapter2 extends Story {
       case 'jar post': this.think('I hit it. It didn’t notice. That is some serious peanut butter.'); return;
       case 'jar glasses': this.think('Cold water on cold peanut butter. Now it’s wet AND hard.'); return;
       case 'spoon beam': case 'spoon window':
-        if (!f.curtainsOpen) { this.think('Nothing to reflect. It’s pitch dark in here.'); return; }
+        if (!f.curtainsOpen) { this.think('Reflect WHAT? It’s pitch dark in here.'); return; }
         f.spoonPlaced = true; this.lose('spoon'); this.emit('gleam'); this.think('Ting. The light goes a bit further now.'); this.emit('save'); this.emit('open', { what: 'mirrors' }); return;
       case 'spoon glasses': this.think('Ting. Ting. TONG. ...Paws are quieter.'); return;
       case 'spoon human': this.think('I looked. They’re asleep upside down, too.'); return;
@@ -261,7 +261,7 @@ class Chapter2 extends Story {
     const f = this.flags, { cat } = this, first = !f.footOut;
     f.footOut = true;
     Object.assign(cat, { settled: 'bed', settledT: 0, x: 1125, y: 490, dir: -1, vx: 0 });
-    this.flop(0); this.speak('oof.', 1.4); this.think('I am a very good heater.');
+    this.flop(0); this.speak('oof.', 1.4); this.think('Nine pounds of heating. No need to thank me.');
     this.scene([
       [2.8, () => { this.emit('purr'); this.speak(first ? 'mmf... hot... too hot...' : 'mmf... heavy...'); }],
       [2, () => { this.stand(); Object.assign(cat, { on: 'back', y: 430, x: 1150, dir: 1 }); if (!first) return; this.night.foot = true; this.emit('flump'); }],
@@ -337,7 +337,7 @@ class Chapter2 extends Story {
   // the cat's own condition, so that one it checks before it makes a sound.
   serenadeAll() {
     const f = this.flags, face = { x: 1000, y: 465, size: 330 };
-    if (!f.earsOpen) { this.think(f.plugOne ? 'Beautiful. One eyebrow moved. The other ear is still plugged.' : 'Beautiful. And not a twitch. Is there something in those ears?'); return; }
+    if (!f.earsOpen) { this.think(f.plugOne ? 'Beautiful. One eyebrow moved. The other ear is still plugged.' : 'Beautiful. And not a twitch. No taste? Or is there something in those ears?'); return; }
     const birds = [0.4, () => { this.zoom({ who: face, length: 6 }); this.speak('mm... birds...'); }];
     const again = text => [2.6, () => { this.night.stage = 0; this.think(text); }];
     if (!f.lit) { this.scene([birds, [2.4, () => { this.night.stage = 1; this.speak('...pitch dark. Must be dreaming...'); }], again('It’s the light. They peeked, and it was as dark as the inside of a cat.')]); return; }

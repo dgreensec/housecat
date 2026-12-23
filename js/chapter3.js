@@ -157,7 +157,7 @@ class Chapter3 extends Story {
   perform(id, verb) {
     const f = this.flags;
     switch (`${id} ${verb}`) {
-      case 'door meow': this.emit('meow'); this.nope('If it opened, somebody might go and check on something. It didn’t.', f.fed ? '' : 'Not now, Kitty. I’m guarding.'); break;
+      case 'door meow': this.emit('meow'); this.nope('Somebody should go and check on something. Out there. For an hour or so.', f.fed ? '' : 'Not now, Kitty. I’m guarding.'); break;
       case 'bowl eat': this.nope('Kibble. With a chicken in the room. I have never been so insulted.'); break;
       case 'box enter': Object.assign(this.cat, { settled: 'box', settledT: 0, hidden: true, x: 330, vx: 0 }); this.think('The box. A good place to eat something in private.'); break;
       case 'rug lie': this.nope('It’s rolled up. It’s only any good when it’s rolled out, and only when somebody needs it.', 'Later, Kitty. After dinner.'); break;
@@ -181,15 +181,15 @@ class Chapter3 extends Story {
   describe(id) {
     const f = this.flags;
     return {
-      door: 'Closed. Nobody’s coming to help either of us.', bowl: 'Kibble. Brown. Dry. An insult with a bowl around it.', box: 'My office.',
-      portrait: 'That is the face of somebody who deserves a chicken.', plant: 'Not a chicken.',
-      window: 'The sun’s going down. It’s dinner time for everyone but me.', rug: 'The good rug. Rolled up. I don’t know why I’m even looking at it. I have a chicken to think about.',
+      door: 'Closed. Nobody’s coming to help either of us.', bowl: 'Kibble. Brown. Dry. The chef must be very proud.', box: 'My office. I’m in a meeting.',
+      portrait: 'That is the face of somebody who deserves a chicken.', plant: 'Still not a chicken. I’ve checked twice.',
+      window: 'The sun’s going down. It’s dinner time for everyone but me. No, no. I’m fine.', rug: 'The good rug. Rolled up. I don’t know why I’m even looking at it. I have a chicken to think about.',
       stash: f.mouseOut ? 'Fluff. Some more fluff. I’ll leave it for the archaeologists.' : 'Everything I’ve ever batted under there. It’s a bit of a jam. I can see my toy mouse, and something small and orange behind it.',
-      human: f.fed ? '' : f.gifted ? (f.charmed ? 'Soft as butter. The hand has let go of the bottle.' : 'They’re holding my mouse and making a noise like a kettle. The lap is open. But there’s a way to do these things.') : 'On guard. One finger on the trigger. That lap is closed to me until I do something nice.',
+      human: f.fed ? '' : f.gifted ? (f.charmed ? 'Soft as butter. The hand has let go of the bottle.' : 'They’re holding my mouse and making a noise like a kettle. The lap is open. But there’s a way to do these things.') : 'On guard, against one small cat. Finger on the trigger. That lap is closed until I do something nice. Ugh.',
       bottle: 'The bottle. My nemesis. On a sofa, all alone. The front end twists.', shelf: 'There’s a strong bracket under that shelf, right above the chicken. You could hang something off it.',
       chicken: f.floating ? 'The lid is just... hanging there. Like a tiny, delicious moon.' : f.lidTied ? 'String on the handle, up over the bracket, and down to a basket. All it needs is something in the basket.' : `The lid is solid steel. It weighs more than me, and it clangs. ${f.quiet ? 'It would have to go straight up.' : 'And I jingle.'}`,
-      napkin: `A napkin, folded over something small. It says “${this.name.toUpperCase()}”. I don’t like the look of that.`, tv: 'Off. The human says dinner deserves their full attention. I agree.',
-      cabinet: f.fed ? 'Nobody is looking. Nobody is even here.' : 'The cat cupboard. One thing at a time.', post: f.stringTaken ? 'Naked. We’re both embarrassed.' : 'A stick, wrapped in about a mile of string. Such a waste.',
+      napkin: `A napkin, folded over something small. It says “${this.name.toUpperCase()}”. I don’t like the look of that.`, tv: 'Off. The human says dinner deserves their full attention. How inconvenient.',
+      cabinet: f.fed ? 'Nobody is looking. Nobody is even here.' : 'The cat cupboard. One crime at a time.', post: f.stringTaken ? 'Naked. We’re both embarrassed.' : 'A stick, wrapped in about a mile of string. They paid extra for the stick.',
     }[id];
   }
 
@@ -212,7 +212,7 @@ class Chapter3 extends Story {
     }
     if (item === 'bell') { this.nope('Jingle. Yes, thank you. We all heard.', 'I can hear you, Kitty.'); return; }
     this.misses++;
-    this.nope([`${ITEMS[item].name}, meet ${SPOTS.find(s => s.id === id).name.toLowerCase()}. No? No.`, 'Nothing. I’ll walk away as if that was the plan.', 'No. But I like how I’m thinking.'][this.misses % 3]);
+    this.nope([`${ITEMS[item].name}, meet ${SPOTS.find(s => s.id === id).name.toLowerCase()}. No? No.`, 'Nothing. I’ll walk away as if that was the plan.', 'No. But full marks for confidence.'][this.misses % 3]);
   }
 
   blend(a, b) {
@@ -225,7 +225,7 @@ class Chapter3 extends Story {
   // ---------- guarding ----------
   jingle() {
     this.emit('ring'); this.animate('caught', 0.7); this.react('startle', 0.9); this.headDir = Math.sign(this.cat.x - this.owner.x) || 1;
-    this.nope('Jingle. This BELL. I can’t get near it with this bell on.', 'Ah! I heard that. No, no, no.');
+    this.nope('Jingle. Oh, LOVELY. I can’t get near it with this bell on.', 'Ah! I heard that. No, no, no.');
   }
   squirt(line, thought) {
     this.scene([
@@ -238,7 +238,7 @@ class Chapter3 extends Story {
     const f = this.flags;
     if (!f.quiet) { this.jingle(); return; }
     if (!f.turned) { this.squirt('NO, Kitty!', 'Wet. I’m WET. As long as that bottle points at me, there is no chicken.'); return; }
-    if (!f.floating) { this.nope(f.lidTied ? 'The lid isn’t balanced yet. It would clang the house down.' : 'It won’t budge. It’s heavier than I am. It would have to float.'); return; }
+    if (!f.floating) { this.nope(f.lidTied ? 'The lid isn’t balanced yet. It would clang the house down.' : 'It won’t budge. It’s heavier than I am. It would have to float. Easy, then.'); return; }
     this.emit('open', { what: 'sneak' });
   }
 
@@ -371,7 +371,7 @@ class Chapter3 extends Story {
   }
 
   get follow() { return this.ownerWalk && this.owner.x > 0 ? this.owner.x : null; }
-  idleLine() { return this.flags.fed ? 'Now. About that cupboard.' : this.allDone() ? 'Nothing left but the chicken.' : null; }
+  idleLine() { return this.flags.fed ? 'Now. About that cupboard.' : this.allDone() ? 'Just the chicken left. No pressure.' : null; }
   smallTalk() { return this.flags.fed ? [] : ['Not today, Kitty.', 'It’s just resting. Chicken has to rest.', 'I can see you, you know.', 'Mmm. Rosemary.']; }
   tick(dt) { this.soaked = Math.max(0, this.soaked - dt); }
 }

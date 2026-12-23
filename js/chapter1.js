@@ -41,8 +41,8 @@ const PATHS = [
 
 const ITEMS = {
   cushion: { name: 'Bouncy cushion', look: 'Extremely springy. Where am I keeping it? Rude question.' },
-  cracker: { name: 'Cracker', look: 'Dry. Joyless. Someone must like these.' },
-  feather: { name: 'Feather', look: 'Soft and very, very tickly.' },
+  cracker: { name: 'Cracker', look: 'Dry. Joyless. Humans pay money for these.' },
+  feather: { name: 'Feather', look: 'Soft. Very, very tickly. I’m sure that will never come up.' },
   remote: { name: 'TV remote', opens: 'remote' },
   thread: { name: 'End of the blanket', look: 'One loose thread, attached to one entire blanket. I am not strong enough to pull it far.' },
   phone: { name: 'The phone', opens: 'phone' },
@@ -132,7 +132,7 @@ class Chapter1 extends Story {
   get id() { return 1; }
   constructor(saved, random) {
     super({ GOALS, STRIKE: true, SPOTS, PATHS, ITEMS, HINTS, AGAIN: 'Where was I? Ah, yes. Crime.',
-      OPENING: 'The heating is broken. There is one warm spot left in this house, and the human is sitting on it.' }, saved, random);
+      OPENING: 'The heating is broken. There is one warm spot left in this house, and the human is sitting on it. Naturally.' }, saved, random);
   }
 
   begin() {
@@ -189,49 +189,49 @@ class Chapter1 extends Story {
     const f = this.flags;
     switch (`${id} ${verb}`) {
       case 'door meow': this.emit('meow'); this.nope('Open. OPEN. ...I don’t want to go out. I want it to be open.', 'No, Kitty.'); break;
-      case 'bowl meow': this.emit('meow'); this.nope('It was worth a try.', 'It’s 90% full. No.'); break;
-      case 'plant dig': this.cat.dirty = true; this.animate('groom', 1.8); this.nope('Dirt. Good dirt. Not useful dirt.', 'No! Out of the plant!'); break;
+      case 'bowl meow': this.emit('meow'); this.nope('I’ll just waste away, then. Don’t get up.', 'It’s 90% full. No.'); break;
+      case 'plant dig': this.cat.dirty = true; this.animate('groom', 1.8); this.nope('Dirt. What a shock. Good dirt, but not useful dirt.', 'No! Out of the plant!'); break;
       case 'rug lie': this.think('On a rolled-up rug? No. There’s a whole house to lie in, and exactly one warm spot.'); break;
       case 'album open': this.emit('open', { what: 'album' }); break;
       case 'human meow':
         this.emit('meow');
-        this.nope('We’ll see.', this.comforts().length === 3 ? 'No, Kitty. I’ve got my tea, my mouse show and my blanket. I am never getting up.' : `No, no. I’ve still got ${this.comforts().join(' and ')}.`); break;
-      case 'human push': this.nope('Solid. Heavy. Full of soup.', 'Hey! No. No pushing.'); break;
+        this.nope('I asked nicely. Let the record show that.', this.comforts().length === 3 ? 'No, Kitty. I’ve got my tea, my mouse show and my blanket. I am never getting up.' : `No, no. I’ve still got ${this.comforts().join(' and ')}.`); break;
+      case 'human push': this.nope('Solid. Heavy. Full of soup. And they call ME lazy.', 'Hey! No. No pushing.'); break;
       case 'crackers take':
-        f.crackerTaken = true; this.gain('cracker'); this.emit('munch'); this.emit('save'); this.reply('You don’t even LIKE crackers.'); this.think('I have plans for this.'); break;
+        f.crackerTaken = true; this.gain('cracker'); this.emit('munch'); this.emit('save'); this.reply('You don’t even LIKE crackers.'); this.think('Oh, it’s not for me. I have standards. And plans.'); break;
       case 'window open':
-        f.windowOpen = true; this.emit('scratch'); this.emit('save'); this.reply('Brr. Did it just get colder?'); this.think('Click. The outside is now slightly inside.'); break;
-      case 'window take': f.featherTaken = true; this.gain('feather'); this.think('A tip. For excellent service.'); this.emit('save'); break;
-      case 'cushions bounce': this.think('Boing.'); this.startLeap({ vx: -150, vy: -450 }); break;
+        f.windowOpen = true; this.emit('scratch'); this.emit('save'); this.reply('Brr. Did it just get colder?'); this.think('Click. The outside is now slightly inside. You’re welcome.'); break;
+      case 'window take': f.featherTaken = true; this.gain('feather'); this.think('A tip. One whole feather. Don’t go mad, bird.'); this.emit('save'); break;
+      case 'cushions bounce': this.think('Boing. Very dignified.'); this.startLeap({ vx: -150, vy: -450 }); break;
       case 'post scratch':
         this.animate('scratch', 1.5); this.emit('scratch');
         if (f.sharp) { this.think('Still sharp. I could shave a mouse.'); break; }
         f.sharp = true;
-        this.scene([[0.5, () => this.emit('scratch')], [0.5, () => { this.emit('scratch'); this.react('melt', 2.4); this.speak('You used the POST! Good kitty!'); }], [0.8, () => this.think('Tell no one. ...Ooh. Sharp.')]]);
+        this.scene([[0.5, () => this.emit('scratch')], [0.5, () => { this.emit('scratch'); this.react('melt', 2.4); this.speak('You used the POST! Good kitty!'); }], [0.8, () => this.think('“Good kitty”, am I? Tell no one. ...Ooh. Sharp.')]]);
         break;
       case 'box open':
-        if (!f.sharp) { this.nope('Tape. My claws are too blunt for tape. It’s been a long, lazy winter.'); break; }
-        f.boxOpen = true; this.gain('cushion'); this.emit('scratch'); this.think('A cushion? In MY box? ...It’s very bouncy. I’ll keep it.'); this.emit('save'); break;
+        if (!f.sharp) { this.nope('Tape. Beaten by TAPE. My claws are too blunt. It’s been a long, lazy winter.'); break; }
+        f.boxOpen = true; this.gain('cushion'); this.emit('scratch'); this.think('A cushion? In MY box? The nerve. ...It’s very bouncy. I’ll allow it.'); this.emit('save'); break;
       case 'box enter': this.enterBox(); break;
       case 'blanket take':
-        if (!f.sharp) { this.nope('One loose thread. My claws just slide off it.'); break; }
-        f.threadTaken = true; this.gain('thread'); this.emit('scratch'); this.think('Got it. If I pull this, the whole blanket goes. If only I could pull harder.'); this.emit('save'); break;
+        if (!f.sharp) { this.nope('One loose thread, and my claws just slide off it. Terrifying predator, me.'); break; }
+        f.threadTaken = true; this.gain('thread'); this.emit('scratch'); this.think('Got it. If I pull this, the whole blanket goes. Shame I pull like a kitten.'); this.emit('save'); break;
       case 'mug push': this.pushMug(); break;
-      case 'mug drink': this.nope('Leaf water. Hot. Terrible.', f.mumCalled ? 'Mm-hm. Yes, Mum.' : 'No! Paws out of my tea!'); break;
+      case 'mug drink': this.nope('Hot leaf water. They guard THIS with their life?', f.mumCalled ? 'Mm-hm. Yes, Mum.' : 'No! Paws out of my tea!'); break;
       case 'vacuum go':
         if (f.threadTied) { this.emit('open', { what: 'vacuum' }); break; }
-        this.emit('vacuum'); this.think('It woke up. It drove in a circle. It went back to sleep. I hate it.');
+        this.emit('vacuum'); this.think('It woke up, drove in a circle and went back to sleep. And they say I do nothing.');
         this.animate('caught', 0.9); this.reply('No, leave the robot alone.', 1); break;
       case 'tv block': this.goTo({ on: 'tvstand', x: SPOT.tv, dir: -1 }, () => {
         this.cat.settled = 'tv'; this.cat.settledT = 0;
-        this.nope('I am the show now.', this.tvOn ? 'Down in front! No, no, no.' : 'It’s not even on, Kitty.');
+        this.nope('I am the show now. Better plot, too.', this.tvOn ? 'Down in front! No, no, no.' : 'It’s not even on, Kitty.');
       }); break;
       case 'cabinet open': this.emit('open', { what: 'cabinet' }); break;
       case 'shelf leap': this.aim(); break;
       case 'shelf push':
         f.phoneDown = true; this.gain('phone'); this.emit('thud');
-        this.emit('save'); this.reply('Was that my phone? ...I’m too warm to check.'); this.think('Gravity. My oldest friend.'); break;
-      case 'remote take': f.remoteTaken = true; this.gain('remote'); this.think('The clicky rectangle is mine. It has a note on the back.'); this.emit('save'); break;
+        this.emit('save'); this.reply('Was that my phone? ...I’m too warm to check.'); this.think('Oh no. Gravity. Again. What are the odds?'); break;
+      case 'remote take': f.remoteTaken = true; this.gain('remote'); this.think('Mine. They made less fuss when I ran away. ...It has a note on the back.'); this.emit('save'); break;
       case 'warm sit': this.finale(); break;
     }
   }
@@ -239,50 +239,50 @@ class Chapter1 extends Story {
   describe(id) {
     const f = this.flags;
     return {
-      door: 'The door. Human-only technology.', bowl: 'I can see the bottom of the bowl. Technically an emergency. Not today’s emergency.',
-      box: f.boxOpen ? 'A box. If I fits, I am invisible.' : 'It says FRAGILE. Something soft shifts inside. Taped shut.',
-      portrait: 'A fine likeness. They didn’t get my good side. It’s all my good side.', plant: 'It has done nothing to me. Yet.',
-      window: f.birdBeen && !f.featherTaken ? 'Crumbs. And one feather.' : f.crackerOut ? 'The cracker is out there. The bird is watching it. It’s watching me, too.'
-        : f.windowOpen ? 'Open a crack. There’s a bird in that tree, looking hungry.' : 'There’s a bird out there. There’s a latch. The latch and I are the same height.',
+      door: 'The door. I could open it. I prefer to have staff.', bowl: 'I can see a bit of the bottom. Does nobody care? Fine. One emergency at a time.',
+      box: f.boxOpen ? 'A box. If I fits, I am invisible.' : 'It says FRAGILE. So am I, and nobody wraps ME. Taped shut. Something soft shifts inside.',
+      portrait: 'A fine likeness. They didn’t get my good side. It’s all my good side.', plant: 'It stands there all day, being watered. And I’m the spoiled one.',
+      window: f.birdBeen && !f.featherTaken ? 'Crumbs everywhere. No manners at all. And one feather.' : f.crackerOut ? 'The cracker’s out there. The bird’s watching it. And me. As if I’d do anything.'
+        : f.windowOpen ? 'Open a crack. There’s a bird in that tree, looking hungry. Join the club.' : 'There’s a bird out there. And a latch, at exactly my height. Whoever did that, well done.',
       rug: 'A rug, rolled up by the window. They get it out a few times a day, and then they put it away again. It’s of no interest to me whatsoever.',
-      cushions: f.cushionPlaced ? 'The bounciest cushion in the house, right where I left it.' : 'The other end of the sofa. Flat. Firm. No bounce in it at all.',
-      album: '“Things Kitty Has Destroyed.” I’m famous.',
-      human: f.mumCalled && !f.teaGone ? 'Busy. Facing the other way. Interesting.' : `Sitting on the only warm spot in the house. ${f.remoteDown ? 'The remote is gone from that hand.' : 'Gripping the remote. Twitchy nose.'}`,
-      blanket: f.threadTaken ? 'Knitted. One long, long thread.' : 'Hand-knitted by Mum. There’s a loose thread at the bottom.',
-      shelf: this.cat.on === 'shelfB' ? (f.phoneDown ? 'I can see everything I own from up here.' : 'The phone! They put it up here after I ordered forty cans of tuna.') : f.phoneDown ? 'I have conquered it once. It knows.' : 'The phone is up there, out of my reach. That’s what they think. I’d need to bounce off something.',
-      mug: f.mumCalled ? 'Hot tea. Unattended.' : 'Hot tea. The human always has one eye on it.',
-      crackers: f.crackerTaken ? 'More crackers. One was plenty.' : 'Crackers. Dry as a Tuesday. A bird might disagree.',
-      vacuum: f.threadTied ? 'It’s attached to the blanket. It doesn’t know that yet.' : 'The Beast. It pulls itself around all day and never gets tired. Asleep now. I think.',
-      tv: this.tvOn ? 'The mouse show. Again. The mouse is about to find the cheese. It’s always about to.' : 'Locked. By a child. By me.',
-      cabinet: 'The cat cupboard. Locked since the Incident. There’s a picture lock with three dials.', post: f.sharp ? 'I used it once. Never again.' : 'The human bought this for me. Barely touched. I have my pride.',
+      cushions: f.cushionPlaced ? 'The bounciest cushion in the house. I do all the decorating here.' : 'The other end of the sofa. Flat. Firm. No bounce in it at all. Five stars.',
+      album: '“Things Kitty Has Destroyed.” Finally, some recognition.',
+      human: f.mumCalled && !f.teaGone ? 'Busy. Facing the other way. What a terrible shame.' : `Sitting on the only warm spot in the house. No, no, don’t get up. ${f.remoteDown ? 'The remote is gone from that hand.' : 'Gripping the remote. Twitchy nose.'}`,
+      blanket: f.threadTaken ? 'Knitted. One long, long thread. Brave, in a house with a cat.' : 'Hand-knitted by Mum. There’s a loose thread at the bottom. That’s practically an invitation.',
+      shelf: this.cat.on === 'shelfB' ? (f.phoneDown ? 'I can see everything I own from up here.' : 'The phone! They put it up here after I ordered forty cans of tuna. So touchy.') : f.phoneDown ? 'I have conquered it once. It knows.' : 'The phone’s up there, “out of reach”. Sweet of them to think so. I’d just need to bounce off something.',
+      mug: f.mumCalled ? 'Hot tea. Unattended. Oh dear.' : 'Hot tea. The human always has one eye on it. You’d think they didn’t trust me.',
+      crackers: f.crackerTaken ? 'More crackers. One was already too many.' : 'Crackers. Dry as a Tuesday. You’d have to be a bird to want one.',
+      vacuum: f.threadTied ? 'It’s tied to the blanket. It hasn’t noticed. Not a deep thinker.' : 'The Beast. It pulls itself around all day and never gets tired. Show-off.',
+      tv: this.tvOn ? 'The mouse show. Again. He’s about to find the cheese. He’s been about to for six years.' : 'Locked. By a child. By me.',
+      cabinet: 'The cat cupboard. Locked since the Incident. ONE little Incident. It’s a picture lock, with three dials.', post: f.sharp ? 'I used it once. They’ve been unbearable about it.' : 'They bought me this. With a perfectly good sofa RIGHT THERE. I’ve never touched it.',
     }[id];
   }
 
   combine(item, id) {
     const f = this.flags;
     switch (`${item} ${id}`) {
-      case 'cushion cushions': f.cushionPlaced = true; this.lose(item); this.emit('thud'); this.emit('save'); this.reply('Oh, is that my new cushion? Thank you?'); this.think('Now that is a landing pad.'); return;
+      case 'cushion cushions': f.cushionPlaced = true; this.lose(item); this.emit('thud'); this.emit('save'); this.reply('Oh, is that my new cushion? Thank you?'); this.think('It’s not a present. It’s a landing pad.'); return;
       case 'cracker window':
-        if (!f.windowOpen) { this.nope('It’s closed. The cracker goes “tock” against the glass.'); return; }
-        f.crackerOut = true; this.lose(item); this.think('One cracker, served outdoors. Now we wait. ...It can see me.'); this.emit('save'); return;
+        if (!f.windowOpen) { this.nope('Tock. Ah. Glass. The window’s closed. Nobody saw that.'); return; }
+        f.crackerOut = true; this.lose(item); this.think('One cracker, served outdoors. Take your time, bird. ...It can see me.'); this.emit('save'); return;
       case 'feather human': this.tickle(); return;
       case 'thread vacuum': f.threadTied = true; this.lose(item); this.think('Tied with a very good knot. Some would say a tangle. Now, where should it drive?'); this.emit('save'); this.emit('open', { what: 'vacuum' }); return;
       case 'remote tv': this.emit('open', { what: 'remote' }); return;
-      case 'phone human': this.nope('Not yet. First I need it to ring somebody.'); return;
+      case 'phone human': this.nope('Give it BACK? After all that? No. It needs to ring somebody first.'); return;
       case 'remote human': this.nope('Give it back? I would rather eat it.'); return;
-      case 'cracker human': this.nope('They have plenty.', 'No thank you, Kitty.'); return;
+      case 'cracker human': this.nope('Here. Have a dry square. ...No? But they BOUGHT them.', 'No thank you, Kitty.'); return;
       case 'cracker bowl': this.nope('Cat food is for cats. Crackers are for nobody.'); return;
       case 'cushion box': this.nope('It came from there. I’m not running a returns desk.'); return;
-      case 'cushion human': this.nope('They’re already far too comfortable.'); return;
-      case 'cushion window': case 'cushion post': case 'cushion shelf': this.nope('It would only slide off. It wants to sit somewhere flat.'); return;
+      case 'cushion human': this.nope('Oh, let’s make them MORE comfortable. Wonderful plan. No.'); return;
+      case 'cushion window': case 'cushion post': case 'cushion shelf': this.nope('And watch it slide straight off? Fun, but no. It needs somewhere flat.'); return;
       case 'feather cushions': case 'feather blanket': this.nope('Tickling the furniture. A new low.'); return;
       case 'feather window': this.nope('No refunds.'); return;
       case 'thread human': this.nope('Tied to the human, the blanket goes nowhere. Like the human.'); return;
       case 'thread door': case 'thread post': case 'thread tv': case 'thread cabinet': this.nope('That holds still. I need something that LEAVES.'); return;
-      case 'phone tv': case 'remote vacuum': this.nope('Wrong rectangle.'); return;
+      case 'phone tv': case 'remote vacuum': this.nope('Wrong rectangle. They own so many rectangles.'); return;
     }
     this.misses++;
-    this.nope([`${ITEMS[item].name}, meet ${(this.spots().find(s => s.id === id) || SPOTTED[id]).name.toLowerCase()}. No? No.`, 'That did nothing. I’ll pretend it was on purpose.', 'Even I don’t see where I was going with that.'][this.misses % 3]);
+    this.nope([`${ITEMS[item].name}, meet ${(this.spots().find(s => s.id === id) || SPOTTED[id]).name.toLowerCase()}. No? No.`, 'That did nothing. I’ll pretend it was on purpose.', 'Brilliant. Truly. What was I expecting?'][this.misses % 3]);
   }
 
   // ---------- the show ----------
@@ -298,7 +298,7 @@ class Chapter1 extends Story {
       [0.7, () => { this.birdIn = true; this.emit('cute'); }],
       [1.3, () => { this.pecking = true; this.emit('munch'); }], [0.8, () => this.emit('munch')], [0.8, () => this.emit('munch')],
       [0.9, () => { this.pecking = false; this.birdIn = false; this.emit('jump'); }],
-      [1, () => this.think('It ate the lot. And left something behind.')],
+      [1, () => this.think('It ate the lot. Not so much as a thank-you. But it left something behind.')],
     ]);
   }
 
@@ -310,7 +310,7 @@ class Chapter1 extends Story {
       [0.8, () => { this.speak('ah... ahh...', 1.1); this.react('sneeze', 1.9); this.zoom({ who: 'owner', length: 2.2 }); }],
       [1.1, () => { this.speak('CHOO!', 1.2); this.emit('sneeze'); this.owner.task = this.ownerTask(); }],
       [1.2, () => { this.emit('thud'); this.speak('Ugh. Where did the remote go? ...Whatever. It’s on my channel.'); }],
-      [0.6, () => this.think('It’s on the floor. By their feet.')],
+      [0.6, () => this.think('It’s on the floor. By their feet. Eagle-eyed, this one.')],
     ]);
   }
 
@@ -318,7 +318,7 @@ class Chapter1 extends Story {
   enterPin(code) {
     if (code !== pin) {
       this.speak('No, Kitty, stop chewing that.');
-      this.think(code === naivePin ? 'So close. But two of those photos weren’t my work. I only sign my own.' : 'Beep. Wrong. It wants what it says on the note.');
+      this.think(code === naivePin ? 'So close. But two of those photos weren’t my work. I only sign my own.' : 'Beep. Wrong. There’s a note. With instructions. Just a thought.');
       return code === naivePin ? 'close' : 'wrong';
     }
     if (this.flags.tvLocked) return 'open';
@@ -423,32 +423,32 @@ class Chapter1 extends Story {
     this.emit('land'); this.emit('aimed');
     if (hit === 'shelfB') {
       this.lastLeap = null; this.animate('smug', 2.4); this.emit('clean');
-      this.think(this.flags.phoneDown ? 'Still got it.' : 'Physics. And there’s the phone.');
+      this.think(this.flags.phoneDown ? 'Still got it.' : 'Flawless. Ignore any earlier attempts. And there’s the phone.');
       this.zoom({ who: 'cat', length: 1.4 }); return;
     }
     if (leap.trail.length < 40 && Math.abs(leap.vx) < 200) return; // only testing the cushion
     this.animate('splat', 0.9); this.emit('thud');
     const nearHuman = hit === 'seat' && cat.x > 1140 && !this.allDone();
     if (nearHuman) { cat.x = 1125; this.react('startle', 1); this.speak('OOF. No!'); }
-    this.think(leap.bounces ? (cat.x < 1250 ? 'So high. So close. A little further across.' : 'Over it. Right over it. A little less.')
-      : hit === 'shelfA' ? 'A shelf. The wrong shelf.'
-      : this.flags.cushionPlaced ? 'I meant to do that. I also meant to land on the cushion.' : 'Not even close. My legs aren’t springs. If only something were.');
+    this.think(leap.bounces ? (cat.x < 1250 ? 'So high. So graceful. So wrong. A little further across.' : 'Right over it. Now I’m just showing off. A little less.')
+      : hit === 'shelfA' ? 'A shelf. Not THE shelf. But well done, me.'
+      : this.flags.cushionPlaced ? 'There’s a cushion RIGHT THERE. I put it there myself. And yet.' : 'Not even close. My legs aren’t springs. If only something were.');
   }
 
   // Returns true if the shape is right. Either end will do as a start.
   drawPattern(dots) {
     const right = dots === PATTERN || dots === [...PATTERN].reverse().join('');
     if (right) this.flags.phoneOpen = true;
-    else this.think('Buzz. Wrong shape. What do they say to me all day?');
+    else this.think('Buzz. Wrong shape. What do they say to me all day? It isn’t “please”.');
     this.emit(right ? 'save' : 'wrong');
     return right;
   }
 
   call(who) {
     const f = this.flags;
-    if (who === 'work') { this.speak('Is that my office voicemail? No, no, hang up!'); this.think('Closed until Monday. So it said.'); return false; }
+    if (who === 'work') { this.speak('Is that my office voicemail? No, no, hang up!'); this.think('Closed until Monday. Which is what it said. Right there.'); return false; }
     if (who === 'vet') { this.emit('meow'); this.think('NO. Hang up. HANG UP.'); return false; }
-    if (who === 'pizza') { this.speak('Hello? No, no pizza. Sorry. Bye.'); this.think('Forty seconds. I need longer than that.'); return false; }
+    if (who === 'pizza') { this.speak('Hello? No, no pizza. Sorry. Bye.'); this.think('Forty seconds. Who hangs up on PIZZA? I need longer than that.'); return false; }
     f.mumCalled = true; this.lose('phone');
     const { owner } = this;
     this.scene([
@@ -456,7 +456,7 @@ class Chapter1 extends Story {
       [1.6, () => { owner.task = 'phone'; this.speak('Hi, Mum! No, no, I wasn’t busy.'); this.zoom({ who: 'owner', length: 2.6 }); }],
       [2.8, () => { this.headDir = -1; this.speak('Yes, Mum, the cat cupboard’s locked. Three pictures.', 3.4); }],
       [3.6, () => { this.speak('No, I’m not saying them out loud. The first one’s the thing Kitty screams at through the window.', 5); }],
-      [5.1, () => { this.emit('overheard', { clue: 0 }); this.think('Interesting. And they’ve turned away from the tea. This will take two hours.'); }],
+      [5.1, () => { this.emit('overheard', { clue: 0 }); this.think('Interesting. And they’ve turned away from the tea. For two whole hours. What a pity.'); }],
     ]);
     return true;
   }
@@ -464,7 +464,7 @@ class Chapter1 extends Story {
   pushMug() {
     const f = this.flags;
     if (!f.mumCalled) {
-      this.react('startle', 0.8); this.nope('One eye on the tea at all times. They’ve learned.', 'No. No, no, no. I saw that.'); return;
+      this.react('startle', 0.8); this.nope('One eye on the tea, always. You spill a few mugs and they never let it go.', 'No. No, no, no. I saw that.'); return;
     }
     f.teaGone = true; this.mugFall = 0; this.think('Oops.');
     this.scene([
@@ -514,7 +514,7 @@ class Chapter1 extends Story {
   // What the camera should watch instead of the cat.
   get follow() { return this.unravelling !== null ? this.vacX : this.ownerWalk ? this.owner.x : this.tucked ? 1110 : null; }
 
-  idleLine() { return this.allDone() ? 'The spot is free.' : null; }
+  idleLine() { return this.allDone() ? 'The spot is free. Any day now.' : null; }
 
   smallTalk() {
     const f = this.flags;
