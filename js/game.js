@@ -193,7 +193,7 @@ class Game {
       this.changeAffection(6); this.changePatience(4);
       this.animate('slowblink', 1.6); this.react('blink', 2.4);
       this.speak('...love you too.', 2.4); this.emit('blink');
-    } else this.think('Wasted. Nobody was looking.', 1.8);
+    } else this.think('Nobody was looking. My best angle, wasted.', 1.8);
   }
 
   forgive() {
@@ -203,7 +203,7 @@ class Game {
     this.cat.anim = null;
     this.react('melt', 2.4);
     this.speak(this.cat.mouth ? '...fine. Keep the chicken.' : '...I can’t stay mad at that face.');
-    this.think('Works every time.', 2.2);
+    this.think('Works every time. Almost too easy.', 2.2);
     this.swallow();
     this.emit('forgiven');
     this.attention = { state: 'away', t: 4 };
@@ -315,7 +315,7 @@ class Game {
     this.changePatience(-4);
     this.attention = { state: 'away', t: 5 };
     this.speak('...must have been the wind.', 2.6);
-    this.think('The perfect crime.', 2.4);
+    this.think('Yes. The wind. Awful, that wind.', 2.4);
     this.animate('smug', 2.4);
     if (!this.filmed.clean && this.cat.on && !this.cat.hidden) {
       this.filmed.clean = true;
@@ -471,7 +471,7 @@ class Game {
     this.attention = { state: 'away', t: 99 };
     Object.assign(this.cat, { x: 760, y: FLOOR, vx: 0, vy: 0, dir: 1, on: 'floor', carried: false, mouth: null, anim: null, dirty: false });
     Object.assign(this.owner, { dozing: false, x: SPOT.sofa, dir: -1, sitting: true, walking: false, task: 'asleep', plan: [], sayT: 0, react: null });
-    this.think('The human is asleep. This is unacceptable.', 4);
+    this.think('Asleep? At four in the morning? How selfish.', 4);
     this.emit('night');
   }
 
@@ -538,7 +538,7 @@ class Game {
   }
 
   leaveHallway() {
-    const thought = 'I have learned nothing.';
+    const thought = 'I’ve thought about what I did. It was great.';
     this.phase = 'play';
     this.patience = 50;
     this.changeAffection(-6);
@@ -641,11 +641,11 @@ class Game {
       case 'bird': this.bird = { here: false, t: 14 }; this.think('And STAY out.'); this.changeAffection(2); break;
       case 'glass': this.crash('glass', 1552, 520); break;
       case 'vase': this.crash('vase', 1490, 190); break;
-      case 'plate': props.chicken = false; this.changePatience(-3); this.think('Chicken acquired.');
+      case 'plate': props.chicken = false; this.changePatience(-3); this.think('Oh, was this yours?');
         this.animate('gulp', 1.2); this.emit('munch');
         if (this.owner.task === 'eat') { this.react('baffled', 2.6); this.speak('...didn’t I have chicken?', 2.6); }
         break;
-      case 'scratch': this.cooldown.scratch = 20; this.changePatience(-3); this.think('Much better.'); break;
+      case 'scratch': this.cooldown.scratch = 20; this.changePatience(-3); this.think('Much better. It looked far too new.'); break;
       case 'plant': props.plant = false; cat.dirty = true; this.messes.push({ id: 'plant', x: SPOT.plant + 70 }); this.changePatience(-3); this.think('Fascinating. Dirt.'); break;
     }
     this.finish(act);
@@ -657,7 +657,7 @@ class Game {
     let counts = true;
     if (act.id === 'sun') {
       const sun = this.sunbeam();
-      if (!sun || cat.x < sun.x1 || cat.x > sun.x2) { this.stand(); this.think('The warm moved.'); return; }
+      if (!sun || cat.x < sun.x1 || cat.x > sun.x2) { this.stand(); this.think('The warm moved. Nobody asked me.'); return; }
       this.changePatience(1.6 * dt);
       if (cat.settledT > 3.5 && this.canSee() && !this.scold && !this.inquiry && !owner.react && this.photoWait <= 0) this.takePhoto();
     } else if (act.id === 'box') this.changePatience(0.6 * dt);
