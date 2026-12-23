@@ -1,7 +1,7 @@
 // Plays the point-and-click chapters on the shared canvas: taps, camera, saving and the title screen.
 {
 const NK = globalThis.NK ||= {};
-const { W, H, PLATFORMS, CHAPTERS, drawScene, drawShot, focus, audio } = NK;
+const { W, H, PLATFORMS, CHAPTERS, CATS, drawScene, drawShot, focus, audio } = NK;
 const { plural } = NK.kit;
 const KEY = 'no-kitty-story-1';
 const $ = id => document.getElementById(id);
@@ -20,6 +20,7 @@ NK.storyView = stage => {
   // cat: which cat was chosen.
   const blank = { done: [], heard: [], tales: {}, cat: null };
   let book = (() => { try { return { ...blank, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return blank; } })();
+  if (NK.COATS[book.cat]) NK.dress(book.cat); else book.cat = NK.look.cat;
   function save() {
     if (tale) book.tales[current] = tale.save();
     try { localStorage.setItem(KEY, JSON.stringify(book)); } catch { /* private window: play on without saving */ }
@@ -46,12 +47,19 @@ NK.storyView = stage => {
       const state = book.done.includes(k.id) ? 'Done' : begun(k.id) ? 'In progress' : unlocked(k) ? 'Next' : 'Locked';
       return `<li class="${state === 'Done' ? 'done' : ''}"><b class="tag">${state}</b><strong>Chapter ${k.id}: ${k.name}</strong>${state === 'Done' ? '' : `<span>${unlocked(k) ? k.about : 'Finish the chapter before it first.'}</span>`}</li>`;
     }).join('');
-    stage.show(`<h1>No Kitty!</h1><p>You live here. So do two humans. Every puzzle has to be solved to move on, and nobody will help you unless you ask.</p><ul class="crimes">${list}</ul>`, [
+    stage.show(`<h1>No Kitty!</h1><p>You live here. So do two humans. Every puzzle has to be solved to move on, and nobody will help you unless you ask.</p>${picker()}<ul class="crimes">${list}</ul>`, [
       ...(next ? [[begun(next.id) ? `Continue chapter ${next.id}` : fresh ? 'Start chapter 1' : `Start chapter ${next.id}`, () => start(next.id)]] : []),
       ...(next && !fresh ? [['Replay or restart a chapter', chapters]] : next ? [] : [['Play a chapter again', chapters]]),
       ['Free play: just be a cat', () => { document.body.classList.remove('title'); stage.freePlay(); }],
     ]);
   }
+  // Who to be. The chapters and free play both follow it.
+  const picker = () => `<div class="cats" role="group" aria-label="Play as">${CATS.map(({ id, name }) => `<button type="button" data-cat="${id}" aria-pressed="${NK.look.cat === id}"><img src="${NK.catPicture(id)}" alt=""><span><b>${name}</b><span class="about">${NK.COATS[id].about}</span><em>${NK.look.cat === id ? 'Your cat' : 'Choose'}</em></span></button>`).join('')}</div>`;
+  $('content').addEventListener('click', e => {
+    const id = e.target.closest?.('[data-cat]')?.dataset.cat; if (!id) return;
+    NK.dress(id); book.cat = id; save(); NK.repaint(); stage.resize(); title(); audio.play('cute');
+    $('content').querySelector(`[data-cat="${id}"]`).focus({ preventScroll: true });
+  });
   function chapters() {
     stage.show('<h2>Which chapter?</h2><p>It starts again from the beginning. Chapters you have finished stay finished.</p>',
       [...CHAPTERS.filter(unlocked).map(k => [`${k.id}. ${k.name}`, () => start(k.id, true)]), ['Back', title]]);

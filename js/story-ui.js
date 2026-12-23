@@ -7,12 +7,12 @@ const $ = id => document.getElementById(id);
 
 // What the bag shows. Chapters add their own.
 const ICONS = Object.assign(NK.ICONS ||= {}, {
-  cushion: `<rect x="6" y="18" width="52" height="30" rx="12" fill="#ff9aa8" ${ink}/><circle cx="21" cy="33" r="3" fill="#e4556d"/><circle cx="32" cy="33" r="3" fill="#e4556d"/><circle cx="43" cy="33" r="3" fill="#e4556d"/>`,
-  cracker: `<rect x="12" y="12" width="40" height="40" rx="6" fill="#f0c983" ${ink}/><g fill="#a4603c"><circle cx="24" cy="24" r="2.6"/><circle cx="40" cy="24" r="2.6"/><circle cx="24" cy="40" r="2.6"/><circle cx="40" cy="40" r="2.6"/><circle cx="32" cy="32" r="2.6"/></g>`,
-  feather: `<path d="M12 52Q12 18 50 10 50 44 20 46" fill="#e4556d" ${ink}/><path d="M8 58 40 22" fill="none" ${ink}/>`,
-  remote: `<rect x="20" y="5" width="24" height="54" rx="7" fill="#57456f" ${ink}/><circle cx="32" cy="15" r="4" fill="#ff5b5b"/><g fill="#fff"><circle cx="27" cy="27" r="2.6"/><circle cx="37" cy="27" r="2.6"/><circle cx="27" cy="36" r="2.6"/><circle cx="37" cy="36" r="2.6"/><circle cx="27" cy="45" r="2.6"/><circle cx="37" cy="45" r="2.6"/></g>`,
-  thread: `<circle cx="30" cy="30" r="20" fill="#ffb3a1" ${ink}/><path d="M14 24Q30 14 46 26M12 34Q30 24 48 36M20 44Q32 36 44 42M44 44Q60 48 56 58" fill="none" ${ink}/>`,
-  phone: `<rect x="17" y="5" width="30" height="54" rx="6" fill="#57456f" ${ink}/><rect x="21" y="12" width="22" height="36" rx="2" fill="#8fe0ea"/>`,
+  cushion: `<rect x="6" y="18" width="52" height="30" rx="12" fill="#e6a39c" ${ink}/><circle cx="21" cy="33" r="3" fill="#cf5a52"/><circle cx="32" cy="33" r="3" fill="#cf5a52"/><circle cx="43" cy="33" r="3" fill="#cf5a52"/>`,
+  cracker: `<rect x="12" y="12" width="40" height="40" rx="6" fill="#e0b676" ${ink}/><g fill="#9a6238"><circle cx="24" cy="24" r="2.6"/><circle cx="40" cy="24" r="2.6"/><circle cx="24" cy="40" r="2.6"/><circle cx="40" cy="40" r="2.6"/><circle cx="32" cy="32" r="2.6"/></g>`,
+  feather: `<path d="M12 52Q12 18 50 10 50 44 20 46" fill="#cf5a52" ${ink}/><path d="M8 58 40 22" fill="none" ${ink}/>`,
+  remote: `<rect x="20" y="5" width="24" height="54" rx="7" fill="#4f4465" ${ink}/><circle cx="32" cy="15" r="4" fill="#e0604f"/><g fill="#fff"><circle cx="27" cy="27" r="2.6"/><circle cx="37" cy="27" r="2.6"/><circle cx="27" cy="36" r="2.6"/><circle cx="37" cy="36" r="2.6"/><circle cx="27" cy="45" r="2.6"/><circle cx="37" cy="45" r="2.6"/></g>`,
+  thread: `<circle cx="30" cy="30" r="20" fill="#e5a892" ${ink}/><path d="M14 24Q30 14 46 26M12 34Q30 24 48 36M20 44Q32 36 44 42M44 44Q60 48 56 58" fill="none" ${ink}/>`,
+  phone: `<rect x="17" y="5" width="30" height="54" rx="6" fill="#4f4465" ${ink}/><rect x="21" y="12" width="22" height="36" rx="2" fill="#8fc9d2"/>`,
 });
 
 // story: a function that returns the chapter being played. heard: which cupboard clues are known.
@@ -20,6 +20,8 @@ NK.storyUI = ({ story, heard, sound, menu, sniff }) => {
   let picked = null, holding = null, drawn = '', onClose = null, fresh = null;
   const box = $('closeup'), body = $('closeup-body');
   function open(title, node) {
+    const s = story(), words = document.createTreeWalker(node, NodeFilter.SHOW_TEXT); title = s.named(title);
+    while (words.nextNode()) words.currentNode.data = s.named(words.currentNode.data); // the notes know the cat's name too
     body.replaceChildren(make('header', {}, make('h2', { textContent: title }), button('Close', close)), node);
     if (!box.open) box.showModal();
     box.scrollTop = 0;
