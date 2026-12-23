@@ -157,7 +157,7 @@ const outlined = L => {
   return { ...L, cv };
 };
 const part = (who, name) => kept[who + name] ||= (() => { const [box, fn] = PARTS[who][name]; return outlined(layer(...box, g => { start(g, 21); fn(COUPLE[who]); }, name === 'head' || name === 'nape' ? 3 : 2)); })();
-const lay = (g, who, name) => { const L = part(who, name); g.drawImage(L.cv, L.x, L.y, L.w, L.h); };
+const lay = (g, who, name) => { if (NK.paintedPart?.(g, who, name)) return; const L = part(who, name); g.drawImage(L.cv, L.x, L.y, L.w, L.h); };
 
 // ---------- faces ----------
 // The face looks a little to the right, so everything sits off centre.
@@ -202,6 +202,8 @@ function face(g, who, { eyes = 'calm', raise = 0, slant = 0, mouth = 'smile', k 
   else if (mouth === 'grin') { const e = P('M-1 25 Q12 30 25 25 Q22 41 12 41 Q2 41 -1 25 Z'); if (him) line(e, lips, 5); fill(e, '#5e1f2e'); clip(e, () => { fill('M-3 22 L27 22 L27 30 Q12 34 -3 30 Z', '#fffaf0'); fill(egg(12, 43, 8, 6), '#d9727a'); }); line(e, him ? '#8e4a44' : lips, 2.2); }
 }
 
+const head = (g, who, f) => { if (NK.paintedHead?.(g, who, f)) return; lay(g, who, f === 'away' ? 'nape' : 'head'); if (f && f !== 'away') face(g, who, f); };
+
 // ---------- putting them together ----------
 const HEAD = [2, -146, .98];
 const SHOULDER = { her: [[-38, -77], [38, -77]], him: [[-49, -78], [47, -78]] };
@@ -218,16 +220,17 @@ function edges(from, elbow, to, [w0, w1, w2]) {
 }
 const trace = (g, pts, on) => pts.forEach((p, i) => (i || on ? g.lineTo(...p) : g.moveTo(...p)));
 // A sleeve or a bare arm, painted live: a dark edge that fades into the shoulder, a lit side, a shaded side and creases in the bend.
-function sleeve(g, who, from, elbow, to, widths, col, { lit, dark, creases }) {
+function sleeve(g, who, from, elbow, to, widths, col, { lit, dark, creases, paint }) {
   const [one, two] = edges(from, elbow, to, widths), n = one.length, wide = who === 'her' ? 42 : 56, low = one[n >> 1][1] + one[n - 2][1] > two[n >> 1][1] + two[n - 2][1] ? one : two, high = low === one ? two : one;
   const inside = ([x, y], i) => i < n * .4 && Math.abs(x) < wide && y > -98;
   const shape = () => { g.beginPath(); trace(g, one); trace(g, [...two].reverse(), true); g.closePath(); };
-  g.save(); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 7;
+  g.save(); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = NK.hasCouple?.(who) ? '#40252f' : INK; g.lineWidth = 7;
   for (const side of [one, two]) { g.beginPath(); trace(g, side.filter((p, i) => !inside(p, i))); g.stroke(); }
   if (!inside(from, 0)) { g.beginPath(); g.arc(...from, widths[0] / 2, 0, 7); g.stroke(); }
   g.fillStyle = col; shape(); g.fill(); g.beginPath(); g.arc(...from, widths[0] / 2, 0, 7); g.fill();
-  shape(); g.clip();
-  for (const [side, tone, w, a] of [[low, dark, 13, .3], [low, dark, 6, .4], [high, lit, 4.5, .5]]) { g.strokeStyle = tone; g.lineWidth = w; g.globalAlpha = a; g.beginPath(); trace(g, side.slice(3)); g.stroke(); }
+  if (NK.hasCouple?.(who)) { g.save(); g.beginPath(); g.arc(...from, widths[0] / 2, 0, 7); g.clip(); NK.paintedCloth(g, who, paint, from, elbow, to); g.restore(); }
+  shape(); g.clip(); const painted = NK.paintedCloth?.(g, who, paint, from, elbow, to);
+  for (const [side, tone, w, a] of painted ? [[low, dark, 9, .28]] : [[low, dark, 13, .3], [low, dark, 6, .4], [high, lit, 4.5, .5]]) { g.strokeStyle = tone; g.lineWidth = w; g.globalAlpha = a; g.beginPath(); trace(g, side.slice(3)); g.stroke(); }
   if (creases) { // the cloth bunches up on the inside of the elbow
     const e = lerp(lerp(from, elbow, .8), lerp(elbow, to, .2), .5), into = lerp(from, to, .5), d = Math.hypot(into[0] - e[0], into[1] - e[1]) || 1, a = Math.atan2(into[1] - e[1], into[0] - e[0]);
     g.strokeStyle = dark; if (d > 7) for (const [t, r, w] of [[-.75, 15, 2.2], [.1, 7, 2.6], [.95, 13, 2]]) { const x = Math.cos(a + t), y = Math.sin(a + t); g.lineWidth = w; g.globalAlpha = .75; g.beginPath(); g.moveTo(e[0] + x * 16, e[1] + y * 16); g.quadraticCurveTo(e[0] + x * 8 - y * 4, e[1] + y * 8 + x * 4, e[0] + x * (15 - r), e[1] + y * (15 - r)); g.stroke(); }
@@ -237,17 +240,17 @@ function sleeve(g, who, from, elbow, to, widths, col, { lit, dark, creases }) {
 // Shoulder i, past an elbow, to the wrist, and then the hand: 'palm' or 'fist'. Her sleeves are long, his stop above the elbow.
 const wristOf = ([elbow, to]) => { const a = Math.atan2(to[1] - elbow[1], to[0] - elbow[0]); return [a, [to[0] - Math.cos(a) * 9, to[1] - Math.sin(a) * 9]]; };
 function arm(g, who, i, to) {
-  const S = COUPLE[who], from = SHOULDER[who][i], [elbow] = to, [, wrist] = wristOf(to), cloth = { lit: S.seam, dark: S.topD };
+  const S = COUPLE[who], from = SHOULDER[who][i], [elbow] = to, [, wrist] = wristOf(to), cloth = { lit: S.seam, dark: S.topD, paint: 'top' };
   if (who === 'her') sleeve(g, who, from, elbow, wrist, [33, 29, 22], S.top, { ...cloth, creases: true });
   else {
-    sleeve(g, who, from, elbow, wrist, [25, 25, 18], S.skin, { lit: '#f0b98f', dark: mix(S.skin, SHADE, .6) });
+    sleeve(g, who, from, elbow, wrist, [25, 25, 18], S.skin, { lit: '#f0b98f', dark: mix(S.skin, SHADE, .6), paint: 'skin' });
     const hem = lerp(from, elbow, .62); sleeve(g, who, from, lerp(from, hem, .5), hem, [33, 35, 35], S.top, cloth);
   }
 }
 function handAt(g, who, i, to) {
   const S = COUPLE[who], [a, wrist] = wristOf(to);
   g.save(); g.translate(...wrist); g.rotate(a);
-  if (who === 'her') { box(g, -7, -12.5, 9, 25, 3, S.top, 3.4); g.strokeStyle = S.topD; g.lineWidth = 1.5; for (const y of [-6, 0, 6]) { g.beginPath(); g.moveTo(-5, y); g.lineTo(0, y); g.stroke(); } }
+  if (NK.paintedWrist?.(g, who, i)); else if (who === 'her') { box(g, -7, -12.5, 9, 25, 3, S.top, 3.4); g.strokeStyle = S.topD; g.lineWidth = 1.5; for (const y of [-6, 0, 6]) { g.beginPath(); g.moveTo(-5, y); g.lineTo(0, y); g.stroke(); } }
   else if (i) { box(g, -9, -11, 8, 22, 2, '#26222c', 3); box(g, -11, -6, 12, 12, 4, '#3d3946', 3); } // he never takes his watch off
   g.translate(10, 0); if (Math.abs(a) > Math.PI / 2) g.scale(1, -1); lay(g, who, to[2] || 'palm'); g.restore();
 }
@@ -275,11 +278,11 @@ function person(g, who, o = {}) {
     if (near) arm(g, who, 0, back); if (near && !grip) handAt(g, who, 0, back); if (front) arm(g, who, 1, front); held?.(g); if (grip) handAt(g, who, 0, back); if (front) handAt(g, who, 1, front);
   };
   if (!reach) wave();
-  g.save(); g.translate(hx + dx, hy + dy); g.translate(0, 40); g.rotate(tilt); g.translate(0, -40); g.scale(flip ? -k : k, k); crown?.(g); lay(g, who, 'head'); face(g, who, f); g.restore();
+  g.save(); g.translate(hx + dx, hy + dy); g.translate(0, 40); g.rotate(tilt); g.translate(0, -40); g.scale(flip ? -k : k, k); crown?.(g); head(g, who, f); g.restore();
   if (reach) wave();
   g.restore();
 }
 const popBowl = g => lay(g, 'her', 'bowl');
 
-Object.assign(NK, { COUPLE, person, personHead: (g, who, f) => { lay(g, who, f === 'away' ? 'nape' : 'head'); if (f && f !== 'away') face(g, who, f); }, popBowl });
+Object.assign(NK, { COUPLE, person, personHead: head, popBowl });
 }

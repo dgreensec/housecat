@@ -74,5 +74,5 @@ NK.pictured = id => {
 NK.paintedRoom = () => !!img.room;
 const load = async id => { const i = new Image(); i.src = `art/${id}.webp`; await i.decode(); img[id] = i; };
 // Resolves when everything has loaded or failed.
-NK.picturesReady = Promise.allSettled([NK.catPicturesReady, ...FILES.map(load)]).then(() => NK.repaint(Object.keys(PLACES)));
+NK.picturesReady = Promise.allSettled([NK.catPicturesReady, NK.couplePicturesReady, ...FILES.map(load)]).then(() => NK.repaint(Object.keys(PLACES)));
 }
