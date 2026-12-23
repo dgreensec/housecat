@@ -35,7 +35,7 @@ Progress saves in the browser.
 
 ## Look
 
-The room is painted by code, with eight things in it (the plant, vase, lantern, bird, food bowl, dates, rolled rug and box) taken from painted pictures in `art/`. If a picture doesn't load, the code paints that thing instead. The Home Screen icons are Snax's face from the same code. Each piece of scenery is painted once and kept, then the hour's light is laid over the top, so a morning, a sunset and 4 AM all come from the same painting. Pick Snax or Cuddlez on the title screen.
+The room, eight things in it (the plant, vase, lantern, bird, food bowl, dates, rolled rug and box) and Snax come from painted pictures in `art/`. Cuddlez, the couple and everything else are painted by code. If a picture doesn't load, the code paints that thing instead. The Home Screen icons are Snax's face from the same code. Each piece of scenery is painted once and kept, then the hour's light is laid over the top, so a morning, a sunset and 4 AM all come from the same painting. Pick Snax or Cuddlez on the title screen.
 
 ## Faces
 
@@ -53,6 +53,7 @@ The big moments get a close-up: being caught, being forgiven, a perfect crime, a
 | `js/paint.js` | The brushes: a slow one for the room, a soft one for cats and people, a quick one for whatever moves |
 | `js/scenery.js` | The room and everything in it, painted once and kept |
 | `js/pictures.js` | The painted pictures in `art/`, and where each one goes |
+| `js/cat-pictures.js` | Snax's painted heads and bodies, and how each pose and mood puts them together |
 | `js/cats.js`, `couple.js` | Snax, Cuddlez and the couple: their painted parts, poses and faces |
 | `js/looks.js` | Which cat is playing, and which of the couple is home |
 | `js/light.js` | The hour of the day: the sky, and where its light falls |

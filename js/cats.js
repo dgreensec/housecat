@@ -203,6 +203,7 @@ const looseLeg = (g, id, [x0, y0], [x1, y1], flat) => { // from the shoulder to 
 // legs: swing of each walking leg. limbs: loose legs in front of the body, as [from, to]. back: the same, behind it.
 // over: drawn on the head, in its own space, facing the viewer.
 function cat(g, id, { pose = 'sit', mood = 'calm', lx = .2, ly = 0, blink = false, turn, tilt = 0, dx = 0, dy = 0, wag = 0, breath = 0, legs, back = [], limbs = [], puffed, over, behind = false, headless = false, shine = null } = {}) {
+  if (NK.paintedCat?.(g, id, arguments[2] || {})) return;
   const S = CATS[id], p = POSES[pose], [hx, hy, k, r, t0] = p.head, [nx, ny] = p.neck, tr = turn ?? t0;
   const face = () => { g.save(); g.translate(nx + dx, ny + dy); g.rotate(r + tilt); g.translate(hx - nx, hy - ny); g.scale(k, k); if (behind) lay(g, part(id, 'nape', HEAD, nape, 3)); else { if (!shine) lay(g, part(id, `${mood} ${tr}`, HEAD, (q, s) => head(q, s, mood, tr), 3)); eyes(g, S, mood, { turn: tr, lx, ly, blink, shine }); if (!shine) over?.(g, tr * 7); } g.restore(); };
   if (shine) { face(); return; }
@@ -216,7 +217,7 @@ function cat(g, id, { pose = 'sit', mood = 'calm', lx = .2, ly = 0, blink = fals
   for (const [a, b, flat] of limbs) looseLeg(g, id, a, b, flat);
 }
 // A head on its own, for pictures on the wall and buttons. Painted with whatever canvas it is given.
-const portrait = (ctx, id, mood) => { head(ctx, CATS[id], mood, 0); eyes(ctx, CATS[id], mood); };
+const portrait = (ctx, id, mood) => { if (NK.paintedFace?.(ctx, id, mood)) return; head(ctx, CATS[id], mood, 0); eyes(ctx, CATS[id], mood); };
 
 Object.assign(NK, { COATS: CATS, cat, catHead: portrait, catPoses: POSES });
 }

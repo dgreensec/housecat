@@ -3,7 +3,7 @@
 {
 const NK = globalThis.NK;
 const { W, H } = NK, { mix, fade } = NK.brush;
-const LAMP = [1589, 300], LANTERN = [1210, 130], TV = [1672, 322, 218, 172];
+const LAMP = [1589, 300], LANTERN = [1210, 130], TV = [1664, 314, 232, 183];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 
 // Colours by the hour, blended in between.

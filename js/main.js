@@ -220,6 +220,8 @@ const story = NK.storyView({ canvas, c, room, motion, show, resize, toggleSound,
 // Keep the room covered until its pictures are in, so nothing changes in front of anyone. On a slow line, drawn pieces stand in.
 canvas.style.visibility = 'hidden';
 Promise.race([NK.picturesReady, new Promise(r => setTimeout(r, 2500))]).then(() => { canvas.style.visibility = ''; });
+// The room is kept on a canvas of its own, and the title screen may already be showing the drawn cat.
+NK.picturesReady.then(() => { resize(); document.querySelectorAll('[data-cat]').forEach(b => { b.querySelector('img').src = NK.catPicture(b.dataset.cat); }); });
 resize(); story.title();
 requestAnimationFrame(frame);
 }

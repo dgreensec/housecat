@@ -194,7 +194,7 @@ const LETTERED = ['boxFront', 'bowls', 'coat', 'mugshot'], OF_THE_CAT = ['portra
 const kept = {};
 // Paints a piece the first time it is asked for.
 const drawn = id => { const [x, y, w, h, fn] = PIECES[id]; reseed(4711); return layer(x, y, w, h, fn); };
-const piece = id => kept[id] ||= NK.pictured?.(id, () => drawn(id)) || drawn(id);
+const piece = id => kept[id] ||= NK.pictured?.(id) || drawn(id);
 // Anything with writing on it is painted again once the lettering has loaded.
 document.fonts?.load?.('400 20px "Lilita One"').then(() => LETTERED.forEach(id => { delete kept[id]; }), () => {});
 
