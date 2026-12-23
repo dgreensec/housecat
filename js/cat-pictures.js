@@ -2,7 +2,7 @@
 // They answer to the same poses, moods and options as the drawn cats in cats.js, which stand in until these load.
 {
 const NK = globalThis.NK;
-const art = {}; // id: { faces, body, dim }
+const art = {}; // id: { cat, faces, body, dim }
 const FACE = .417, FAR = '#33201f';
 
 // ---------- the sheets, in their own pixels ----------
@@ -19,7 +19,19 @@ const FACES = {
   sleep: { x: 629, chin: 1144, box: [430, 846, 400, 312] },
   behind: { x: 1038, chin: 1145, box: [870, 846, 336, 312] },
 };
-const LIVE = ['calm', 'cute', 'caught', 'full'];
+// What each cat's sheets have of their own: the eye color and its shade, the faces whose pupils move, and where the face differs from Snax's.
+const CATS = {
+  snax: { iris: '#ecd353', rim: 'rgba(150,110,30,.28)', live: ['calm', 'cute', 'caught', 'full'], faces: FACES },
+  cuddlez: { iris: '#cde38b', rim: 'rgba(84,120,40,.28)', live: ['calm', 'cute', 'caught'], faces: {
+    calm: { ...FACES.calm, chin: 381, eyes: [158, 285, 258, 36, 37] },
+    cute: { ...FACES.cute, chin: 381, eyes: [567, 690, 258, 38, 40] },
+    smug: { ...FACES.smug, chin: 383, eyes: [967, 1105, 262, 41, 36], lid: 265 },
+    caught: { ...FACES.caught, chin: 732, eyes: [162, 282, 600, 35, 36] },
+    full: { ...FACES.full, chin: 733, eyes: [569, 688, 596, 34, 30] },
+    grumpy: { ...FACES.grumpy, chin: 739, eyes: [977, 1108, 618, 38, 35], lid: 621 },
+    yowl: { ...FACES.yowl, chin: 1144 }, sleep: { ...FACES.sleep, chin: 1145 }, behind: { ...FACES.behind, chin: 1148 },
+  } },
+};
 const MOODS = { calm: 'calm', cute: 'cute', meow: 'yowl', chatter: 'cute', smug: 'smug', evil: 'smug', panic: 'caught', guilty: 'caught', stink: 'grumpy', spook: 'cute', whistle: 'cute', oneeye: 'smug', bliss: 'sleep', sleep: 'sleep', yawn: 'yowl' };
 // box: where the part is. x, foot: the point of it that stands on the floor under the cat's middle.
 // head: where the middle of the face goes, and its lean. neck: what it turns on. up: how far off the floor.
@@ -40,7 +52,7 @@ const BODIES = {
   long: { ...front, box: [468, 134, 178, 182], x: 556, foot: 134, up: -26, tall: 1.34, head: [0, -6, 0], neck: [0, 28] },
 };
 // Legs hang from x, y in the sheet, and from at, on the cat. Far ones first; the near hind leg goes over the body.
-const HIND = { box: [816, 492, 152, 230], x: 888, y: 562, k: .5 }, FORE = { box: [516, 545, 118, 168], x: 566, y: 556, k: .5 };
+const HIND = { box: [816, 492, 152, 230], x: 888, y: 562, k: .5 }, FORE = { box: [516, 516, 118, 197], x: 566, y: 556, k: .5 };
 const LEGS = [[HIND, [-44, -76], true], [FORE, [48, -74], true], [HIND, [-64, -76]], [FORE, [26, -74]]];
 const ARM = { x: 901, top: 1216, wrist: 1322, end: 1368, half: 40, k: .42 };
 
@@ -58,13 +70,13 @@ const reach = (g, a, [x0, y0], [x1, y1]) => {
   g.drawImage(a.body, x - half, wrist, half * 2, end - wrist, -w / 2, arm, w, paw); g.restore();
 };
 const oval = (g, x, y, a, b, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
-function pupils(g, F, lx, ly, shine) {
+function pupils(g, C, F, lx, ly, shine) {
   const [l, r, y, w, h] = F.eyes, [a, b] = F.pupil;
   for (const [x, s] of [[l, 1], [r, -1]]) {
     g.save(); g.beginPath(); if (F.lid) g.rect(x - 60, F.lid + (shine ? 3 : 0), 120, 60); else g.rect(x - 60, y - 60, 120, 120); g.clip();
     g.beginPath(); g.ellipse(x, y, w, h, 0, 0, 7); g.clip();
-    g.fillStyle = shine || '#ecd353'; g.fillRect(x - 60, y - 60, 120, 120);
-    if (!shine) { g.strokeStyle = 'rgba(150,110,30,.28)'; g.lineWidth = 9; g.beginPath(); g.ellipse(x, y + 3, w + 2, h + 2, 0, 0, 7); g.stroke(); }
+    g.fillStyle = shine || C.iris; g.fillRect(x - 60, y - 60, 120, 120);
+    if (!shine) { g.strokeStyle = C.rim; g.lineWidth = 9; g.beginPath(); g.ellipse(x, y + 3, w + 2, h + 2, 0, 0, 7); g.stroke(); }
     const px = x + s * 3 + lx * (w - a) * .75, py = y + ly * (h - b) * .75 + (F.lid ? 8 : 0);
     oval(g, px, py, a, b, '#2b1c26'); if (a > 12) { oval(g, px - a * .32, py - b * .42, a * .27, a * .27, '#fffaf0'); if (!F.lid) oval(g, px + a * .4, py + b * .42, a * .13, a * .13, '#fffaf0'); }
     g.restore();
@@ -72,16 +84,16 @@ function pupils(g, F, lx, ly, shine) {
 }
 // The face, its middle at 0, 0, one unit to a room unit.
 function face(g, a, name, { lx = 0, ly = 0, shine = null } = {}) {
-  const F = FACES[name], [x, y] = F.box, mid = F.chin - 111;
+  const C = a.cat, F = C.faces[name], [x, y] = F.box, mid = F.chin - 111;
   if (!shine) lay(g, a.faces, F.box, FACE, (x - F.x) * FACE, (y - mid) * FACE);
-  if (F.eyes && (shine || LIVE.includes(name))) { g.save(); g.scale(FACE, FACE); g.translate(-F.x, -mid); pupils(g, F, lx, ly, shine); g.restore(); }
+  if (F.eyes && (shine || C.live.includes(name))) { g.save(); g.scale(FACE, FACE); g.translate(-F.x, -mid); pupils(g, C, F, lx, ly, shine); g.restore(); }
 }
 
 // Draws the cat if there are pictures of it. Takes what NK.cat takes, plus cheeks: a mouth full of evidence.
 NK.paintedCat = (g, id, { pose = 'sit', mood = 'calm', lx = .2, ly = 0, blink = false, tilt = 0, dx = 0, dy = 0, breath = 0, legs, back = [], limbs = [], over, behind = false, headless = false, shine = null, cheeks = 0 }) => {
   const a = art[id]; if (!a) return false;
   const B = BODIES[pose], [hx, hy, lean] = B.head, [nx, ny] = B.neck;
-  let name = behind ? 'behind' : cheeks ? 'full' : MOODS[mood]; if (blink && LIVE.includes(name) && name !== 'full') name = 'sleep';
+  let name = behind ? 'behind' : cheeks ? 'full' : MOODS[mood]; if (blink && a.cat.live.includes(name) && name !== 'full') name = 'sleep';
   const head = () => {
     g.save(); g.translate(nx + dx, ny + dy); g.rotate(lean + tilt); g.translate(hx - nx, hy - ny); if (cheeks) g.scale(1, 1 - .025 * cheeks);
     face(g, a, name, { lx, ly, shine }); if (!shine && !behind && over) { g.scale(1.13, 1.13); g.translate(0, -5); over(g, 0); } g.restore();
@@ -104,8 +116,8 @@ NK.hasPictures = id => !!art[id];
 const load = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
 // Legs on the far side are the same picture in shadow.
 const dim = i => { const cv = Object.assign(document.createElement('canvas'), { width: i.naturalWidth, height: i.naturalHeight }), c = cv.getContext('2d'); c.drawImage(i, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = .28; c.fillStyle = FAR; c.fillRect(0, 0, cv.width, cv.height); return cv; };
-NK.catPicturesReady = Promise.allSettled(['snax'].map(async id => {
+NK.catPicturesReady = Promise.allSettled(Object.keys(CATS).map(async id => {
   const [faces, body] = await Promise.all([load(`art/${id}-faces.webp`), load(`art/${id}-body.webp`), load(`art/${id}-button.webp`)]);
-  art[id] = { faces, body, dim: dim(body) };
+  art[id] = { cat: CATS[id], faces, body, dim: dim(body) };
 }));
 }
