@@ -25,7 +25,7 @@ jobs:
       # Only what the game needs. The puzzle answers in docs/ stay off the site.
       - run: |
           mkdir _site
-          cp -r index.html style.css manifest.json js icons _site/
+          cp -r index.html style.css manifest.json js icons art _site/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

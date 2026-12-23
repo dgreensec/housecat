@@ -35,7 +35,7 @@ Progress saves in the browser.
 
 ## Look
 
-The room is painted by code. The only image files are the Home Screen icons, which are Snax's face from the same code. Each piece of scenery is painted once and kept, then the hour's light is laid over the top, so a morning, a sunset and 4 AM all come from the same painting. Pick Snax or Cuddlez on the title screen.
+The room is painted by code, with eight things in it (the plant, vase, lantern, bird, food bowl, dates, rolled rug and box) taken from painted pictures in `art/`. If a picture doesn't load, the code paints that thing instead. The Home Screen icons are Snax's face from the same code. Each piece of scenery is painted once and kept, then the hour's light is laid over the top, so a morning, a sunset and 4 AM all come from the same painting. Pick Snax or Cuddlez on the title screen.
 
 ## Faces
 
@@ -52,6 +52,7 @@ The big moments get a close-up: being caught, being forgiven, a perfect crime, a
 | `js/chapter1.js` to `chapter4.js` | One chapter each: its puzzles, words and hints |
 | `js/paint.js` | The brushes: a slow one for the room, a soft one for cats and people, a quick one for whatever moves |
 | `js/scenery.js` | The room and everything in it, painted once and kept |
+| `js/pictures.js` | The painted pictures in `art/`, and where each one goes |
 | `js/cats.js`, `couple.js` | Snax, Cuddlez and the couple: their painted parts, poses and faces |
 | `js/looks.js` | Which cat is playing, and which of the couple is home |
 | `js/light.js` | The hour of the day: the sky, and where its light falls |
@@ -71,7 +72,7 @@ Added to a phone's Home Screen, the game opens full screen (`manifest.json`, `ic
 
 ## Moving to another engine
 
-`data.js`, `game.js`, `story.js`, `verbs.js` and the chapter files never touch the browser. Each step, `game.update(dt, input)` reads the input, changes plain state and queues events such as `crash` or `sneeze`. It also names the animation to play (`cat.anim`, `owner.react`) and how far through it is. Close-ups work the same way: `game.shot` says whose face, for how long and with what words. A display that can show them sets `game.closeups = true`. A Godot version would load the tables, port `game.js` to GDScript and play its own animations by those names. The files that draw, play sound or read input would be replaced.
+`data.js`, `game.js`, `story.js`, `verbs.js` and the chapter files never touch the browser. Each step, `game.update(dt, input)` reads the input, changes plain state and queues events such as `crash` or `sneeze`. It also names the animation to play (`cat.anim`, `owner.react`) and how far through it is. Close-ups work the same way: `game.shot` says whose face, for how long and with what words. A display that can show them sets `game.closeups = true`. A Godot version would load the tables, port `game.js` to GDScript and play its own animations by those names. The pictures in `art/` carry over as they are. The files that draw, play sound or read input would be replaced.
 
 ## Tests
 

@@ -217,6 +217,9 @@ function frame(now) {
 const watcher = new ResizeObserver(resize); watcher.observe($('stage'));
 NK.debug = { get game() { return game; } };
 const story = NK.storyView({ canvas, c, room, motion, show, resize, toggleSound, freePlay: showFreePlay, panelOpen: () => panel.open, get scale() { return scale; }, get dpr() { return dpr; } });
+// Keep the room covered until its pictures are in, so nothing changes in front of anyone. On a slow line, drawn pieces stand in.
+canvas.style.visibility = 'hidden';
+Promise.race([NK.picturesReady, new Promise(r => setTimeout(r, 2500))]).then(() => { canvas.style.visibility = ''; });
 resize(); story.title();
 requestAnimationFrame(frame);
 }

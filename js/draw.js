@@ -151,7 +151,8 @@ function drawCat(c, g, t, calm, shine) {
 // If it fits, it sits. Watched, it sinks until only the eyes are left.
 function drawCatPeek(c, g, t, calm, shine) {
   const low = g.attention.state === 'away' || g.face > 0 ? 0 : 1, mood = g.face > 0 ? 'cute' : g.scold ? 'panic' : low ? 'spook' : 'smug';
-  c.save(); c.beginPath(); c.rect(150, 300, 360, 300); c.clip(); c.translate(312, 618 + low * 34); c.scale(.8, .8);
+  const { edge = 582, sides = [150, 510] } = NK.picture('boxFront'); // the near side of the box, and how wide it is inside
+  c.save(); c.beginPath(); c.rect(sides[0], 300, sides[1] - sides[0], edge - 282); c.clip(); c.translate(312, edge + 36 + low * 34); c.scale(.8, .8);
   NK.cat(c, NK.look.cat, { pose: 'loaf', mood, blink: (t % 3.7) < .13, turn: 0, lx: low && !calm ? Math.sin(t * 1.4) : 0, breath: calm ? 0 : Math.sin(t * 2) * .01, shine }); c.restore();
 }
 
@@ -294,12 +295,12 @@ const sprite = {
 NK.bird = (c, x, y, t, { worry, peck, calm }) => {
   c.save(); c.translate(x, y); if (peck && !calm) c.rotate(-Math.max(0, Math.sin(t * 14)) * .5);
   if (worry) for (const s of [-1, 1]) path(c, k => { k.moveTo(-2, -26); k.quadraticCurveTo(s * 8, -44, s * 22, -46 - (calm ? 0 : Math.sin(t * 30) * 9)); k.quadraticCurveTo(s * 16, -30, 4, -20); k.closePath(); }, '#a53f45', 3);
-  NK.piece(c, 'robin'); if (worry) { oval(c, -18, -40, 5.5, 5.5, C.paper, 3); oval(c, -18, -40, 1.6, 1.6, INK, 0); } c.restore();
+  NK.piece(c, 'robin'); if (worry) { const [ex, ey] = NK.picture('robin').eye || [-18, -40]; oval(c, ex, ey, 5.5, 5.5, C.paper, 3); oval(c, ex, ey, 1.6, 1.6, INK, 0); } c.restore();
 };
 // Leaves bend, the pot doesn't: the painting is drawn again in thin slices, each pushed a little to the side.
 let bent = null;
 function plant(c, t, calm, dig) {
-  const L = NK.picture('plant'), res = L.cv.width / L.w; bent ||= Object.assign(document.createElement('canvas'), { width: L.cv.width, height: L.cv.height }).getContext('2d');
+  const L = NK.picture('plant'), res = L.cv.width / L.w; if (bent?.canvas.width !== L.cv.width || bent.canvas.height !== L.cv.height) bent = Object.assign(document.createElement('canvas'), { width: L.cv.width, height: L.cv.height }).getContext('2d');
   if (calm) { NK.piece(c, 'plant'); return; }
   const pot = Math.round((556 - L.y) * res), n = L.cv.height; bent.clearRect(0, 0, L.cv.width, n);
   for (let y = 0; y < pot; y += 4) { const k = 1 - y / pot, h = Math.min(4, pot - y); bent.drawImage(L.cv, 0, y, L.cv.width, h, k * k * (Math.sin(t * 1.3 + k) * 6 + (dig ? Math.sin(t * 24) * 8 : 0)) * res, y, L.cv.width, h); }
