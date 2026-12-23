@@ -25,7 +25,7 @@ const faceOf = ({ bell, dirt, mouth, chew, blep, chatter, sweat }) => (g, T) => 
     for (const [x, y, r] of [[-3, 15, 7], [-26, 24, 5], [22, 27, 6], [26, -20, 5]]) oval(g, x + T, y, r, r * .75, C.woodDark, 0);
     g.save(); g.translate(-6, -40); g.rotate(-.35); path(g, k => { k.moveTo(0, 0); k.quadraticCurveTo(-15, -14, -4, -30); k.quadraticCurveTo(12, -16, 0, 0); }, C.leaf, 3.5); g.restore();
   }
-  if (chew || mouth) for (const s of [-1, 1]) oval(g, s * 21 + T, 24 + (chew || 0) * 3, 14, 11, NK.COATS[NK.look.cat].tabby ? '#fbf3e4' : '#4a4459', 3.5); // cheeks full of evidence
+  if ((chew || mouth) && !NK.hasPictures?.(NK.look.cat)) for (const s of [-1, 1]) oval(g, s * 21 + T, 24 + (chew || 0) * 3, 14, 11, NK.COATS[NK.look.cat].tabby ? '#fbf3e4' : '#4a4459', 3.5); // cheeks full of evidence
   if (mouth && !chew) { limb(g, [[14 + T, 30], [38 + T, 40]], 6, C.cream); oval(g, -8 + T, 34, 24, 13, C.roast, 4, .12); }
   if (chatter) { const j = Math.abs(Math.sin(performance.now() / 28)) * 5; oval(g, T, 27 + j / 2, 8, 3 + j, '#6d2734', 3); for (const s of [-1, 1]) poly(g, [[T + s * 6 - 2, 23], [T + s * 6 + 2, 23], [T + s * 6, 28]], C.paper, 0); }
   if (blep) path(g, k => { k.moveTo(T - 5, 25); k.lineTo(T + 5, 25); k.lineTo(T + 5, 32); k.arc(T, 32, 5, 0, Math.PI); k.closePath(); }, '#e98a8c', 3);
@@ -145,13 +145,14 @@ function drawCat(c, g, t, calm, shine) {
     } else if (['glass', 'vase', 'plate', 'bump'].includes(act)) { const reach = Math.sin(t * 9) * 12; Object.assign(o, { legs: [.2, -.1, -.2, null], limbs: [[[24, -58], [74 + reach, -46]]] }); }
   }
   c.scale(CAT, CAT);
-  NK.cat(c, NK.look.cat, { ...o, mood, blink, shine, lx: gaze ?? (shifty ? Math.sin(t * 9) : .25), over: faceOf({ bell: g.bell, dirt: cat.dirty, mouth: cat.mouth, chew, blep: idle > 6 && idle < 8 || idle > 9.6 && idle < 14, chatter: mood === 'chatter', sweat: mood === 'guilty' ? (calm ? .3 : t * .6 % 1) : null }) });
+  NK.cat(c, NK.look.cat, { ...o, mood, blink, shine, cheeks: chew || (cat.mouth ? .01 : 0), lx: gaze ?? (shifty ? Math.sin(t * 9) : .25), over: faceOf({ bell: g.bell, dirt: cat.dirty, mouth: cat.mouth, chew, blep: idle > 6 && idle < 8 || idle > 9.6 && idle < 14, chatter: mood === 'chatter', sweat: mood === 'guilty' ? (calm ? .3 : t * .6 % 1) : null }) });
   c.restore();
 }
 // If it fits, it sits. Watched, it sinks until only the eyes are left.
 function drawCatPeek(c, g, t, calm, shine) {
   const low = g.attention.state === 'away' || g.face > 0 ? 0 : 1, mood = g.face > 0 ? 'cute' : g.scold ? 'panic' : low ? 'spook' : 'smug';
-  c.save(); c.beginPath(); c.rect(150, 300, 360, 300); c.clip(); c.translate(312, 618 + low * 34); c.scale(.8, .8);
+  const { edge = 582, sides = [150, 510] } = NK.picture('boxFront'); // the near side of the box, and how wide it is inside
+  c.save(); c.beginPath(); c.rect(sides[0], 300, sides[1] - sides[0], edge - 282); c.clip(); c.translate(312, edge + 36 + low * 34); c.scale(.8, .8);
   NK.cat(c, NK.look.cat, { pose: 'loaf', mood, blink: (t % 3.7) < .13, turn: 0, lx: low && !calm ? Math.sin(t * 1.4) : 0, breath: calm ? 0 : Math.sin(t * 2) * .01, shine }); c.restore();
 }
 
@@ -294,19 +295,20 @@ const sprite = {
 NK.bird = (c, x, y, t, { worry, peck, calm }) => {
   c.save(); c.translate(x, y); if (peck && !calm) c.rotate(-Math.max(0, Math.sin(t * 14)) * .5);
   if (worry) for (const s of [-1, 1]) path(c, k => { k.moveTo(-2, -26); k.quadraticCurveTo(s * 8, -44, s * 22, -46 - (calm ? 0 : Math.sin(t * 30) * 9)); k.quadraticCurveTo(s * 16, -30, 4, -20); k.closePath(); }, '#a53f45', 3);
-  NK.piece(c, 'robin'); if (worry) { oval(c, -18, -40, 5.5, 5.5, C.paper, 3); oval(c, -18, -40, 1.6, 1.6, INK, 0); } c.restore();
+  NK.piece(c, 'robin'); if (worry) { const [ex, ey] = NK.picture('robin').eye || [-18, -40]; oval(c, ex, ey, 5.5, 5.5, C.paper, 3); oval(c, ex, ey, 1.6, 1.6, INK, 0); } c.restore();
 };
 // Leaves bend, the pot doesn't: the painting is drawn again in thin slices, each pushed a little to the side.
 let bent = null;
 function plant(c, t, calm, dig) {
-  const L = NK.picture('plant'), res = L.cv.width / L.w; bent ||= Object.assign(document.createElement('canvas'), { width: L.cv.width, height: L.cv.height }).getContext('2d');
+  const L = NK.picture('plant'), res = L.cv.width / L.w; if (bent?.canvas.width !== L.cv.width || bent.canvas.height !== L.cv.height) bent = Object.assign(document.createElement('canvas'), { width: L.cv.width, height: L.cv.height }).getContext('2d');
   if (calm) { NK.piece(c, 'plant'); return; }
   const pot = Math.round((556 - L.y) * res), n = L.cv.height; bent.clearRect(0, 0, L.cv.width, n);
   for (let y = 0; y < pot; y += 4) { const k = 1 - y / pot, h = Math.min(4, pot - y); bent.drawImage(L.cv, 0, y, L.cv.width, h, k * k * (Math.sin(t * 1.3 + k) * 6 + (dig ? Math.sin(t * 24) * 8 : 0)) * res, y, L.cv.width, h); }
   bent.drawImage(L.cv, 0, pot, L.cv.width, n - pot, 0, pot, L.cv.width, n - pot); c.drawImage(bent.canvas, L.x, L.y, L.w, L.h);
 }
 function television(c, on, t, calm) { // the nature programme: today, mice
-  const [x, y, w, h] = [1672, 322, 218, 172]; c.save(); c.beginPath(); c.roundRect(x, y, w, h, 22); c.clip(); c.fillStyle = on ? '#bcd8cf' : '#3a3246'; c.fillRect(x, y, w, h);
+  if (!on && NK.paintedRoom?.()) return;
+  const [x, y, w, h] = NK.paintedRoom?.() ? [1662, 312, 236, 187] : [1672, 322, 218, 172]; c.save(); c.beginPath(); c.roundRect(x, y, w, h, 22); c.clip(); c.fillStyle = on ? '#bcd8cf' : '#3a3246'; c.fillRect(x, y, w, h);
   if (on) {
     c.fillStyle = '#8fae7e'; c.beginPath(); c.ellipse(x + w * .3, y + h, w * .6, h * .42, 0, 0, 7); c.ellipse(x + w * .9, y + h, w * .5, h * .34, 0, 0, 7); c.fill();
     const mx = x + (calm ? w * .5 : (t * 38) % (w + 110) - 55), my = y + h - 34 - (calm ? 0 : Math.abs(Math.sin(t * 8)) * 7);

@@ -10,10 +10,10 @@ const pictures = {};
 Object.assign(NK, {
   look,
   // A small picture of a cat's face, for a button.
-  catPicture: id => pictures[id] ||= (() => {
+  catPicture: id => (NK.hasPictures?.(id) ? `art/${id}-button.webp` : pictures[id] ||= (() => {
     const v = Object.assign(document.createElement('canvas'), { width: 192, height: 192 }), c = v.getContext('2d');
     c.translate(96, 112); c.scale(1.28, 1.28); NK.catHead(c, id, 'calm'); return v.toDataURL();
-  })(),
+  })()),
   // The cat you aren't playing.
   friend: () => (look.cat === 'snax' ? 'cuddlez' : 'snax'),
   dress(id) { look.cat = id; try { localStorage.setItem(KEY, JSON.stringify(look)); } catch { /* private window: keep it for this visit */ } },

@@ -193,7 +193,8 @@ const PIECES = {
 const LETTERED = ['boxFront', 'bowls', 'coat', 'mugshot'], OF_THE_CAT = ['portrait', 'mugshot'];
 const kept = {};
 // Paints a piece the first time it is asked for.
-const piece = id => { if (!kept[id]) { const [x, y, w, h, fn] = PIECES[id]; reseed(4711); kept[id] = layer(x, y, w, h, fn); } return kept[id]; };
+const drawn = id => { const [x, y, w, h, fn] = PIECES[id]; reseed(4711); return layer(x, y, w, h, fn); };
+const piece = id => kept[id] ||= NK.pictured?.(id) || drawn(id);
 // Anything with writing on it is painted again once the lettering has loaded.
 document.fonts?.load?.('400 20px "Lilita One"').then(() => LETTERED.forEach(id => { delete kept[id]; }), () => {});
 
@@ -204,8 +205,8 @@ PIECES.photos = [394, 78, 1222, 124, c => [[404, 96, 58, 50, -.04, '#9dbdb4'], [
 })];
 
 NK.drawRoom = c => { put(c, piece('room')); put(c, piece('photos')); put(c, piece('panel')); };
-// A change of cat means a new portrait.
-NK.repaint = () => OF_THE_CAT.forEach(id => { delete kept[id]; });
+// A change of cat means a new portrait. Pictures that have just loaded take the place of drawn pieces.
+NK.repaint = (ids = OF_THE_CAT) => ids.forEach(id => { delete kept[id]; });
 // Draws one piece, nudged by dx, dy.
 NK.piece = (c, id, dx, dy) => put(c, piece(id), dx, dy);
 NK.picture = piece;
