@@ -10,7 +10,7 @@ Open `index.html` in a browser, or run `npm start` and go to http://localhost:80
 
 Four so far: The Warm Spot, Breakfast at Five, The Chicken and Fetching the Sunset. Every puzzle has to be solved to move on, and nothing gives a hint unless you ask. All the answers are in [docs/puzzles.md](docs/puzzles.md).
 
-- Pick a move (**Sniff**, **Meow**, **Paw**, **Shove** or **Pounce**), then tap or click something in the room. The line above the moves says what is about to happen, and the cat walks there by itself. Afterwards it goes back to Sniff.
+- Pick a move (**Sniff**, **Meow**, **Paw**, **Shove** or **Pounce**), then tap or click something in the room. The line above the moves says what is about to happen, and the cat walks there by itself. The move stays picked until you pick another.
 - Drag to look around. On a phone the room is wider than the screen.
 - Tap something in the bag, then tap where to use it (another thing in the bag counts), or press **Look closer**.
 - **Find** outlines everything you can touch.
