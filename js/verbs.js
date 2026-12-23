@@ -5,11 +5,11 @@ const NK = globalThis.NK ||= {};
 
 // does: the actions it covers. no: what the cat thinks when there is nothing of the kind to do.
 const VERBS = [
-  { id: 'sniff', name: 'Sniff', say: 'Sniff', does: ['look'], no: ['Smells like the right idea. Now to do something about it.'] },
-  { id: 'meow', name: 'Meow', say: 'Meow at', does: ['meow', 'ask'], no: ['I told it everything. It did not care.', 'MEOW. ...Nothing. Rude.', 'We’re not on speaking terms.'] },
-  { id: 'paw', name: 'Paw', say: 'Paw at', does: ['open', 'take', 'dig', 'drink', 'go', 'scratch', 'back', 'plug', 'turn', 'weigh', 'note', 'read', 'photo', 'unwind', 'reach', 'listen'], no: ['Pat. Pat pat. Nothing.', 'I gave it the paw. It gave me nothing.', 'It does not open, move or come off. I checked.'] },
-  { id: 'shove', name: 'Shove', say: 'Shove', does: ['push'], no: ['It won’t budge. I’ll remember this.', 'I shoved it. It’s still there. Embarrassing for one of us.', 'Not everything can go on the floor. Yet.'] },
-  { id: 'pounce', name: 'Pounce', say: 'Pounce on', does: ['leap', 'bounce', 'enter', 'lie', 'lap', 'sit', 'swing', 'block', 'eat', 'bite', 'grab'], no: ['I measured it with my eyes. No.', 'Not worth getting up for.', 'I wiggled. I thought about it. I stopped.'] },
+  { id: 'sniff', name: 'Sniff', say: 'Sniff', does: ['look'], no: ['Smells right. Sniffing it won’t get it done, though. Believe me, I’ve tried.'] },
+  { id: 'meow', name: 'Meow', say: 'Meow at', does: ['meow', 'ask'], no: ['I told it everything. It did not care.', 'MEOW. ...Nothing. Rude.', 'We’re not on speaking terms.', 'A wonderful listener. Terrible at answering.'] },
+  { id: 'paw', name: 'Paw', say: 'Paw at', does: ['open', 'take', 'dig', 'drink', 'go', 'scratch', 'back', 'plug', 'turn', 'weigh', 'note', 'read', 'photo', 'unwind', 'reach', 'listen'], no: ['Pat. Pat pat. Nothing.', 'Pat pat. Riveting. It does nothing.', 'It does not open, move or come off. I checked.'] },
+  { id: 'shove', name: 'Shove', say: 'Shove', does: ['push'], no: ['It won’t budge. I’ll remember this.', 'I shoved it. It’s still there. Embarrassing for one of us.', 'Not everything can go on the floor. Yet.', 'Oh, good. It’s heavy. Thanks for the warning.'] },
+  { id: 'pounce', name: 'Pounce', say: 'Pounce on', does: ['leap', 'bounce', 'enter', 'lie', 'lap', 'sit', 'swing', 'block', 'eat', 'bite', 'grab'], no: ['I measured it with my eyes. No.', 'Throw myself at THAT? In this coat?', 'I wiggled. I thought about it. I stopped.'] },
 ];
 
 // Does the verb to the thing, or walks over and finds out that it can't. n: how many times that has happened.

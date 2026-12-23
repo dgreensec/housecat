@@ -196,13 +196,13 @@ class Chapter4 extends Story {
   perform(id, verb) {
     const f = this.flags;
     switch (`${id} ${verb}`) {
-      case 'door meow': this.emit('meow'); this.think('No answer. Just a lot of stirring.'); break;
+      case 'door meow': this.emit('meow'); this.think('No answer. Just a lot of stirring. I’ll try not to take it personally.'); break;
       case 'door listen': this.listen(); break;
       case 'bowl eat': this.emit('munch'); this.think('I’ve had breakfast. And second breakfast. And lunch. Eating on my own while nobody else does is... quieter than I like.'); break;
       case 'box enter': Object.assign(this.cat, { settled: 'box', settledT: 0, hidden: true, x: 330, vx: 0 }); this.think('I can still smell the soup from in here.'); break;
       case 'portrait photo': this.think('Last year’s photo, tucked in my frame. Grandma at the end, with her legs stretched out. The red glass next to the green one. Me, under the cloth. Same as every year.'); this.hear('photo'); break;
       case 'rug lie': this.think('Not yet. It has to be flat, and somebody has to need it. Those are the rules.'); break;
-      case 'window push': this.animate('caught', 0.6); this.think(this.allDone() ? 'I pushed. It didn’t budge. It’s waiting for something.' : 'I pushed the sun. It moved a tiny bit. This will take all evening.'); break;
+      case 'window push': this.animate('caught', 0.6); this.think(this.allDone() ? 'I pushed. It didn’t budge. It’s waiting for something.' : 'I pushed the sun. It moved a tiny bit. Do I have to do EVERYTHING in this house?'); break;
       case 'window open': f.windowOpen = true; this.emit('scratch'); this.emit('save'); this.reply('Mm, fresh air. Now the whole desert can smell the soup.'); this.think('Click. The thin one didn’t even run.'); break;
       case 'phone read': this.think('It’s from Auntie. “Put me next to Grandma! NOT next to Grandpa, he takes my dates. And please, not the blue glass.”'); this.hear('auntie'); break;
       case 'panel open': this.emit('open', { what: 'stars' }); break;
@@ -211,7 +211,7 @@ class Chapter4 extends Story {
       case 'human ask': this.askHer(); break;
       case 'human lap': Object.assign(this.cat, { settled: 'lap', settledT: 0, x: this.owner.x + 8, y: 512, vx: 0, dir: 1 }); this.emit('purr'); this.react('melt', 2.2); this.reply('Oh, you’re warm. Stay there until sunset.'); this.later.push([3.2, () => this.think('She’s had nothing all day, and there’s still room for me.')]); break;
       case 'cloth open': this.emit('open', { what: 'table' }); break;
-      case 'spoon take': f.spoonTaken = true; this.gain('woodspoon'); this.think('Longer than my arm. Interesting.'); this.emit('save'); break;
+      case 'spoon take': f.spoonTaken = true; this.gain('woodspoon'); this.think('Longer than my arm. Show-off.'); this.emit('save'); break;
       case 'dates note': this.think('“25 dates, 5 plates. Everyone gets an odd number, and no two the same.” So that’s how they do it.'); this.hear('odd'); break;
       case 'samosas take': this.think(['They’ve waited since before dawn. I can wait until... later. I don’t want to talk about it.', 'Still no. I don’t know what’s happening to me.', 'I’m only guarding them. Write that down.'][this.temptations = ((this.temptations ?? -1) + 1) % 3]); break;
       case 'cook ask': this.askHim(); break;
@@ -226,22 +226,22 @@ class Chapter4 extends Story {
     const f = this.flags, waiting = this.allDone();
     return {
       door: 'The kitchen’s behind it. It smells of chicken, and spices, and somebody losing track of time.',
-      bowl: 'Full. It’s always full. Nobody asked ME to wait.', box: 'My box. A good place to be hungry in.',
-      portrait: 'Me. There’s a photo tucked into the corner of the frame.', plant: 'It gets its water after sunset, too. It just doesn’t make a fuss about it.',
+      bowl: 'Full. It’s always full. Nobody asked ME to wait.', box: 'My box. Everyone else is working tonight. I’m management.',
+      portrait: 'Me. And a photo, tucked into the corner of the frame. As if I needed decorating.', plant: 'It gets its water after sunset, too. It just doesn’t make a fuss about it.',
       rug: 'The rug. Rolled up. We understand each other now. The second it’s flat, it’s mine.',
       window: waiting ? 'The sun has sat down on a mountain and it won’t move. And the thin one’s still out there. It’s looking at our table. It’s not even asking.' : `Mountains. A cactus. Sun, much too high. And there’s a cat on my wall. A thin one. Not my problem.${f.windowOpen ? '' : ' The window’s shut.'}`,
-      phone: 'It keeps buzzing. Somebody has opinions about tonight.',
-      panel: f.panelOpen ? (f.candleTaken ? 'An empty little cupboard with a very beautiful door.' : 'It opened! There’s a little candle in there.') : 'A little cupboard with a star on its door, all in pieces. The pieces turn. I may have turned them.',
+      phone: 'It keeps buzzing. Somebody has opinions about tonight. In THIS family? Never.',
+      panel: f.panelOpen ? (f.candleTaken ? 'An empty little cupboard with a very beautiful door.' : 'It opened! There’s a little candle in there.') : 'A little cupboard with a star on its door, all in pieces. The pieces turn. Who scrambled them? We may never know.',
       lantern: f.lanternLit ? 'There are stars all over the ceiling. I did that.' : 'Coloured glass, all round. It ought to throw stars on the ceiling. But there’s nobody home in there.',
-      sofa: f.tinOut ? 'Only fluff now.' : 'There’s a tin under there. It’s rolled all the way to the back.',
+      sofa: f.tinOut ? 'Only fluff now. My life’s work.' : 'There’s a tin under there. It’s rolled all the way to the back.',
       human: waiting ? 'She keeps not looking at the clock. Very hard.' : 'Nothing since before dawn. Not even water. And she’s still smiling. I’d be screaming.',
       cloth: f.laid ? 'Five places, five glasses, twenty-five dates. I haven’t licked any of it.' : f.glassesOut ? 'Five plates and five glasses. Now somebody has to work out who sits where.' : 'Tonight’s table is on the floor, where a table should be. Five plates on it. No glasses.',
       spoon: 'A long wooden spoon. It’s been in every soup in this house.', dates: 'A bowl of dates. They always start with these. There’s a note stuck in it.',
       samosas: 'Samosas, under a cloth. I can smell every single one. I know their names.',
-      cook: 'He’s holding very still, and watching my ears.', pot: 'Chicken soup. He can’t taste it. She can’t taste it. I can.',
+      cook: 'He’s holding very still, and watching my ears. Finally, some respect.', pot: 'Chicken soup. He can’t taste it. She can’t taste it. I can.',
       tv: 'I switched it on once today. Somebody was baking. I switched it off again. I’m not a monster.',
-      cabinet: f.cupboardOpen ? (f.glassesTaken ? 'Thirty-nine cans. I have the other one with me. For emergencies.' : 'Thirty-nine cans of tuna. And behind them, the five good tea glasses.') : 'My cupboard. They’ve changed the code, and left a note on it: “Cat-proof.” We’ll see.',
-      post: 'It’s had a hard year.',
+      cabinet: f.cupboardOpen ? (f.glassesTaken ? 'Thirty-nine cans. I have the other one with me. For emergencies.' : 'Thirty-nine cans of tuna. And behind them, the five good tea glasses.') : 'My cupboard. They’ve changed the code, and left a note on it: “Cat-proof.” How sweet.',
+      post: 'It’s had a hard year. I was there for most of it.',
     }[id];
   }
 
@@ -259,7 +259,7 @@ class Chapter4 extends Story {
       case 'woodspoon sofa':
         if (f.tinOut) break;
         f.tinOut = true; this.lose('woodspoon'); this.gain('cumin'); this.animate('scratch', 1); this.emit('scratch'); this.think('Hook. Drag. Got it! ...The spoon lives under there now. That’s the price.'); this.emit('save'); return;
-      case 'woodspoon pot': this.think('He’s got his own spoon.'); return;
+      case 'woodspoon pot': this.think('He’s got his own spoon. He’s very proud of it.'); return;
       case 'woodspoon human': this.nope('It would only give her ideas.', 'Is that my good spoon?'); return;
       case 'woodspoon lantern': this.think('Bong. It’s empty. I could have told you that by looking.'); return;
       case 'cumin door': this.deliver(); return;
@@ -465,7 +465,7 @@ class Chapter4 extends Story {
   }
 
   get follow() { return this.watch; }
-  idleLine() { return this.allDone() ? 'Everything’s ready, except the sun.' : null; }
+  idleLine() { return this.allDone() ? 'Everything’s ready, except the sun. Typical.' : null; }
   smallTalk() {
     if (this.allDone()) return ['We always make one plate too many. Somebody always turns up.', 'Not long now, Kitty.', 'Is it me, or has that sun stopped?'];
     return ['Not long now, Kitty.', 'I can smell that soup from here.', 'Is that clock going slower?', 'I keep thinking about samosas.'];

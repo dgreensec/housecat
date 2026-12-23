@@ -197,7 +197,7 @@ class Story extends Game {
   get lock() { return CUPBOARD; }
   // Returns true if it opens. Until the last chapter is done, that is only a joke for whoever guessed.
   tryCupboard(dials) {
-    if (dials.some((d, i) => d !== this.lock.code[i])) { this.think('Clunk. No.'); this.emit('wrong'); return false; }
+    if (dials.some((d, i) => d !== this.lock.code[i])) { this.think('Clunk. No. Was that a guess? It felt like a guess.'); this.emit('wrong'); return false; }
     this.openCupboard(); return true;
   }
   openCupboard() { this.emit('clean'); this.think('It opened. Forty cans of tuna. ...I’ve closed it again. A cat needs something to live for.'); }
