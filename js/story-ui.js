@@ -32,9 +32,10 @@ const picture = body => svg('0 0 64 64', body);
 // NK.storyUI is given: story, a function that returns the chapter being played. heard: which cupboard
 // clues are known. sound and sniff: what those buttons do. leave: back to the title screen.
 NK.storyUI = ({ story, heard, sound, sniff, leave }) => {
-  let verb = VERBS[0], holding = null, target = null, doing = '', acted = false, misses = 0, drawn = '', onClose = null, fresh = null;
+  let verb = VERBS[0], holding = null, target = null, doing = '', acted = false, misses = 0, drawn = '', onClose = null, fresh = null, opened = 0;
   const box = $('closeup'), body = $('closeup-body');
   function open(title, node) {
+    opened++;
     const s = story(), words = document.createTreeWalker(node, NodeFilter.SHOW_TEXT); title = s.named(title);
     while (words.nextNode()) words.currentNode.data = s.named(words.currentNode.data); // the notes know the cat's name too
     body.replaceChildren(make('header', {}, make('h2', { textContent: title }), button('Close', close)), node);
@@ -42,9 +43,11 @@ NK.storyUI = ({ story, heard, sound, sniff, leave }) => {
     box.scrollTop = 0;
   }
   function close() { if (box.open) box.close(); }
+  // Solved: close once the last words have been read, unless the player got there first.
+  function closeAfter(msg) { const mine = opened; setTimeout(() => { if (opened === mine) close(); }, NK.readTime(msg.textContent) * 1000); }
   box.addEventListener('click', e => { if (e.target === box) close(); });
   box.addEventListener('close', () => { const f = onClose; onClose = null; f?.(); });
-  const kit = { story, heard, open, close, whenClosed: f => { onClose = f; } };
+  const kit = { story, heard, open, close, closeAfter, whenClosed: f => { onClose = f; } };
   const show = what => CLOSEUPS[what](kit);
 
   // ---------- doing things ----------
@@ -76,6 +79,7 @@ NK.storyUI = ({ story, heard, sound, sniff, leave }) => {
   function sentence(s, busy, aiming) {
     const on = target ? nameOf(target) : '...';
     if (aiming) return ['Pull back like a slingshot, then let go', button('Never mind', () => s.cancelAim())];
+    if (busy && !doing && s.queue.length) return ['Tap the room to read on'];
     if (doing || busy) return [doing];
     if (holding) return [phrase(`Use ${itemName(holding)} on`, on), button('Look closer', lookCloser), button('Put it back', () => { holding = null; })];
     if (target || verb !== VERBS[0]) return [phrase(verb.say, on)];
@@ -86,7 +90,7 @@ NK.storyUI = ({ story, heard, sound, sniff, leave }) => {
     if (target && !s.spots().some(p => p.id === target)) target = null;
     if (holding && !s.has(holding)) holding = null;
     if (doing && !s.walk.length && !s.arrived && !s.pending && !busy) { doing = ''; target = null; }
-    const key = JSON.stringify([verb.id, holding, target, doing, busy, aiming, acted, fresh, s.idleLine?.(), s.bag, s.goals().map(g => g.done)]);
+    const key = JSON.stringify([verb.id, holding, target, doing, busy, busy && s.queue.length > 0, aiming, acted, fresh, s.idleLine?.(), s.bag, s.goals().map(g => g.done)]);
     if (key === drawn) return;
     drawn = key;
     const [say, ...extra] = sentence(s, busy, aiming);

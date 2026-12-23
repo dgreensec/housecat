@@ -322,19 +322,72 @@ function mess(c, m) {
 
 function text(c, s, x, y, size, fill = INK, font = 'Nunito') { c.font = `800 ${size}px ${font}, sans-serif`; c.fillStyle = fill; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y); }
 
-function bubble(c, s, x, y, view, { thought = false, size = 21, fill = C.paper, color = INK } = {}) {
-  c.font = `800 ${size}px Nunito, sans-serif`;
-  const words = s.split(' '), lines = ['']; const max = Math.min(300, view.w - 60);
-  for (const w of words) { const n = (lines.at(-1) + ' ' + w).trim(); if (c.measureText(n).width > max && lines.at(-1)) lines.push(w); else lines[lines.length - 1] = n; }
-  const w = Math.max(...lines.map(l => c.measureText(l).width)) + 34, h = lines.length * size * 1.25 + 20;
-  const bx = Math.max(view.x + w / 2 + 8, Math.min(view.x + view.w - w / 2 - 8, x)), by = Math.max((view.y || 0) + h + 6, y);
-  if (thought) { oval(c, bx + (x - bx) * .6, by + 9, 8, 7, fill, 4); oval(c, bx + (x - bx) * .85, by + 23, 5, 4, fill, 3.5); }
+// ---------- words ----------
+// Bubbles look for the clearest spot near whoever is talking: off the cat, off everyone's face, off each
+// other. They stay put while people read, and slide aside only when something walks underneath.
+const placed = new Map(); // who is talking -> where their bubble is
+const covers = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+function wrap(c, s, size, max) {
+  c.font = `800 ${size}px Nunito, sans-serif`; const lines = [''];
+  for (const w of s.split(' ')) { const n = (lines.at(-1) + ' ' + w).trim(); if (c.measureText(n).width > max && lines.at(-1)) lines.push(w); else lines[lines.length - 1] = n; }
+  return { lines, w: Math.max(...lines.map(l => c.measureText(l).width)) + 34, h: lines.length * size * 1.25 + 20 };
+}
+// What a bubble must not cover: the cat and every head, and if it can be helped, the rest of them.
+function inTheWay(g) {
+  const { cat, owner, mate, night } = g, asleep = night && !night.awake, top = cat.y + rugward(cat), low = ['sun', 'bed', 'lap', 'rug', 'box'].includes(cat.settled);
+  const list = [low ? { x: cat.x - 95, y: top - 115, w: 190, h: 120, k: 1 } : { x: cat.x - 75, y: top - 180, w: 150, h: 185, k: 1 }];
+  const to = g.walk?.findLast?.(leg => leg.x !== undefined); if (to) list.push({ x: to.x - 70, y: (to.hop ? NK.PLATFORMS.find(p => p.id === to.hop).y : cat.on ? cat.y : 640) - 170, w: 140, h: 170, k: .1 });
+  if (asleep) list.push({ x: 880, y: 415, w: 360, h: 130, k: 1 });
+  else for (const o of [owner, mate]) if (o && o.x > -150) list.push({ x: o.x - 74, y: headTop(o) - 6, w: 148, h: 146, k: 1 }, { x: o.x - 95, y: headTop(o) + 140, w: 190, h: 260, k: .03 });
+  return list;
+}
+// words: [{ who, s, x, y (their mouth, or near it), thought, size, fill, color }]. avoid: more boxes, each with
+// a weight k. view.y is the top edge for words.
+function talk(c, words, view, t, avoid = [], calm = false) {
+  for (const who of placed.keys()) if (!words.some(w => w.who === who)) placed.delete(who);
+  const taken = [], left = view.x + 8, right = view.x + view.w - 8, roof = (view.y || 0) + 6, floor = (view.bottom ?? (view.y || 0) + (view.h || H)) - 8;
+  for (const word of words) {
+    const { who, s, size = 21, thought = false } = word, ax = Math.max(left + 20, Math.min(right - 20, word.x)), ay = word.y;
+    let now = placed.get(who); if (now?.s !== s || now.size !== size) now = null;
+    const cost = (x, y, w, h) => {
+      const box = { x: x - 6, y: y - 6, w: w + 12, h: h + 12 }, dx = Math.max(x - ax, 0, ax - x - w), dy = Math.max(y - ay, 0, ay - y - h);
+      return Math.hypot(dx, dy) * 1.6 + Math.abs(x + w / 2 - ax) * .25 + (y > ay ? 50 : 0) + avoid.reduce((n, a) => n + covers(box, a) * a.k, 0) + taken.reduce((n, a) => n + covers(box, a) * 2, 0);
+    };
+    let best = null;
+    const spots = shape => {
+      const { w, h } = shape, x1 = Math.max(left, right - w), y1 = Math.max(roof, floor - h);
+      const xs = [ax - w / 2, ax - w - 70, ax + 70], ys = [ay - h - 26];
+      for (let i = 0; i <= 16; i++) xs.push(left + (x1 - left) * i / 16); for (let i = 0; i <= 12; i++) ys.push(roof + (y1 - roof) * i / 12);
+      for (const p of xs) for (const q of ys) { const x = Math.max(left, Math.min(x1, p)), y = Math.max(roof, Math.min(y1, q)), n = cost(x, y, w, h); if (!best || n < best.n) best = { n, x, y, shape }; }
+    };
+    if (now) spots(now.shape); else for (const max of [300, 420, 210]) spots(wrap(c, s, size, Math.min(max, view.w - 60)));
+    const { shape } = best, { w, h } = shape;
+    if (!now) placed.set(who, now = { s, size, shape, x: best.x, y: best.y, toX: best.x, toY: best.y, t });
+    const keepX = Math.max(left, Math.min(Math.max(left, right - w), now.toX)), keepY = Math.max(roof, Math.min(Math.max(roof, floor - h), now.toY));
+    if (cost(keepX, keepY, w, h) > best.n + 260) [now.toX, now.toY] = [best.x, best.y]; else [now.toX, now.toY] = [keepX, keepY];
+    const ease = calm ? 1 : 1 - Math.exp(-Math.max(0, t - now.t) * 9); now.t = t;
+    now.x += (now.toX - now.x) * ease; now.y += (now.toY - now.y) * ease;
+    taken.push({ x: now.toX, y: now.toY, w, h }); bubble(c, now, ax, ay, word);
+  }
+}
+function bubble(c, { shape: { lines, w, h }, x, y }, ax, ay, { size = 21, thought = false, fill = C.paper, color = INK }) {
+  // The tail leaves from the nearest edge and points at whoever is talking.
+  const r = thought ? 24 : 12, px = Math.max(x + r + 12, Math.min(x + w - r - 12, ax)), py = Math.max(y + r, Math.min(y + h - r, ay));
+  const upright = ay > y + h || ay < y, ex = upright ? px : ax < x ? x : x + w, ey = upright ? (ay < y ? y : y + h) : py;
+  const d = Math.hypot(ax - ex, ay - ey) || 1, ux = (ax - ex) / d, uy = (ay - ey) / d, long = Math.min(26, d), inside = ax > x && ax < x + w && ay > y && ay < y + h;
+  if (thought && !inside) { oval(c, ex + ux * 9, ey + uy * 9, 8, 7, fill, 4); oval(c, ex + ux * 24, ey + uy * 24, 5, 4, fill, 3.5); }
   // No bristles on a bubble: people have to read it.
   const ink = k => { c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 4; c.fillStyle = fill; c.beginPath(); k(); c.fill(); c.stroke(); };
-  ink(() => c.roundRect(bx - w / 2, by - h, w, h, thought ? 24 : 12));
-  if (!thought) { const tx = Math.max(bx - w / 2 + 24, Math.min(bx + w / 2 - 24, x)); ink(() => { c.moveTo(tx - 9, by); c.lineTo(tx + 2, by + 17); c.lineTo(tx + 11, by); }); c.fillRect(tx - 8, by - 5, 18, 7); }
-  lines.forEach((l, i) => text(c, l, bx, by - h + 10 + size * .66 + i * size * 1.25, size, color));
+  ink(() => c.roundRect(x, y, w, h, r));
+  if (!thought && !inside) {
+    const [sx, sy] = upright ? [10, 0] : [0, 9], [ix, iy] = upright ? [0, ay < y ? 1 : -1] : [ax < x ? 1 : -1, 0]; // along the edge, and inwards
+    ink(() => { c.moveTo(ex - sx, ey - sy); c.lineTo(ex + ux * long, ey + uy * long); c.lineTo(ex + sx, ey + sy); });
+    c.beginPath(); c.moveTo(ex - sx * .8, ey - sy * .8); c.lineTo(ex + sx * .8, ey + sy * .8); c.lineTo(ex + sx * .8 + ix * 5, ey + sy * .8 + iy * 5); c.lineTo(ex - sx * .8 + ix * 5, ey - sy * .8 + iy * 5); c.fill();
+  }
+  lines.forEach((l, i) => text(c, l, x + w / 2, y + 10 + size * .66 + i * size * 1.25, size, color));
 }
+// Where the bubbles are, for taps and for anything that has to make way.
+NK.bubbles = () => [...placed.values()].map(b => ({ x: b.x, y: b.y, w: b.shape.w, h: b.shape.h }));
 const bar = (c, x, y, w, k) => { c.fillStyle = INK; c.beginPath(); c.roundRect(x - w / 2, y - 8, w, 18, 9); c.fill(); if (k > 0) { c.fillStyle = '#ffd35c'; c.beginPath(); c.roundRect(x - w / 2 + 2, y - 6, Math.max(14, (w - 4) * Math.min(1, k)), 14, 7); c.fill(); } };
 const pebble = (c, x, y, r, fill, rim = true) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = fill; c.fill(); if (rim) { c.strokeStyle = INK; c.lineWidth = 4; c.stroke(); } }; // a crisp disc, for signs
 
@@ -343,6 +396,7 @@ const headTop = o => (o.sitting ? 322 : 272);
 const shade = (c, x, w) => { c.save(); c.translate(x, FLOOR + 4); c.scale(1, .13); const g = c.createRadialGradient(0, 0, 10, 0, 0, w); g.addColorStop(0, 'rgba(30,14,50,.5)'); g.addColorStop(1, 'rgba(30,14,50,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, w, 0, 7); c.fill(); c.restore(); };
 // view: { x, w } in room units. particles: [{ x, y, text, life, color }]
 NK.drawScene = (c, g, view, t, { calm, particles, playing, shot = false, layers = {} }) => {
+  if (shot) placed.clear();
   const { props, cat, owner, night } = g, L = NK.lightOf(g), people = [owner, g.mate].filter(o => o && o.x > -150), asleep = night && !night.awake;
 
   // out of the window
@@ -418,11 +472,14 @@ const TAP = { glass: [1470, 490, 50, 50], plate: [1360, 495, 70, 45], scratch: [
 
 // Free play only: jobs still to do, progress, and what is on the human's mind.
 function signs(c, g, view, t, calm) {
-  const { props, cat, owner, night } = g, thoughtY = cat.y + rugward(cat) - (['sun', 'bed', 'lap'].includes(cat.settled) ? 140 : 182);
+  const { props, cat, owner, night } = g, mind = cat.y + rugward(cat) - (['sun', 'bed', 'lap'].includes(cat.settled) ? 118 : 165);
+  const speech = (x, y, look, avoid = []) => talk(c, [
+    ...(owner.sayT > 0 ? [{ who: 'owner', s: owner.say, x, y, ...look }] : []),
+    ...(cat.thoughtT > 0 ? [{ who: 'cat', s: cat.thought, x: cat.x + cat.dir * 20, y: mind, thought: true, size: 19 }] : []),
+  ], view, t, [...inTheWay(g), ...avoid], calm);
   if (night) {
     const { awake } = night;
-    if (owner.sayT > 0) bubble(c, owner.say, awake ? owner.x : 1010, awake ? 266 : 396, view);
-    if (cat.thoughtT > 0) bubble(c, cat.thought, cat.x + cat.dir * 20, thoughtY + (awake && cat.x > 1050 ? 60 : 0), view, { thought: true, size: 19 });
+    speech(awake ? owner.x : 1010, awake ? headTop(owner) - 6 : 412, {}, awake ? [] : [{ x: 1065, y: 425, w: 190, h: 34, k: 1 }]);
     if (!awake) { const x = 1160, y = 442; c.fillStyle = INK; c.beginPath(); c.roundRect(x - 90, y - 12, 180, 24, 12); c.fill(); if (night.wake > 4) { c.fillStyle = C.red; c.beginPath(); c.roundRect(x - 87, y - 9, Math.max(18, 174 * Math.min(1, night.wake / 100)), 18, 9); c.fill(); } text(c, 'Awake', x, y + 1, 16, '#fff'); }
     return;
   }
@@ -446,10 +503,8 @@ function signs(c, g, view, t, calm) {
     if (g.attention.state === 'watching') { c.fillStyle = C.paper; c.strokeStyle = INK; c.lineWidth = 4.5; c.beginPath(); c.ellipse(owner.x, top - 22, 26, 16, 0, 0, 7); c.fill(); c.stroke(); pebble(c, owner.x + (Math.sign(cat.x - owner.x) || 1) * 7, top - 22, 9, '#d92f45', false); }
     else if (g.attention.state === 'suspicious') { pebble(c, owner.x, top - 22, 18, '#ffd35c'); text(c, '?', owner.x, top - 20, 26, INK, '"Lilita One"'); }
   }
-  // Speak to one side when the cat is up on a shelf overhead, so the bubble never covers it.
-  const overhead = cat.y < 360 && Math.abs(cat.x - owner.x) < 260, sayX = overhead ? owner.x + (cat.x > owner.x ? -190 : 190) : owner.x;
-  if (owner.sayT > 0) bubble(c, owner.say, sayX, overhead ? top + 40 : top - 52, view, g.scold ? { size: 30, fill: '#d92f45', color: '#fff' } : {});
-  if (cat.thoughtT > 0) bubble(c, cat.thought, cat.x + cat.dir * (cat.carried ? 130 : 20), cat.carried ? cat.y - 90 : thoughtY, view, { thought: true, size: 19 });
+  // The mood sign sits above the head, so words start above that.
+  speech(owner.x, top - 44, g.scold ? { size: 30, fill: '#d92f45', color: '#fff' } : {}, [{ x: owner.x - 30, y: top - 44, w: 60, h: 44, k: 1 }]);
   // the human is off screen: say where, and what they are up to
   if (owner.x < view.x - 20 || owner.x > view.x + view.w + 20) {
     const left = owner.x < view.x, x = left ? view.x + 40 : view.x + view.w - 40, s = g.attention.state, y = 330, d = left ? -1 : 1;
@@ -470,7 +525,7 @@ NK.drawShot = (c, shot, line, w, h, t, calm) => {
     }
   }
   if (!line) return;
-  let size = Math.min(w * .085, h * .1, 54), lines;
+  let size = Math.min(w * .085, h * .1, 54) * (line.length > 60 ? .8 : 1), lines; // a long line leaves room for the face
   c.font = `400 ${size}px "Lilita One", sans-serif`;
   lines = ['']; for (const word of line.split(' ')) { const n = `${lines.at(-1)} ${word}`.trim(); if (c.measureText(n).width > w * .86 && lines.at(-1)) lines.push(word); else lines[lines.length - 1] = n; }
   const pop = calm ? 1 : 1 + Math.max(0, .14 - shot.t) * 3;
@@ -490,5 +545,5 @@ NK.focus = (g, who) => {
 };
 
 // For the chapters' own drawing files.
-NK.pen = { INK, C, path, box, oval, poly, limb, mark, text, bubble, teaGlass, headTop };
+NK.pen = { INK, C, path, box, oval, poly, limb, mark, text, teaGlass, headTop, talk, inTheWay };
 }

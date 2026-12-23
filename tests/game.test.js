@@ -146,7 +146,7 @@ test('at 10 PM it becomes 4 AM, and meowing wakes the human', () => {
   place(g, 850);
   for (let i = 0; i < 5; i++) { g.meow(); run(g, 0.8); }
   assert.ok(g.night.awake); assert.match(g.diary.at(-1).text, /Woke the human at [34]:/);
-  run(g, 9); assert.equal(g.phase, 'dayend');
+  run(g, 14); assert.equal(g.phase, 'dayend');
   g.nextDay(); assert.equal(g.day, 2); assert.equal(g.clock, 7 * 60); assert.equal(g.night, null);
 });
 
@@ -177,7 +177,7 @@ test('being caught holds the world for the cat’s face, then the human’s', ()
   const g = film(make()); stare(g); place(g, SPOT.scratch); run(g, 0.4, { act: true });
   assert.equal(g.shot.who, 'cat'); const { clock } = g;
   run(g, 1.8); assert.equal(g.shot.who, 'owner'); assert.equal(g.shot.caption, 'Not the sofa!'); assert.equal(g.clock, clock);
-  run(g, 1.6); assert.equal(g.shot, null); assert.ok(g.scold); assert.ok(g.clock > clock);
+  run(g, 2.8); assert.equal(g.shot, null); assert.ok(g.scold); assert.ok(g.clock > clock);
 });
 
 test('a fresh press ends a close-up, but a direction already held does not', () => {

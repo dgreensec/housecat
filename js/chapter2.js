@@ -177,7 +177,7 @@ class Chapter2 extends Story {
       case 'bowl eat': this.emit('munch'); this.think('One piece. ...I’m full. But nobody must ever find out.'); break;
       case 'window swing':
         f.curtainsOpen = true;
-        this.scene([[0.1, () => { this.emit('scratch'); this.think('Wheee—', 1); this.sliding = true; }], [1, () => { this.sliding = false; this.curtain = 1; this.emit('thud'); this.think('The moon! Free light. And there are birds on the wires, fast asleep.'); }]]); break;
+        this.scene([[0.1, () => { this.emit('scratch'); this.think('Wheee—', 1); this.sliding = true; }], [1, () => { this.sliding = false; this.curtain = 1; this.emit('thud'); this.think('The moon! Free light. And there are birds on the wires, fast asleep.'); }, 'now']]); break;
       case 'window open': this.emit('open', { what: 'wires' }); break;
       case 'beam open': this.emit('open', { what: 'mirrors' }); break;
       case 'clock open': this.emit('open', { what: 'clock' }); break;
@@ -389,7 +389,7 @@ class Chapter2 extends Story {
       // Nobody is drawn praying. The cat waits on the windowsill, and it gets light.
       [3, () => { this.emit('fade'); owner.x = AWAY; this.mate = null; Object.assign(cat, { on: 'sill', x: 745, y: 398, dir: -1 }); this.watch = 745; }],
       [0.4, () => { this.zoom({ who: sill, length: 4, mood: 'plain', caption: 'And now it’s the quiet part.' }, { who: sill, length: 4.6, mood: 'plain', caption: 'I don’t sing in the quiet part. Even I have rules.' }); }],
-      [4.4, () => { this.emit('fade'); this.night = null; this.clock = 6 * 60; }],
+      [4.4, () => { this.emit('fade'); this.night = null; this.clock = 6 * 60; }, 'now'],
       [4.8, () => { this.emit('fade'); both(530, 930); this.zoom({ who: { x: 695, y: 600, size: 330 }, length: 2.2, mood: 'plain', caption: 'Hang on. What is THAT?' }); }],
       [2.6, () => { this.walk = this.route('floor', 700); this.think('It’s been a tube by the window my whole life. Now it’s flat. And it’s soft. And somebody wants to put it away.'); }],
       [5.6, () => { this.claimRug(); }],

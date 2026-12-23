@@ -1,7 +1,7 @@
 // The extra things on show in the point-and-click chapters, drawn in layers over the living room.
 {
 const NK = globalThis.NK ||= {};
-const { INK, C, path, box, oval, poly, limb, bubble, headTop } = NK.pen;
+const { INK, C, path, box, oval, poly, limb, talk, inTheWay, headTop } = NK.pen;
 const { FLOOR } = NK;
 
 function phone(c, x, y) { c.save(); c.translate(x, y); c.rotate(-.12); box(c, -13, -40, 26, 42, 5, INK, 4); box(c, -9, -35, 18, 30, 2, '#bcd8cf', 0); c.restore(); }
@@ -92,14 +92,13 @@ NK.storyLayers = (c, s, view, t, { calm, picked, sniff, shot }) => {
       const chosen = picked && !s.busy() && s.spots().find(p => p.id === picked);
       if (chosen && !s.leap) { const [x, y, w, h] = chosen.hit, e = 5 + Math.sin(T * 5) * 3, n = 24; for (const [lw, col] of [[11, INK], [5, '#ffd35c']]) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = c.lineJoin = 'round'; for (const [px, py, sx, sy] of [[x - e, y - e, 1, 1], [x + w + e, y - e, -1, 1], [x - e, y + h + e, 1, -1], [x + w + e, y + h + e, -1, -1]]) { c.beginPath(); c.moveTo(px + sx * n, py); c.lineTo(px, py); c.lineTo(px, py + sy * n); c.stroke(); } } }
       if (s.leap && !s.leap.flying) return;
-      const size = Math.max(21, Math.min(27, 17 / view.px)), top = headTop(s.owner);
-      if (s.owner.sayT > 0 && s.owner.x > -100) bubble(c, s.owner.say, s.sayAt?.x ?? s.owner.x, s.sayAt?.y ?? top - 40, view, { size });
-      if (s.mate?.sayT > 0 && s.mate.x > -100) bubble(c, s.mate.say, s.mate.x, headTop(s.mate) - 40, view, { size });
-      if (s.voice) bubble(c, s.voice, 150, 210, view, { size }); // from behind the kitchen door
-      if (cat.thoughtT > 0) { // over the cat's head, or off to the side of a human who is talking
-        const side = Math.sign(cat.x - s.owner.x) || 1, crowded = s.owner.sayT > 0 && Math.abs(cat.x - s.owner.x) < 170 && cat.y < 600;
-        bubble(c, cat.thought, cat.x + (crowded ? side * 130 : cat.dir * 20), cat.y - (['sun', 'rug', 'lap'].includes(cat.settled) ? 120 : cat.settled === 'box' ? 140 : 182), view, { thought: true, size });
-      }
+      const size = Math.max(21, Math.min(27, 17 / view.px));
+      const say = (who, o, x = o.x, y = headTop(o) - 8) => (o?.sayT > 0 && o.x > -100 ? [{ who, s: o.say, x, y, size }] : []);
+      talk(c, [
+        ...say('owner', s.owner, s.sayAt?.x, s.sayAt?.y), ...say('mate', s.mate || {}),
+        ...(s.voice ? [{ who: 'voice', s: s.voice, x: 122, y: 300, size }] : []), // from behind the kitchen door
+        ...(cat.thoughtT > 0 ? [{ who: 'cat', s: cat.thought, x: cat.x + cat.dir * 20, y: cat.y - (['sun', 'rug', 'lap', 'box'].includes(cat.settled) ? 110 : 165), thought: true, size }] : []),
+      ], view, t, [...inTheWay(s), ...(view.avoid || []), ...(chosen ? [{ x: chosen.hit[0], y: chosen.hit[1], w: chosen.hit[2], h: chosen.hit[3], k: .04 }] : [])], calm);
     },
   };
 };

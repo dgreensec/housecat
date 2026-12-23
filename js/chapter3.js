@@ -230,7 +230,7 @@ class Chapter3 extends Story {
   squirt(line, thought) {
     this.scene([
       [0, () => { this.owner.dir = this.headDir = Math.sign(this.cat.x - this.owner.x) || 1; this.speak(line); }],
-      [0.5, () => { this.soaked = 0.8; this.spray = this.headDir; this.emit('psst'); this.animate('caught', 0.9); }],
+      [0.5, () => { this.soaked = 0.8; this.spray = this.headDir; this.emit('psst'); this.animate('caught', 0.9); }, 'now'],
       [1, () => { this.think(thought); this.owner.dir = 1; this.headDir = this.restDir(); this.walk = this.route('floor', this.cat.x > 1300 ? 1700 : 1010); }],
     ]);
   }
@@ -330,7 +330,7 @@ class Chapter3 extends Story {
     this.scene([
       [0.3, () => { this.emit('fade'); Object.assign(cat, { on: 'floor', y: 640, x: 900, dir: -1, mouth: 'chicken' }); this.walk = this.route('floor', 425); }],
       [1.7, () => { this.headDir = 1; this.speak('And now, finally, my chick—'); }],
-      [1.8, () => { this.react('startle', 1.2); this.emit('caught'); this.speak('MY CHICKEN!'); this.zoom({ who: 'owner', mood: 'shock', length: 1.8 }); }],
+      [1.8, () => { this.react('startle', 1.2); this.emit('caught'); this.speak('MY CHICKEN!'); this.zoom({ who: 'owner', mood: 'shock', length: 1.8 }); }, 'now'],
       [1.9, () => { cat.dir = 1; this.headDir = -1; this.speak('NO, KITTY! Right. You asked for it.'); this.zoom({ who: 'cat', length: 1.6, caption: '...mpf.' }, { who: 'owner', length: 3.6 }); }],
       [2.2, () => { this.soaked = 0.9; this.spray = 0; this.emit('psst'); this.react('sneeze', 2.2); this.speak('Pfffbt.'); }],
       [2.4, () => { this.speak('...it’s pointing at me.'); }],

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 for (const f of ['data', 'game', 'story', 'verbs', 'chapter1', 'chapter2', 'chapter3', 'chapter4']) require(`../js/${f}.js`);
 const { CHAPTERS, VERBS, tryVerb, the, phrase } = globalThis.NK;
-const settle = g => { let n = 0; do { g.update(1 / 60); assert.ok(++n < 60 * 90, 'never finished'); } while (g.busy() || g.walk.length || g.arrived); };
+const settle = g => { let n = 0; do { g.update(1 / 60); assert.ok(++n < 60 * 240, 'never finished'); } while (g.busy() || g.walk.length || g.arrived); };
 const verb = id => VERBS.find(v => v.id === id);
 
 // Any mix of flags, from a fixed list of random numbers, so a failure can be repeated.

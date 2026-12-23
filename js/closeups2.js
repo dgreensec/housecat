@@ -34,7 +34,7 @@ Object.assign(NK.CLOSEUPS, {
       make('p', { textContent: 'High ones and low ones, like notes in a song. If only I had something to play it on.' })));
   },
 
-  mirrors({ story, open, close }) {
+  mirrors({ story, open, closeAfter }) {
     const size = 46, colors = { a: '#cf5a52', b: '#4f78ad', c: '#e9b551', d: '#5f9460', e: '#8264a0', f: '#e6a39c' };
     const marks = { a: '<circle r="6"/>', b: '<path d="M-5.5-5.5h11v11h-11z"/>', c: '<path d="M0-7 7 5H-7z"/>', d: '<path d="M0-8 7 0 0 8-7 0z"/>', e: '<path d="M-2.5-7h5v4.500h4.500v5H2.500V7h-5V2.500H-7v-5h4.500z"/>', f: '<ellipse rx="4" ry="6"/>' };
     const names = { a: 'red', b: 'blue', c: 'yellow', d: 'green', e: 'purple', f: 'the spoon' };
@@ -61,7 +61,7 @@ Object.assign(NK.CLOSEUPS, {
     const turn = e => {
       const id = e.target.closest?.('.mirror')?.dataset.id; if (!id || story().flags.lit) return;
       story().turnMirrors(id); const beam = draw(); audio.play('bump'); msg.textContent = beam.hit ? 'Good morning.' : '';
-      if (beam.hit) { audio.play('gleam'); setTimeout(close, 1100); }
+      if (beam.hit) { audio.play('gleam'); closeAfter(msg); }
     };
     pic.addEventListener('click', turn);
     pic.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(e); } });
@@ -71,7 +71,7 @@ Object.assign(NK.CLOSEUPS, {
     open('The moonbeam', root);
   },
 
-  clock({ story, open, close }) {
+  clock({ story, open, closeAfter }) {
     const show = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
     const label = n => `${n < 0 ? '−' : '+'}${show(Math.abs(n))}`;
     const screen = make('p', { className: 'digits' }), dots = make('p', { className: 'dots' }), msg = make('p', { className: 'msg' });
@@ -82,7 +82,7 @@ Object.assign(NK.CLOSEUPS, {
         if (busy) return;
         const { time, result } = story().pressClock(i);
         audio.play('bump'); msg.textContent = ''; draw(time);
-        if (result === 'set') { busy = true; msg.textContent = 'Half past four. That’s right.'; audio.play('done'); setTimeout(close, 1000); }
+        if (result === 'set') { busy = true; msg.textContent = 'Half past four. That’s right.'; audio.play('done'); closeAfter(msg); }
         if (result === 'reset') { busy = true; dots.textContent = '●'.repeat(CLOCK.presses); setTimeout(() => { busy = false; audio.play('wrong'); draw(); msg.textContent = 'Blink, blink. Back to 1:30. Six presses is all it puts up with.'; }, 900); }
       } });
       b.setAttribute('aria-label', `Press ${label(CLOCK.buttons[i])} and ${label(CLOCK.buttons[i + 1])} together`); return b;
@@ -92,7 +92,7 @@ Object.assign(NK.CLOSEUPS, {
       make('p', { textContent: 'Four little buttons. One big paw. It always lands on two at once.' }), msg, button('Start again', () => { if (busy) return; story().resetClock(); msg.textContent = ''; draw(); })));
   },
 
-  glasses({ story, open, close }) {
+  glasses({ story, open, closeAfter }) {
     let played = [], thirsty = false, done = false;
     const row = make('div', { className: 'glasses' }), sheet = make('div'), msg = make('p', { className: 'msg' });
     const tune = () => { sheet.innerHTML = svg('0 0 340 165', `<rect width="340" height="165" rx="8" fill="#fff"/>${wires(340)}${SONG.map((_, i) => `<path d="M${46 * i + 20} 157h22" stroke="${DARK}" stroke-width="4" stroke-linecap="round" opacity="${i < played.length ? 1 : .25}"/>`).join('')}${played.map((g, i) => bird(46 * i + 32, noteOf(story().flags.levels[g]))).join('')}`, `Played so far: ${played.map(g => noteOf(story().flags.levels[g])).join(', ') || 'nothing'}`); };
@@ -110,7 +110,7 @@ Object.assign(NK.CLOSEUPS, {
       if (played.length === SONG.length) played = [];
       played.push(i); audio.note(noteOf(story().flags.levels[i])); msg.textContent = ''; tune();
       if (played.length < SONG.length) return;
-      if (story().playSong(played)) { done = true; msg.textContent = 'That’s it. That’s the birds.'; setTimeout(close, 900); return; }
+      if (story().playSong(played)) { done = true; msg.textContent = 'That’s it. That’s the birds.'; closeAfter(msg); return; }
       setTimeout(() => { if (played.length === SONG.length) { audio.play('wrong'); msg.textContent = 'That’s a song, but it’s not the birds’ song.'; played = []; tune(); } }, 900);
     };
     const sip = button('', () => { thirsty = !thirsty; msg.textContent = thirsty ? 'Which one?' : ''; draw(); });

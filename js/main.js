@@ -208,8 +208,7 @@ function frame(now) {
   fade = Math.max(0, fade - dt);
   drawScene(c, game, { x, y, w, h }, clock, { calm: motion.matches, particles: shot ? [] : particles, playing: playing && !shot, shot: !!shot });
   if (shot) {
-    const said = shot.who === 'owner' ? game.owner.sayT > 0 && game.owner.say : game.cat.thoughtT > 0 && game.cat.thought;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0); drawShot(c, shot, shot.caption ?? said, canvas.width / dpr, canvas.height / dpr, clock, motion.matches);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); drawShot(c, shot, game.shotLine(), canvas.width / dpr, canvas.height / dpr, clock, motion.matches);
   }
   if (fade) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = Math.min(1, fade); c.fillStyle = '#1b1450'; c.fillRect(0, 0, canvas.width, canvas.height); c.globalAlpha = 1; }
   requestAnimationFrame(frame);

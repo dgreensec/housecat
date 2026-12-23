@@ -5,7 +5,7 @@
 // First the tables, then the rules. Nothing here calls the browser.
 {
 const NK = globalThis.NK ||= {};
-const { Story, AWAY, FLOOR } = NK;
+const { Story, AWAY, FLOOR, lasting } = NK;
 
 const GOALS = [
   { id: 'lantern', name: 'The lantern', flag: 'lanternLit' },
@@ -168,7 +168,7 @@ class Chapter4 extends Story {
   hear(id) { if (this.heard(id)) return; this.flags.heard.push(id); this.emit('clue', { id }); this.emit('save'); }
   get lock() { return LOCK; }
   // Somebody shouting from the kitchen.
-  shout(text) { this.cat.thoughtT = 0; Object.assign(this.owner, { say: '', sayT: 0 }); this.voice = this.named(text); this.voiceT = Math.max(2.4, text.length * 0.07); }
+  shout(text) { this.cat.thoughtT = 0; Object.assign(this.owner, { say: '', sayT: 0 }); this.voice = this.named(text); this.voiceT = lasting(text); this.voiceUnread = true; this.newest = this.time; }
 
   verbs(id) {
     const f = this.flags, look = ['look', 'Sniff it'], waiting = this.allDone();
@@ -472,7 +472,7 @@ class Chapter4 extends Story {
   }
 
   tick(dt) {
-    if (this.voiceT > 0 && (this.voiceT -= dt) <= 0) this.voice = null;
+    if (this.voice && !(this.shot && this.voiceUnread) && (this.voiceT -= dt) <= 0) this.voice = null;
     const to = this.flags.given ? (!this.setting ? 0.26 : this.feast ? -0.4 : this.rug > 1 ? -0.2 : 0) : this.sunTo();
     this.sun += Math.max(-dt * 0.06, Math.min(dt * 0.06, to - this.sun));
     // Closed halfway through the ending: pick it up from the sunset.

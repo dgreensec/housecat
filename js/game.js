@@ -13,6 +13,11 @@ NK.clockText = m => {
   return `${h % 12 || 12}:${String(t % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 };
 
+// How long words stay up, in seconds: unhurried, for someone who is looking at the cat as well.
+const readTime = text => Math.max(2.2, 1.6 + text.length * 0.09);
+// Under 1.5 seconds is a noise in time with the action, such as a sneeze. Anything else stays long enough to read.
+const lasting = (text, t = 0) => (t > 0 && t <= 1.5 ? t : Math.max(t, readTime(text)));
+
 class Game {
   constructor(saved = {}, random = Math.random) {
     this.random = random;
@@ -90,13 +95,25 @@ class Game {
 
   emit(type, data = {}) { this.events.push({ type, ...data }); }
   drain() { return this.events.splice(0); }
-  think(text, t = 2.6) { this.cat.thought = text; this.cat.thoughtT = t; }
-  speak(text, t = 2.4) { this.owner.say = text; this.owner.sayT = t; }
+  think(text, t) { this.cat.thought = text; this.cat.thoughtT = lasting(text, t); }
+  speak(text, t) { this.owner.say = text; this.owner.sayT = lasting(text, t); }
   // One-shot animations. animT and reactT count up from 0; the lengths are in the call.
   animate(name, length) { Object.assign(this.cat, { anim: name, animT: 0, animLength: length }); }
   react(name, length) { Object.assign(this.owner, { react: name, reactT: 0, reactLength: length }); }
   // Close-ups. "hold" stops the world while the face does its work, and any fresh press cuts it short.
-  film(shots) { if (this.closeups) this.shot = { ...shots[0], t: 0, x: null, next: shots.slice(1) }; }
+  film(shots) {
+    if (!this.closeups) return;
+    const [first, ...next] = shots.map(s => ({ ...s, length: s.caption?.length > 12 ? Math.max(s.length, readTime(s.caption)) : s.length })); // a yelp can be quick, a sentence can't
+    this.shot = { ...first, t: 0, x: null, next };
+  }
+  // The words under a close-up: its own caption, or whatever the one in the picture is saying.
+  shotLine() {
+    const { shot, owner, mate, cat } = this;
+    if (shot.caption !== undefined) return shot.caption;
+    if (shot.who === 'cat') return cat.thoughtT > 0 ? cat.thought : '';
+    if (owner.sayT > 0) return owner.say;
+    return shot.who !== 'owner' && mate?.sayT > 0 ? mate.say : '';
+  }
   isGroggy() { return this.groggy && !this.night && this.clock < 10 * 60; }
   flop(i) {
     this.cat.flop = FLOPS[i];
@@ -372,7 +389,7 @@ class Game {
     s.x ??= input.x; // a direction already held when the shot began does not count as a new press
     if (s.hold && (input.jump || input.down || input.actPressed || input.x && input.x !== s.x)) { this.shot = null; return false; }
     if (!input.x) s.x = 0;
-    if ((s.t += dt) >= s.length) this.shot = s.next.length ? { ...s.next[0], t: 0, x: s.x, next: s.next.slice(1) } : null;
+    if (!this.night?.waiting && (s.t += dt) >= s.length) this.shot = s.next.length ? { ...s.next[0], t: 0, x: s.x, next: s.next.slice(1) } : null;
     if (!s.hold) return false;
     this.updateAnimations(dt);
     return true;
@@ -488,8 +505,12 @@ class Game {
     this.moveCat(dt, input);
     if (night.awake) {
       const [a, b, c] = night.words, lines = [[0.7, a], [2.7, b], [4.7, c]];
+      // Nothing moves on until the last line has been up long enough to read.
+      const next = lines[night.line]?.[0] ?? (night.t < 7.25 ? 7.25 : Infinity), unread = this.owner.sayT > 0 || night.t > 5.9 && this.cat.thoughtT > 0;
+      night.waiting = unread && night.t + dt > next;
+      if (night.waiting) return;
       night.t += dt;
-      while (night.line < lines.length && night.t > lines[night.line][0]) this.speak(lines[night.line++][1], 2);
+      while (night.line < lines.length && night.t > lines[night.line][0]) this.speak(lines[night.line++][1]);
       const passed = s => night.t > s && night.t - dt <= s;
       if (passed(4.6)) this.owner.dir = Math.sign(cat.x - this.owner.x) || -1;
       if (passed(5.9)) this.think('It was 90% full.', 2.2);
@@ -790,5 +811,5 @@ Game.CHATTER = { id: 'chatter', name: 'Gesundheit', verb: 'Chatter back!', kind:
 Game.DIGNITY = { id: 'dignity', name: 'Dignity Recovery', verb: 'Act natural', kind: 'tap', time: 1 };
 Game.BED = { id: 'bed', name: 'Bedtime', verb: 'Flop on the human', kind: 'settle', time: 4 };
 
-Object.assign(NK, { Game, ACT });
+Object.assign(NK, { Game, ACT, readTime, lasting });
 }

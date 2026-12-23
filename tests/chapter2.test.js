@@ -6,7 +6,7 @@ const { Chapter, ITEMS, puzzle: { CLOCK, MIRRORS, SONG, LEVELS, CHART, noteOf, t
 
 const make = saved => new Chapter(saved, () => 0.5);
 const wait = (g, s = 0.1) => { for (let i = 0; i < s * 60; i++) g.update(1 / 60); };
-const settle = g => { let n = 0; do { g.update(1 / 60); assert.ok(++n < 60 * 90, 'never finished'); } while (g.phase === 'story' && (g.busy() || g.walk.length || g.arrived)); };
+const settle = g => { let n = 0; do { g.update(1 / 60); assert.ok(++n < 60 * 240, 'never finished'); } while (g.phase === 'story' && (g.busy() || g.walk.length || g.arrived)); };
 const act = (g, id, verb) => { assert.ok(g.spots().some(s => s.id === id), `${id} is there`); assert.ok(g.verbs(id).some(v => v.id === verb), `${id} ${verb} is offered`); g.act(id, verb); settle(g); };
 const use = (g, item, id) => { assert.ok(g.has(item), item); g.use(item, id); settle(g); };
 

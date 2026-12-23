@@ -109,7 +109,9 @@ NK.storyView = stage => {
     if (!tale || !d) return;
     if (tale.leap) { if (!tale.leap.flying && !(lifted && tale.launch())) tale.setAim(0, 0); return; }
     if (!lifted || d.far) return;
-    const p = toRoom(e), spot = tale.spotAt(p.x, p.y, 16 / d.s);
+    const p = toRoom(e), onWords = NK.bubbles().some(b => p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h);
+    if ((onWords || tale.busy()) && tale.hush() || onWords) return; // read it: on to the next
+    const spot = tale.spotAt(p.x, p.y, 16 / d.s);
     pan = 0;
     if (spot) { ui.tapSpot(spot); return; }
     ui.drop();
@@ -132,6 +134,7 @@ NK.storyView = stage => {
       return;
     }
     if (e.key >= '1' && e.key <= '9') ui.pickVerb(e.key - 1);
+    if (['Enter', ' '].includes(e.key) && e.target.tagName !== 'BUTTON' && tale.busy()) { e.preventDefault(); tale.hush(); return; }
     if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') ui.go();
     const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!by || tale.busy()) return;
@@ -157,11 +160,11 @@ NK.storyView = stage => {
     return { x: between(camera, 0, W - vw), y: Math.max(0, H - ch / scale), s: scale };
   }
 
-  // The goals and buttons sit over the wall. They make way for a close-up, and the goals for anyone talking there.
-  function tidy(shot, seen) {
-    const { cat, owner, mate, voice } = tale, note = $('note'), right = seen.x + (note.offsetLeft + note.offsetWidth + 40) / seen.px, low = seen.y + (note.offsetTop + note.offsetHeight + 110) / seen.px;
-    const talking = [[cat.thoughtT, cat.x, cat.y - 182], [owner.sayT, owner.x, 285], [mate?.sayT, mate?.x, 235], [voice ? 1 : 0, 150, 210]];
-    note.classList.toggle('away', talking.some(([t, x, y]) => t > 0 && x - 150 < right && y < low));
+  // The buttons and goals lie over the wall: boxes, in room units, for words to keep clear of. k: how badly.
+  const cover = (el, seen, k) => { const r = el.getBoundingClientRect(), o = canvas.getBoundingClientRect(); return { x: seen.x + (r.left - o.left) / seen.px, y: seen.y + (r.top - o.top) / seen.px, w: r.width / seen.px, h: r.height / seen.px, k }; };
+  // They make way for a close-up, and the goals for the cat, or any words that had nowhere else to go.
+  function tidy(shot, note) {
+    $('note').classList.toggle('away', [NK.pen.inTheWay(tale)[0], ...NK.bubbles()].some(b => b.x < note.x + note.w && b.x + b.w > note.x && b.y < note.y + note.h && b.y + b.h > note.y));
     $('stage').classList.toggle('shot', shot);
   }
 
@@ -185,12 +188,12 @@ NK.storyView = stage => {
     c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
     c.drawImage(stage.room, 0, 0, W, H);
     const seen = { x, y, w: cw / s, h: ch / s, px: s / stage.dpr };
-    tidy(!!shot, seen);
-    drawScene(c, tale, seen, clock, { calm, particles: shot ? [] : particles, playing: false, shot: !!shot, layers: NK.storyLayers(c, tale, { ...seen, y: y + ($('tools').offsetTop + $('tools').offsetHeight + 4) / seen.px }, clock, { calm, picked: ui.picked, sniff, shot: !!shot }) });
-    c.restore();
+    const note = cover($('note'), seen, .15);
+    seen.avoid = [note, cover($('tools'), seen, 1), cover($('line'), seen, 1)];
+    drawScene(c, tale, seen, clock, { calm, particles: shot ? [] : particles, playing: false, shot: !!shot, layers: NK.storyLayers(c, tale, seen, clock, { calm, picked: ui.picked, sniff, shot: !!shot }) });
+    c.restore(); tidy(!!shot, note);
     if (shot && !leap) {
-      const { owner, cat } = tale, said = shot.who === 'owner' ? owner.sayT > 0 && owner.say : shot.who === 'cat' && cat.thoughtT > 0 && cat.thought;
-      c.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0); drawShot(c, shot, shot.caption ?? said, cw / stage.dpr, ch / stage.dpr, clock, calm);
+      c.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0); drawShot(c, shot, tale.shotLine(), cw / stage.dpr, ch / stage.dpr, clock, calm);
     }
     if (fade) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = Math.min(1, fade); c.fillStyle = '#1b1450'; c.fillRect(0, 0, cw, ch); c.globalAlpha = 1; }
     if ($('said').textContent !== tale.cat.thought) $('said').textContent = tale.cat.thought;

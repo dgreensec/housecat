@@ -3,7 +3,7 @@
 // and the chapter's puzzle methods, then draws whatever state results.
 {
 const NK = globalThis.NK ||= {};
-const { Game, PLATFORMS, FLOOR, CATS, RUG } = NK;
+const { Game, PLATFORMS, FLOOR, CATS, RUG, readTime, lasting } = NK;
 const levelOf = id => PLATFORMS.find(p => p.id === id).y;
 const STILL = { x: 0, jump: false, down: false, act: false, actPressed: false };
 const AWAY = -600; // where the human stands when they are not in the room
@@ -46,6 +46,7 @@ class Story extends Game {
     this.mateWalk = null;
     this.rug = 0; // prayer rugs rolled out: 0, 1 or 2
     this.misses = 0; this.chat = 0;
+    this.newest = 0; // when the latest words went up
     Object.assign(this.cat, { x: 700, y: FLOOR, dir: 1 });
     Object.assign(this.owner, { who: tables.WHO || 'her', plan: [], task: 'tv', sitting: true, react: null, sayT: 0 });
     this.shot = null;
@@ -73,15 +74,47 @@ class Story extends Game {
   busy() { return this.queue.length > 0 || this.wait > 0 || !!this.leap || !!this.ownerWalk?.hold || this.phase !== 'story'; }
   spots() { return this.tables.SPOTS; }
 
-  think(text, t) { super.think(this.named(text), t ?? Math.max(2.6, text.length * 0.07)); }
-  // One of them at a time, so no bubble covers another.
-  speak(text, t) { if (this.mate) Object.assign(this.mate, { say: '', sayT: 0 }); super.speak(this.named(text), t ?? Math.max(2.4, text.length * 0.07)); }
-  answer(text, t) { Object.assign(this.owner, { say: '', sayT: 0 }); Object.assign(this.mate, { say: this.named(text), sayT: t ?? Math.max(2.4, text.length * 0.07) }); }
+  // unread: nobody has had time to read it yet, so a scene waits for it. Only a new command or hush() cuts that short.
+  think(text, t) { const { cat } = this; cat.unread = false; super.think(this.named(text), this.after(text, t)); cat.unread = true; this.newest = this.time; }
+  // One of the humans at a time.
+  speak(text, t) { if (this.mate) Object.assign(this.mate, { say: '', sayT: 0 }); const { owner } = this; owner.unread = false; super.speak(this.named(text), this.after(text, t)); owner.unread = true; this.newest = this.time; }
+  answer(text, t) { Object.assign(this.owner, { say: '', sayT: 0 }); this.mate.unread = false; Object.assign(this.mate, { say: this.named(text), sayT: this.after(text, t), unread: true }); this.newest = this.time; }
+  // With two bubbles up at once, there is twice as much to read.
+  after(text, t) {
+    const { cat, owner } = this, base = lasting(text, t);
+    return base <= 1.5 ? base : base + Math.max(0, cat.unread ? cat.thoughtT : 0, owner.unread ? owner.sayT : 0);
+  }
+  // Is there anything on screen, or about to be, that still needs reading?
+  reading() {
+    const { cat, owner, mate, shot } = this;
+    return !!(cat.unread && cat.thoughtT > 0 || owner.unread && owner.sayT > 0 || mate?.unread && mate.sayT > 0 || this.voice && this.voiceUnread || shot && (this.captionUp() || shot.next.some(s => s.caption)));
+  }
+  captionUp() { const { shot: s } = this; return !!s.caption && s.t < Math.max(s.length, readTime(s.caption)); }
+  skim() { for (const o of [this.cat, this.owner, this.mate]) if (o) o.unread = false; this.voiceUnread = false; }
+  // The player has read it: clear the words away. Returns false if there were none, or they only just came up.
+  hush() {
+    const { cat, owner, mate, shot } = this;
+    if (this.time - this.newest < 0.5) return false;
+    if (shot?.caption) { if (shot.t < 0.5) return false; shot.length = shot.t; shot.read = true; return true; }
+    if (shot ? !this.shotLine() : !(cat.thoughtT > 0 || owner.sayT > 0 || mate?.sayT > 0 || this.voice)) return false;
+    if (!shot || shot.who === 'cat') cat.thoughtT = 0;
+    if (!shot || shot.who !== 'cat') { owner.sayT = 0; if (mate) mate.sayT = 0; }
+    if (!shot) this.voiceT = 0;
+    return true;
+  }
+  // A close-up stays until its words are read.
+  updateShot(dt, input) {
+    const { shot } = this;
+    const more = !shot.read && (shot.caption ? shot.t < readTime(shot.caption) : shot.caption === undefined && this.shotLine() && this.reading());
+    if (more && shot.t + dt >= shot.length) shot.length = shot.t + dt * 2;
+    return super.updateShot(dt, input);
+  }
   // The cat goes by its own name, except when it is being told no.
   named(text) { return text.replace(/(no, )?Kitty/gi, (all, no) => (no || all !== 'Kitty' ? all : this.name)); }
 
   // A scene is a list of [seconds to wait first, what to do]. Flags are set before a scene starts,
-  // never during it, so closing the game halfway through one loses nothing.
+  // never during it, so closing the game halfway through one loses nothing. Each step waits until what
+  // was said before it has been read, unless 'now' comes after it.
   scene(steps) { this.later = []; this.headDir &&= this.restDir(); this.queue.push(...steps); this.emit('save'); }
   // The human answers a moment later, with a glance, while the player gets on with things.
   reply(text, wait = 0.5) {
@@ -118,6 +151,7 @@ class Story extends Game {
 
   approach(id, then) {
     if (this.busy()) return;
+    this.skim();
     const spot = this.spots().find(s => s.id === id); if (!spot) return;
     if (!this.cat.on) { this.pending = () => this.approach(id, then); return; }
     if (!spot.at || spot.id === 'box' && this.cat.settled === 'box') { this.walk = []; this.arrived = then; return; }
@@ -191,8 +225,10 @@ class Story extends Game {
     if (this.shot) this.updateShot(dt, STILL);
     this.updateAnimations(dt);
     for (const k of ['face', 'meowWait']) this[k] = Math.max(0, this[k] - dt);
-    if (cat.thoughtT > 0) cat.thoughtT -= dt;
-    if (owner.sayT > 0) owner.sayT -= dt;
+    // Words hidden by a close-up of something else keep until it is over.
+    const { shot } = this, own = shot && shot.caption === undefined;
+    if (cat.thoughtT > 0 && (!shot || !cat.unread || own && shot.who === 'cat')) cat.thoughtT -= dt;
+    if (owner.sayT > 0 && (!shot || !owner.unread || own && shot.who !== 'cat')) owner.sayT -= dt;
     cat.settledT = cat.settled ? cat.settledT + dt : 0;
     if (cat.dirty && cat.idle > 9) cat.dirty = false;
 
@@ -216,6 +252,7 @@ class Story extends Game {
     while (this.queue.length && this.wait <= 0) {
       const next = this.queue[0];
       if (!next.started) { next.started = true; this.wait = next[0]; if (this.wait > 0) break; }
+      if (next[2] !== 'now' && this.reading()) break;
       this.queue.shift(); next[1](); this.wait = 0;
     }
   }
@@ -225,7 +262,8 @@ class Story extends Game {
   updateMate(dt) {
     const { mate, mateWalk: w } = this;
     if (!mate) { this.mateWalk = null; return; }
-    if (mate.sayT > 0) mate.sayT -= dt;
+    const { shot } = this;
+    if (mate.sayT > 0 && (!shot || !mate.unread || shot.caption === undefined && typeof shot.who === 'object')) mate.sayT -= dt;
     mate.reactT += dt; if (mate.react && mate.reactT >= mate.reactLength) mate.react = null;
     mate.walking = !!w; if (!w) return;
     const d = w.x - mate.x, step = w.speed * dt;
