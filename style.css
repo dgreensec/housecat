@@ -160,8 +160,8 @@ dialog h2 { font-size: 32px; }
 @media (max-width: 1000px) and (min-width: 761px) and (min-height: 521px) { #verbs { grid-template-columns: repeat(5, 74px); } #verbs svg { width: 48px; height: 48px; } #verbs button { font-size: 14px; } #bag { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 124px; overflow-y: auto; } }
 .title #hud, .title #controls, .title #hint { visibility: hidden; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-svg.painted, .album svg, .wires svg, .pulley > div:nth-child(2) svg { filter: url(#painted); }
-#closeup { width: min(560px, calc(100vw - 20px)); padding: 16px; }
+svg.painted, .album svg:not(:has(image)), .wires svg:not(:has(image)), .pulley > div:nth-child(2) svg:not(:has(image)) { filter: url(#painted); }
+#closeup { width: min(560px, calc(100vw - 20px)); padding: 16px; background: var(--paper) url(art/props/paper.webp) center / cover; }
 #closeup header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
 #closeup h2 { font-size: 26px; } #closeup header button { flex: none; }
 #closeup-body > div { display: grid; gap: 12px; } #closeup-body > div:focus { outline: none; }

@@ -35,7 +35,7 @@ Progress saves in the browser.
 
 ## Look
 
-The room, eight things in it (the plant, vase, lantern, bird, food bowl, dates, rolled rug and box), both cats and the couple come from painted pictures in `art/`. Everything else, such as what they hold and the puzzle close-ups, is painted by code. If a picture doesn't load, the code paints that thing instead. The Home Screen icons are Snax's face from the same code. Each piece of scenery is painted once and kept, then the hour's light is laid over the top, so a morning, a sunset and 4 AM all come from the same painting. Pick Snax or Cuddlez on the title screen.
+The room, eight things in it (the plant, vase, lantern, bird, food bowl, dates, rolled rug and box), both cats and the couple come from painted pictures in `art/`. So do the things in the bag and in the puzzle close-ups, from `art/props/`. Everything else, such as what they hold and whatever a puzzle has to be read from, is painted by code. If a picture doesn't load, the code paints that thing instead. The Home Screen icons are Snax's face from the same code. Each piece of scenery is painted once and kept, then the hour's light is laid over the top, so a morning, a sunset and 4 AM all come from the same painting. Pick Snax or Cuddlez on the title screen.
 
 ## Faces
 
@@ -61,6 +61,7 @@ The big moments get a close-up: being caught, being forgiven, a perfect crime, a
 | `js/draw.js` | Puts each frame together: poses, faces, props and light |
 | `js/draw-story.js`, `draw-chapter2.js` to `draw-chapter4.js` | What the chapters add to the room, plus outlines and speech bubbles |
 | `js/closeups.js`, `closeups2.js` to `closeups4.js` | The puzzles that open up in a window of their own |
+| `js/closeup-pictures.js` | The painted pictures in `art/props/`, for the bag and the close-ups |
 | `js/story-ui.js` | The controls: moves, bag, goals, hints and menu |
 | `js/story-view.js` | Taps, dragging, aiming, camera and the chapter list |
 | `js/audio.js` | Synthesised sounds |

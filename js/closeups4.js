@@ -67,12 +67,12 @@ Object.assign(NK.CLOSEUPS, {
         + (bliss ? `<path d="M112 146q18 22 36 0-18 6-36 0z" fill="#8d2f3c" ${ink}/><path d="M122 153q8 12 16 0z" fill="#e6a39c" stroke="${DARK}" stroke-width="3"/>` : `<path d="M116 149q7 7 14-1 7 8 14 1" fill="none" ${ink}/>`);
     };
     const draw = (now = s.flags.face, bliss = false) => {
-      pic.innerHTML = svg('0 0 260 190', `<rect width="260" height="190" rx="10" fill="#5a5f96"/>${bliss ? [[30, 40], [228, 50], [42, 150], [220, 146]].map(([x, y]) => star(x, y, 11, '#ffe9a8')).join('') : ''}${face(now, bliss)}`, `My face. ${SOUP.parts.map((p, i) => `${p} ${now[i] === 0 ? 'just right' : `${Math.abs(now[i])} too ${now[i] < 0 ? 'low' : 'high'}`}`).join(', ')}`);
+      NK.props.redraw(pic, svg('0 0 260 190', `${NK.props.prop('wall', -26, 0, 312, 229) || '<rect width="260" height="190" rx="10" fill="#5a5f96"/>'}${bliss ? [[30, 40], [228, 50], [42, 150], [220, 146]].map(([x, y]) => star(x, y, 11, '#ffe9a8')).join('') : ''}${face(now, bliss)}`, `My face. ${SOUP.parts.map((p, i) => `${p} ${now[i] === 0 ? 'just right' : `${Math.abs(now[i])} too ${now[i] < 0 ? 'low' : 'high'}`}`).join(', ')}`));
       dials.replaceChildren(...SOUP.parts.map((p, i) => make('div', { innerHTML: `<b>${p[0].toUpperCase()}${p.slice(1)}</b>${svg('0 0 154 22', `<path d="M11 11h132" stroke="#c4ad8c" stroke-width="4"/>${[-3, -2, -1, 0, 1, 2, 3].map(v => `<circle cx="${77 + v * 21}" cy="11" r="${v ? 4 : 8}" fill="${v ? '#c4ad8c' : '#fff'}" ${v ? '' : 'stroke="#2b716b" stroke-width="3"'}/>`).join('')}<circle cx="${77 + now[i] * 21}" cy="11" r="7" fill="${now[i] ? '#cf5a52' : '#2b716b'}" stroke="${DARK}" stroke-width="3"/>`)}` })));
       count.textContent = `${s.flags.pinches} of ${SOUP.most} pinches`;
     };
     shelf.append(...Object.keys(SOUP.tins).map(id => {
-      const [name, col] = TINS[id], b = make('button', { type: 'button', innerHTML: `${svg('0 0 48 52', `<rect x="6" y="10" width="36" height="38" rx="5" fill="${col}" ${ink}/><path d="M4 16h40" ${ink}/><rect x="11" y="24" width="26" height="14" fill="#f8ecd6" stroke="${DARK}" stroke-width="3"/>`)}<span>${name}</span>`, onclick: () => {
+      const [name, col] = TINS[id], b = make('button', { type: 'button', innerHTML: `${NK.props.small(`tin-${id}`) ? svg('4 6 56 56', NK.props.small(`tin-${id}`)) : svg('0 0 48 52', `<rect x="6" y="10" width="36" height="38" rx="5" fill="${col}" ${ink}/><path d="M4 16h40" ${ink}/><rect x="11" y="24" width="26" height="14" fill="#f8ecd6" stroke="${DARK}" stroke-width="3"/>`)}<span>${name}</span>`, onclick: () => {
         if (over) return;
         const was = s.flags.face.map((v, i) => v + SOUP.tins[id][i]), r = s.pinch(id);
         if (r === 'right') { over = true; draw([0, 0, 0], true); msg.textContent = 'Mmmmm. That’s SOUP.'; audio.play('purr'); closeAfter(msg); return; }
@@ -100,7 +100,7 @@ Object.assign(NK.CLOSEUPS, {
       grandpa: face('#b9774f', `<path d="M15 33q1 26 17 26t17-26q-4 9-9 7-8-3-16 0-5 2-9-7z" fill="#ece6e0" stroke="${DARK}" stroke-width="3" stroke-linejoin="round"/><path d="M28 46q4 2 8 0" ${rose}/>${brows('#ece6e0')}${eyes()}`, `<path d="M15 25q0-18 17-18t17 18z" fill="#fffaf0" ${ink}/>`),
       auntie: face('#d9a07a', `<path d="M16 32q1-16 16-17-2 11-16 17z" fill="#43283a"/>${brows('#43283a')}${eyes()}<path d="M26 43q6 8 12 0z" fill="#b33c42"/>`, `<path d="M32 5q26 1 26 32 0 14-6 23H12Q6 51 6 37 6 6 32 5z" fill="#8264a0" ${ink}/><path d="M50 26q3 14-2 30" stroke="#a58abf" stroke-width="3" fill="none" stroke-linecap="round"/>`),
     };
-    const art = (row, id) => (row === 'who' ? svg('0 0 64 64', FACES[id]) : row === 'glass' ? svg('0 0 64 64', teaGlass(GLASS[id], id === 'gold')) : `<b>${id}</b>`);
+    const art = (row, id) => (row === 'who' ? svg('0 0 64 64', { him: NK.props.prop('coffee', 2, 2, 60, 60), her: NK.props.prop('glitter', 2, 2, 60, 60) }[id] || NK.props.small(id) || FACES[id]) : row === 'glass' ? svg('0 0 64 64', NK.props.small(`glass-${id}`) || teaGlass(GLASS[id], id === 'gold')) : `<b>${id}</b>`);
     const name = (row, id) => (row === 'dates' ? `${id} date${id === '1' ? '' : 's'}` : row === 'glass' ? `${TABLE.glass[id]} glass` : TABLE.who[id]);
     const ROWS = { who: 'Who', glass: 'Glass', dates: 'Dates' };
     const set = (row, i, id) => { s.place(row, i, id); audio.play(id ? 'land' : 'bump'); msg.textContent = ''; };
