@@ -18,7 +18,7 @@ Object.assign(NK.ICONS ||= {}, {
 
 Object.assign(NK.CLOSEUPS, {
   // ---------- the star door ----------
-  stars({ story, open, close }) {
+  stars({ story, open, closeAfter }) {
     const s = story(), n = STARS.size, z = 50, all = n * z, pic = make('div'), msg = make('p', { className: 'msg' });
     const turns = [...s.flags.stars], ends = { 1: [0, -25], 2: [25, 0], 4: [0, 25], 8: [-25, 0] };
     // Bands run from the middle of one side to the middle of another, and corners bend.
@@ -37,7 +37,7 @@ Object.assign(NK.CLOSEUPS, {
     const turn = e => {
       const i = +(e.target.closest?.('.turn')?.dataset.i ?? -1); if (i < 0 || s.flags.panelOpen) return;
       turns[i]++; const done = s.turnStar(i); show(i); audio.play(done ? 'gleam' : 'bump'); if (!done) s.emit('save');
-      if (done) { pic.classList.add('done'); msg.textContent = 'Every line has found another line.'; setTimeout(close, 1700); }
+      if (done) { pic.classList.add('done'); msg.textContent = 'Every line has found another line.'; closeAfter(msg); }
     };
     pic.addEventListener('click', turn);
     pic.addEventListener('keydown', e => {
@@ -51,7 +51,7 @@ Object.assign(NK.CLOSEUPS, {
   },
 
   // ---------- the soup ----------
-  soup({ story, open, close }) {
+  soup({ story, open, closeAfter }) {
     const s = story(), pic = make('div'), dials = make('div', { className: 'feelings' }), shelf = make('div', { className: 'tins' }), count = make('p'), msg = make('p', { className: 'msg' });
     const TINS = { salt: ['Salt', '#ece6e0'], lemon: ['Lemon', '#e9b551'], cumin: ['Cumin', '#d18a3c'], pepper: ['Pepper', '#6b5a78'] };
     const SAID = { ears: ['My ears have gone completely flat.', 'My ears are trying to leave.'], eyes: ['I can’t keep my eyes open.', 'I can see sounds.'], whiskers: ['My whiskers have given up.', 'My whiskers are picking up a radio station.'] };
@@ -75,7 +75,7 @@ Object.assign(NK.CLOSEUPS, {
       const [name, col] = TINS[id], b = make('button', { type: 'button', innerHTML: `${svg('0 0 48 52', `<rect x="6" y="10" width="36" height="38" rx="5" fill="${col}" ${ink}/><path d="M4 16h40" ${ink}/><rect x="11" y="24" width="26" height="14" fill="#f8ecd6" stroke="${DARK}" stroke-width="3"/>`)}<span>${name}</span>`, onclick: () => {
         if (over) return;
         const was = s.flags.face.map((v, i) => v + SOUP.tins[id][i]), r = s.pinch(id);
-        if (r === 'right') { over = true; draw([0, 0, 0], true); msg.textContent = 'Mmmmm. That’s SOUP.'; audio.play('purr'); setTimeout(close, 1700); return; }
+        if (r === 'right') { over = true; draw([0, 0, 0], true); msg.textContent = 'Mmmmm. That’s SOUP.'; audio.play('purr'); closeAfter(msg); return; }
         if (r === 'on') { audio.play('bump'); draw(); const i = s.flags.face.reduce((m, v, k, a) => (Math.abs(v) > Math.abs(a[m]) ? k : m), 0); msg.textContent = SAID[SOUP.parts[i]][s.flags.face[i] < 0 ? 0 : 1]; return; }
         over = true; audio.play('sneeze'); draw(was.map(v => Math.max(-3, Math.min(3, v)))); msg.textContent = r === 'ruined' ? 'PFFFT. Too much! Fresh bowl, please.' : 'More spice than soup. Fresh bowl, please.';
         setTimeout(() => { over = false; draw(); }, 1300);
@@ -86,7 +86,7 @@ Object.assign(NK.CLOSEUPS, {
   },
 
   // ---------- the table ----------
-  table({ story, open, close }) {
+  table({ story, open, closeAfter }) {
     const s = story(), grid = make('div', { className: 'places' }), tray = make('div', { className: 'tray' }), msg = make('p', { className: 'msg' });
     let held = null, done = false; // held: { row, id }
     const { him, her } = NK.COUPLE, rose = 'stroke="#a8574c" stroke-width="3" stroke-linecap="round" fill="none"';
@@ -125,7 +125,7 @@ Object.assign(NK.CLOSEUPS, {
     open('Laying the table', make('div', { className: 'table' }, make('div', { className: 'ends' }, make('span', { textContent: '← Window' }), make('span', { textContent: 'TV →' })), grid, tray, msg, make('div', { className: 'row' }, button('Clear it all', () => { if (done) return; s.clearTable(); held = null; msg.textContent = ''; draw(); }), button('That’s it', () => {
       if (done) return;
       const r = s.serve();
-      if (r === 'right') { done = true; msg.textContent = 'Perfect. Nobody can complain. Not even Auntie.'; audio.play('done'); setTimeout(close, 1500); return; }
+      if (r === 'right') { done = true; msg.textContent = 'Perfect. Nobody can complain. Not even Auntie.'; audio.play('done'); closeAfter(msg); return; }
       audio.play('wrong'); msg.textContent = r === 'unfinished' ? 'There are still gaps. Everyone needs a seat, a glass and some dates.' : 'Hmm. Somebody would mind.';
     }, 'main')), notes));
   },

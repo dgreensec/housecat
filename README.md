@@ -16,6 +16,7 @@ Four so far: The Warm Spot, Breakfast at Five, The Chicken and Fetching the Suns
 - **Find** outlines everything you can touch.
 - **Hint** gives a nudge, then a bigger one, only when you press it.
 - To aim a jump, pull back like a slingshot and let go.
+- Words stay up long enough to read. Tap a bubble to clear it, or anywhere in the room (Enter or Space on a keyboard) to move a scene on sooner.
 - With a keyboard, 1 to 5 pick a move, the left and right arrows step through the things in the room, and Enter does it. Tab moves through the buttons and Escape closes a close-up.
 
 ### Free play

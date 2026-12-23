@@ -29,7 +29,7 @@ const LOOKS = { // drawn lying along the x axis, w long and 42 deep
 };
 
 Object.assign(NK.CLOSEUPS, {
-  stash({ story, open, close }) {
+  stash({ story, open, closeAfter }) {
     const s = story(), row = PIECES.find(p => p.id === 'M').line, all = SIZE * STASH.size, root = make('div', { className: 'stash' }), pic = make('div'), msg = make('p', { className: 'msg' });
     pic.innerHTML = svg(`-6 -6 ${all + 40} ${all + 12}`, `<rect x="-3" y="-3" width="${all + 6}" height="${all + 6}" rx="8" fill="#6e4430" ${ink}/><rect width="${all}" height="${all}" fill="#b98450"/><rect x="${all - 1}" y="${row * SIZE + 3}" width="36" height="${SIZE - 6}" fill="#f0dcb8"/><path d="m${all + 10} ${row * SIZE + 16} 14 9-14 9z" fill="${DARK}"/>${PIECES.map(p => {
       const w = p.n * SIZE; return `<g class="thing" data-id="${p.id}" role="button" tabindex="0" aria-label="${STASH.names[p.id]}, slides ${p.flat ? 'left and right' : 'up and down'}"><rect width="${p.flat ? w : SIZE}" height="${p.flat ? SIZE : w}" fill="transparent"/><rect x="2" y="2" width="${(p.flat ? w : SIZE) - 4}" height="${(p.flat ? SIZE : w) - 4}" rx="9" fill="${p.id === 'M' ? '#f8ecd6' : '#cf9a64'}" stroke="${DARK}" stroke-width="2.5"/><g transform="${p.flat ? 'translate(0 4)' : `translate(${SIZE - 4} 0) rotate(90)`}">${LOOKS[p.id](w)}</g></g>`; }).join('')}`, '').replace('aria-hidden="true"', '');
@@ -39,7 +39,7 @@ Object.assign(NK.CLOSEUPS, {
     const slid = (id, to) => {
       const was = s.flags.stash[id], at = s.slideStash(id, to); settle();
       if (at !== was) { audio.play('bump'); s.emit('save'); }
-      if (s.flags.mouseOut) { msg.textContent = 'Got it!'; audio.play('done'); setTimeout(close, 700); }
+      if (s.flags.mouseOut) { msg.textContent = 'Got it!'; audio.play('done'); closeAfter(msg); }
     };
     let held = null;
     pic.addEventListener('pointerdown', e => {
@@ -61,7 +61,7 @@ Object.assign(NK.CLOSEUPS, {
   },
 
   // ---------- the human's code ----------
-  charm({ story, open, close, whenClosed }) {
+  charm({ story, open, close, closeAfter, whenClosed }) {
     const s = story(), list = make('div', { className: 'tries' }), slots = make('div', { className: 'slots' }), moves = make('div', { className: 'moves' }), msg = make('p', { className: 'msg' });
     let four = [], done = false;
     const heart = kind => `<path d="M12 21Q1 13 4 7q4-5 8 0 4-5 8 0 3 6-8 14z" fill="${{ right: '#d95a62', close: '#fff', none: '#dccbae' }[kind]}" stroke="${kind === 'none' ? '#dccbae' : DARK}" stroke-width="2.500"/>`;
@@ -77,7 +77,7 @@ Object.assign(NK.CLOSEUPS, {
     const go = button('Do it', () => {
       if (done || four.length < 4) return;
       const { right, close: near } = s.charm(four); history();
-      if (right === 4) { done = true; msg.textContent = 'They’re gone. Completely gone.'; audio.play('purr'); setTimeout(close, 900); return; }
+      if (right === 4) { done = true; msg.textContent = 'They’re gone. Completely gone.'; audio.play('purr'); closeAfter(msg); return; }
       audio.play(right + near ? 'cute' : 'wrong');
       msg.textContent = ['Nothing. They’re checking their watch.', 'One eyebrow went soft.', 'That’s nearly a smile.', 'So close. They said “aw”.', 'All the right moves, in the wrong order.'][right + near];
       four = []; draw();
@@ -88,7 +88,7 @@ Object.assign(NK.CLOSEUPS, {
   },
 
   // ---------- the lid ----------
-  pulley({ story, open, close }) {
+  pulley({ story, open, closeAfter }) {
     const s = story(), pic = make('div'), things = make('div', { className: 'things' }), msg = make('p', { className: 'msg' }), names = { book: 'Book', lemon: 'Lemon', teapot: 'Teapot', remote: 'Remote', shoe: 'Shoe', apple: 'Apple' };
     const art = {
       book: `<rect x="8" y="14" width="48" height="38" rx="4" fill="#4f78ad" ${ink}/><path d="M18 14v38M26 26h20" ${ink}/>`,
@@ -110,7 +110,7 @@ Object.assign(NK.CLOSEUPS, {
           s.hang(id, at === null ? 'basket' : at === 'basket' ? 'lid' : null); draw(); [...things.children].at(Object.keys(WEIGHTS).indexOf(id)).focus({ preventScroll: true });
           const now = s.balance(); audio.play(s.flags.floating ? 'gleam' : now > 0 ? 'wrong' : 'bump');
           msg.textContent = s.flags.floating ? 'It floats.' : now === 0 ? 'Level! But not with things sitting on the lid.' : now > 0 ? 'The basket is heavier. That would clang.' : 'The lid is heavier. It isn’t going anywhere.';
-          if (s.flags.floating) setTimeout(close, 1200);
+          if (s.flags.floating) closeAfter(msg);
         } }); return b;
       }));
     };
@@ -119,7 +119,7 @@ Object.assign(NK.CLOSEUPS, {
   },
 
   // ---------- past the human ----------
-  sneak({ story, open, close }) {
+  sneak({ story, open, closeAfter }) {
     const s = story(), size = 44, { rows, human, chicken, start, glances } = SNEAK, w = rows[0].length, h = rows.length, mid = n => n * size + size / 2;
     const root = make('div', { className: 'sneak', tabIndex: -1 }), pic = make('div'), strip = make('div', { className: 'glances' }), pad = make('div', { className: 'steps' }), msg = make('p', { className: 'msg' });
     let frozen = false;
@@ -144,7 +144,7 @@ Object.assign(NK.CLOSEUPS, {
       if (r === 'seen') { frozen = true; draw(true); msg.textContent = 'NO, KITTY!'; audio.play('caught'); setTimeout(() => { s.unstep(); frozen = false; msg.textContent = 'They looked right at me. One step back.'; draw(); }, 800); return; }
       draw(); audio.play(r === 'chicken' ? 'done' : 'land');
       if (r === 'chicken') msg.textContent = 'Got it! Now home. I’m too wide to hide.';
-      if (r === 'home') { frozen = true; msg.textContent = 'Home. With a chicken.'; audio.play('clean'); setTimeout(close, 900); }
+      if (r === 'home') { frozen = true; msg.textContent = 'Home. With a chicken.'; audio.play('clean'); closeAfter(msg); }
     };
     for (const k of ['l', 'u', 'd', 'r']) { const b = make('button', { type: 'button', innerHTML: svg('0 0 24 24', `<path d="${ARROWS[k][1]}"/>`), onclick: () => go(k) }); b.setAttribute('aria-label', ARROWS[k][0]); pad.append(b); }
     pad.append(button('Wait', () => go('w')), button('One step back', () => { if (!frozen) { s.unstep(); msg.textContent = ''; draw(); } }), button('Start again', () => { if (!frozen) { s.resetSneak(); msg.textContent = ''; draw(); } }));

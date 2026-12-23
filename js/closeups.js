@@ -123,7 +123,7 @@ const CLOSEUPS = {
     } }))));
   },
 
-  vacuum({ story, open, close }) {
+  vacuum({ story, open, closeAfter }) {
     const s = story(), map = chapter(1).VACUUM_MAP, size = 40;
     const cells = map.flatMap((r, y) => [...r].map((k, x) => k === '#' ? `<rect x="${x * size + 3}" y="${y * size + 3}" width="${size - 6}" height="${size - 6}" rx="8" fill="${['#2f7a74', '#9a6238', '#cf5a52'][(x + y) % 3]}" ${ink}/>`
       : k === '>' ? `<rect x="2" y="${y * size + 2}" width="${size}" height="${size - 4}" fill="#e9b551"/><text x="21" y="${y * size + 25}" text-anchor="middle" font-size="13" font-weight="800" fill="#2a1c3d">OUT</text>`
@@ -132,7 +132,7 @@ const CLOSEUPS = {
     const bot = root.querySelector('.bot'), msg = root.querySelector('.msg'), arrows = root.querySelector('.arrows');
     const place = () => { bot.style.transform = `translate(${(s.vacuum.x + .5) * size}px, ${(s.vacuum.y + .5) * size}px)`; msg.textContent = plural(s.vacuum.moves, 'move'); };
     let gone = false;
-    const go = dir => { if (gone) return; const to = s.driveVacuum(dir); if (!to) return; audio.play(to.out ? 'done' : 'bump'); place(); if (to.out) { gone = true; setTimeout(close, 700); } };
+    const go = dir => { if (gone) return; const to = s.driveVacuum(dir); if (!to) return; audio.play(to.out ? 'done' : 'bump'); place(); if (to.out) { gone = true; closeAfter(msg); } };
     const signs = { left: 'M16 4 6 12l10 8z', up: 'm4 16 8-10 8 10z', down: 'm4 8 8 10 8-10z', right: 'm8 4 10 8-10 8z' };
     for (const [dir, d] of Object.entries(signs)) { const b = make('button', { type: 'button', innerHTML: svg('0 0 24 24', `<path d="${d}"/>`), onclick: () => go(dir) }); b.setAttribute('aria-label', `Drive ${dir}`); arrows.append(b); }
     arrows.append(button('Start again', () => { if (!gone) { s.resetVacuum(); place(); } }));

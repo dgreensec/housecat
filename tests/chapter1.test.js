@@ -7,7 +7,7 @@ const { Chapter, ITEMS, puzzle: { LEAP, slide, pin } } = CHAPTERS[0];
 const make = saved => new Chapter(saved, () => 0.5);
 const wait = (g, s = 0.1) => { for (let i = 0; i < s * 60; i++) g.update(1 / 60); };
 // Runs until the cat has arrived and any scene is over.
-const settle = g => { let n = 0; do { g.update(1 / 60); assert.ok(++n < 60 * 90, 'never finished'); } while (g.phase === 'story' && (g.busy() || g.walk.length || g.arrived)); };
+const settle = g => { let n = 0; do { g.update(1 / 60); assert.ok(++n < 60 * 240, 'never finished'); } while (g.phase === 'story' && (g.busy() || g.walk.length || g.arrived)); };
 const act = (g, id, verb) => { assert.ok(g.verbs(id).some(v => v.id === verb), `${id} ${verb} is offered`); g.act(id, verb); settle(g); };
 const use = (g, item, id) => { assert.ok(g.has(item), item); g.use(item, id); settle(g); };
 const ROUTE = 'left up left up left down left up right down left'.split(' ');
@@ -104,4 +104,31 @@ test('the cupboard opens for the right pictures only, and stays a joke until the
   const g = make(); assert.equal(g.tryCupboard(['fish', 'fish', 'fish']), false);
   assert.ok(g.tryCupboard(CUPBOARD.code)); assert.equal(g.phase, 'story');
   g.call('mum'); settle(g); assert.equal(CUPBOARD.clues.length, 3);
+});
+
+// Plays on until the scene is over, noting how long each line was on screen.
+const lines = (g, each = () => {}) => {
+  const up = {}; let n = 0;
+  while ((g.busy() || g.reading()) && g.phase === 'story') {
+    g.update(1 / 60); assert.ok(++n < 60 * 240, 'never finished'); each(n);
+    const seen = g.shot ? [g.shotLine()] : [g.owner.sayT > 0 && g.owner.say, g.cat.thoughtT > 0 && g.cat.thought];
+    for (const s of seen) if (s) up[s] = (up[s] || 0) + 1 / 60;
+  }
+  return { up, time: n / 60 };
+};
+const { readTime } = globalThis.NK;
+
+test('every line in a scene stays up long enough to read, with or without close-ups', () => {
+  for (const closeups of [true, false]) {
+    const g = make(); openBox(g); g.closeups = closeups; g.flags.phoneOpen = true; g.call('mum');
+    const { up } = lines(g); assert.ok(Object.keys(up).length >= 5);
+    for (const [s, t] of Object.entries(up)) assert.ok(t >= readTime(s) - 0.1, `${s}: ${t}`);
+  }
+});
+
+test('a tap moves a scene on once its words have been seen, and skips nothing in it', () => {
+  const play = tap => { const g = make(); openBox(g); g.flags.phoneOpen = true; g.call('mum'); const { up, time } = lines(g, n => { if (tap && n % 60 === 0) g.hush(); }); assert.ok(g.flags.mumCalled); return { said: Object.keys(up), time }; };
+  const slow = play(false), quick = play(true);
+  assert.ok(quick.time < slow.time - 3); assert.deepEqual(quick.said.slice(-4), slow.said.slice(-4));
+  const g = make(); g.think('Hello there, I am a cat.'); assert.equal(g.hush(), false, 'too soon to have read it');
 });

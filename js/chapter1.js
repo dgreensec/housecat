@@ -468,7 +468,7 @@ class Chapter1 extends Story {
     }
     f.teaGone = true; this.mugFall = 0; this.think('Oops.');
     this.scene([
-      [0.55, () => { this.mugFall = null; this.emit('crash', { x: 1318 }); this.react('startle', 1.6); this.speak('My TEA! No, not you, Mum.'); this.zoom({ who: 'owner', mood: 'shock', length: 2.4 }); }],
+      [0.55, () => { this.mugFall = null; this.emit('crash', { x: 1318 }); this.react('startle', 1.6); this.speak('My TEA! No, not you, Mum.'); this.zoom({ who: 'owner', mood: 'shock', length: 2.4 }); }, 'now'],
       [2.5, () => { this.owner.task = this.ownerTask(); this.afterGoal('Got to go, Mum. Kitty happened.'); }],
     ]);
   }
