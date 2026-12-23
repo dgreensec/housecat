@@ -89,7 +89,7 @@ NK.storyUI = ({ story, heard, sound, sniff, leave }) => {
     if (target && !s.spots().some(p => p.id === target)) target = null;
     if (holding && !s.has(holding)) holding = null;
     if (doing && !s.walk.length && !s.arrived && !s.pending && !busy) { doing = ''; target = null; }
-    const key = JSON.stringify([verb.id, holding, target, doing, busy, busy && s.queue.length > 0, aiming, acted, fresh, s.idleLine?.(), s.bag, s.goals().map(g => g.done)]);
+    const key = JSON.stringify([NK.props.ready, verb.id, holding, target, doing, busy, busy && s.queue.length > 0, aiming, acted, fresh, s.idleLine?.(), s.bag, s.goals().map(g => g.done)]);
     if (key === drawn) return;
     drawn = key;
     const [say, ...extra] = sentence(s, busy, aiming);

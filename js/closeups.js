@@ -5,8 +5,8 @@ const NK = globalThis.NK ||= {};
 const { CUPBOARD, audio } = NK;
 const make = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };
 const button = (text, onclick, className = '') => make('button', { type: 'button', textContent: text, className, onclick });
-// Small pictures get wobbly edges and a little shade, so they look painted too. The filters are at the end of index.html.
-const svg = (box, body, label = '') => `<svg viewBox="${box}" ${box === '0 0 64 64' ? 'class="painted"' : ''} ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${body}</svg>`;
+// Small drawn pictures get wobbly edges and a little shade, so they look painted too. Real paintings (closeup-pictures.js) don't need it. The filters are at the end of index.html.
+const svg = (box, body, label = '') => `<svg viewBox="${box}" ${box === '0 0 64 64' && !body.includes('<image') ? 'class="painted"' : ''} ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${body}</svg>`;
 const ink = 'stroke="#2a1c3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
 const chapter = id => NK.CHAPTERS.find(c => c.id === id).puzzle;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -57,7 +57,7 @@ const CLOSEUPS = {
         const all = Object.entries(p.things).flatMap(([k, n]) => Array(n).fill(k)), gap = all.length > 3 ? 46 : 56;
         const label = Object.entries(p.things).map(([k, n]) => `${n} broken ${k}${n > 1 ? 's' : ''}`).join(', ');
         const pics = all.map((k, j) => `<g transform="translate(${100 + (j - (all.length - 1) / 2) * gap - 28} ${34 + (j % 2) * 16}) rotate(${(j * 37 % 24) - 12} 32 32) scale(.88)">${THINGS[k]}</g>`).join('');
-        return make('figure', { className: i ? 'tilt' : '', innerHTML: svg('0 0 200 120', `<rect width="200" height="120" fill="#7f86b8"/><rect y="92" width="200" height="28" fill="#cf9a64"/>${pics}`, label) + `<figcaption>${p.words}</figcaption>` });
+        return make('figure', { className: i ? 'tilt' : '', innerHTML: svg('0 0 200 120', `${NK.props.backdrop('wall', 200, 120) || '<rect width="200" height="120" fill="#7f86b8"/><rect y="92" width="200" height="28" fill="#cf9a64"/>'}${pics}`, label) + `<figcaption>${p.words}</figcaption>` });
       }));
       where.textContent = `Page ${page + 1} of ${pages}`; back.disabled = !page; next.disabled = page === pages - 1;
     };
@@ -124,11 +124,11 @@ const CLOSEUPS = {
   },
 
   vacuum({ story, open, closeAfter }) {
-    const s = story(), map = chapter(1).VACUUM_MAP, size = 40;
-    const cells = map.flatMap((r, y) => [...r].map((k, x) => k === '#' ? `<rect x="${x * size + 3}" y="${y * size + 3}" width="${size - 6}" height="${size - 6}" rx="8" fill="${['#2f7a74', '#9a6238', '#cf5a52'][(x + y) % 3]}" ${ink}/>`
+    const s = story(), map = chapter(1).VACUUM_MAP, size = 40, floor = NK.props.backdrop('floor', size * 7, size * map.length, `style="transform: translate(${size}px, 2px)"`);
+    const cells = map.flatMap((r, y) => [...r].map((k, x) => k === '#' ? NK.props.prop('table-above', x * size - 7.5, y * size - 7.5, 55, 55) || `<rect x="${x * size + 3}" y="${y * size + 3}" width="${size - 6}" height="${size - 6}" rx="8" fill="${['#2f7a74', '#9a6238', '#cf5a52'][(x + y) % 3]}" ${ink}/>`
       : k === '>' ? `<rect x="2" y="${y * size + 2}" width="${size}" height="${size - 4}" fill="#e9b551"/><text x="21" y="${y * size + 25}" text-anchor="middle" font-size="13" font-weight="800" fill="#2a1c3d">OUT</text>`
-      : k !== ' ' ? `<rect x="${x * size + 1.5}" y="${y * size + 1.5}" width="${size - 3}" height="${size - 3}" rx="4" fill="#f0dcb8"/>` : '')).join('');
-    const root = make('div', { className: 'vacuum', tabIndex: -1, innerHTML: `<p>It drives until it bumps into something. Get it out of the door.</p>${svg(`0 0 ${size * 8 + 4} ${size * map.length + 4}`, `<path d="M${size} 2H${size * 8 + 2}V${size * map.length + 2}H${size}z" fill="#cf9a64" ${ink}/>${cells}<g class="bot"><circle r="15" fill="#fff" ${ink}/><circle cx="-5" cy="-2" r="2.6" fill="#b33c42"/><circle cx="5" cy="-2" r="2.6" fill="#b33c42"/></g>`, 'Map of the room from above')}<div class="arrows"></div><p class="msg"></p>` });
+      : k !== ' ' ? `<rect x="${x * size + 1.5}" y="${y * size + 1.5}" width="${size - 3}" height="${size - 3}" rx="4" fill="#f0dcb8" ${floor ? 'fill-opacity=".72"' : ''}/>` : '')).join('');
+    const root = make('div', { className: 'vacuum', tabIndex: -1, innerHTML: `<p>It drives until it bumps into something. Get it out of the door.</p>${svg(`0 0 ${size * 8 + 4} ${size * map.length + 4}`, `<path d="M${size} 2H${size * 8 + 2}V${size * map.length + 2}H${size}z" fill="#cf9a64" ${ink}/>${floor}${cells}<g class="bot">${NK.props.prop('robot', -24, -24, 48, 48) || `<circle r="15" fill="#fff" ${ink}/><circle cx="-5" cy="-2" r="2.6" fill="#b33c42"/><circle cx="5" cy="-2" r="2.6" fill="#b33c42"/>`}</g>`, 'Map of the room from above')}<div class="arrows"></div><p class="msg"></p>` });
     const bot = root.querySelector('.bot'), msg = root.querySelector('.msg'), arrows = root.querySelector('.arrows');
     const place = () => { bot.style.transform = `translate(${(s.vacuum.x + .5) * size}px, ${(s.vacuum.y + .5) * size}px)`; msg.textContent = plural(s.vacuum.moves, 'move'); };
     let gone = false;
